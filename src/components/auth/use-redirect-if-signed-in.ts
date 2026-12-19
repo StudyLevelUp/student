@@ -6,14 +6,15 @@ import { useEffect } from 'react';
 
 /**
  * Log in / register are pointless when already signed in: go where the
- * student was heading, in the language saved to their profile (S-PRO-04).
+ * student was heading, in the language they are using now. English is the
+ * default; the profile's saved language (which the API defaults to Sinhala)
+ * does not switch it, only the language switcher does.
  */
 export function useRedirectIfSignedIn(returnTo: string): void {
-  const { status, user } = useAuth();
+  const { status } = useAuth();
   const router = useRouter();
-  const language = user?.preferredLanguage;
   useEffect(() => {
     if (status !== 'authenticated') return;
-    router.replace(returnTo, language ? { locale: language === 'EN' ? 'en' : 'si' } : undefined);
-  }, [status, router, returnTo, language]);
+    router.replace(returnTo);
+  }, [status, router, returnTo]);
 }
