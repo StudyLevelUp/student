@@ -1,0 +1,22 @@
+# Monthly dependency updates, grouped so they arrive as at most a few pull
+# requests: one for minor and patch updates, one for GitHub Actions, and one
+# per major version (those need a deliberate upgrade). Security updates are
+# not delayed by this schedule.
+version: 2
+updates:
+  - package-ecosystem: npm # covers pnpm (pnpm-lock.yaml)
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: ['*']

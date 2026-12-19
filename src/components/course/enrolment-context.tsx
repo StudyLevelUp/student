@@ -1,0 +1,157 @@
+'use client';
+
+import { useAuth } from '@/api/auth';
+import type { CourseDetailDto } from '@/api/catalog';
+import { isApiError } from '@/api/core';
+import { usePathname, useRouter } from '@/i18n/navigation';
+import { Button } from '@/ui/components/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from '@/ui/components/dialog';
+import { TrophyIllustration } from '@/ui/components/illustrations';
+import { toast } from '@/ui/components/toaster';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
+import { queryKeys } from '@/api/query-keys';
+import { loginHref } from '@/shared/lib/return-to';
+import { routes } from '@/lib/routes';
+import { useErrorMessage } from '@/shared/lib/use-error-message';
+import { useCatalogApi } from '@/api/catalog';
+import { useEnrolmentsApi } from '@/api/enrolments';
+
+/** `?enrol=1` on the course page: enrol right after logging in (S-ENR-01). */
+export const ENROL_PARAM = 'enrol';
+
+interface EnrolmentState {
+  courseId: string;
+  /** Still finding out (session restore or the signed-in course request). */
+  checking: boolean;
+  isEnrolled: boolean;
+  /** Outline with lock state for this student (visitors: the server copy). */
+  outline: CourseDetailDto['outline'];
+  enrolling: boolean;
+  /** Enrols a signed-in student, or sends a visitor to log in and come back. */
+  enrol: () => void;
+}
+
+const EnrolmentContext = createContext<EnrolmentState | null>(null);
+
+export function useEnrolment(): EnrolmentState {
+  const value = use(EnrolmentContext);
+  if (!value) throw new Error('useEnrolment must be used inside <EnrolmentProvider>');
+  return value;
+}
+
+/**
+ * Enrolment state of one course page. The page is server-rendered for
+ * visitors; for a signed-in student the course is fetched again with the
+ * access token to learn `isEnrolled` and the unlocked outline.
+ */
+export function EnrolmentProvider({
+  course,
+  children,
+}: {
+  course: CourseDetailDto;
+  children: ReactNode;
+}) {
+  const t = useTranslations('course');
+  const catalog = useCatalogApi();
+  const enrolments = useEnrolmentsApi();
+  const { status, user } = useAuth();
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const errorMessage = useErrorMessage();
+  const [successOpen, setSuccessOpen] = useState(false);
+  const autoEnrolDone = useRef(false);
+
+  const signedIn = status === 'authenticated' && user !== null;
+  const viewerKey = queryKeys.course(course.slug, user?.id ?? null);
+  const viewer = useQuery({
+    queryKey: viewerKey,
+    queryFn: () => catalog.course(course.slug),
+    enabled: signedIn,
+  });
+
+  const mutation = useMutation({
+    mutationFn: () => enrolments.enrol(course.id),
+    onSuccess: () => {
+      setSuccessOpen(true);
+    },
+    onError: (error) => {
+      // Enrolled already (another tab or device): just show the enrolled state.
+      if (!isApiError(error, 'ENROLMENT_ALREADY_EXISTS')) toast.error(errorMessage(error));
+    },
+    onSettled: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: viewerKey }),
+        queryClient.invalidateQueries({ queryKey: ['continue-learning'] }),
+        queryClient.invalidateQueries({ queryKey: ['my-courses'] }),
+      ]);
+    },
+  });
+
+  const isEnrolled = viewer.data?.isEnrolled ?? false;
+  const checking = status === 'restoring' || (signedIn && viewer.isPending);
+
+  // Back from login with ?enrol=1: enrol once, then drop the parameter.
+  useEffect(() => {
+    if (autoEnrolDone.current || checking) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get(ENROL_PARAM) !== '1') return;
+    if (!signedIn) return;
+    autoEnrolDone.current = true;
+    if (!isEnrolled) mutation.mutate();
+    params.delete(ENROL_PARAM);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [checking, signedIn, isEnrolled, mutation, router, pathname]);
+
+  const enrol = () => {
+    if (!signedIn) {
+      router.push(loginHref(`${pathname}?${ENROL_PARAM}=1`));
+      return;
+    }
+    mutation.mutate();
+  };
+
+  const value: EnrolmentState = {
+    courseId: course.id,
+    checking,
+    isEnrolled,
+    outline: viewer.data?.outline ?? course.outline,
+    enrolling: mutation.isPending,
+    enrol,
+  };
+
+  return (
+    <EnrolmentContext value={value}>
+      {children}
+      <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
+        <DialogContent className="text-center" aria-describedby="enrol-success-text">
+          <TrophyIllustration className="mx-auto h-32 animate-check-pop" />
+          <DialogTitle className="mt-2">{t('successTitle')}</DialogTitle>
+          <DialogDescription id="enrol-success-text" className="mt-2">
+            {t('successText', { title: course.title })}
+          </DialogDescription>
+          <DialogFooter className="sm:justify-center">
+            <Button
+              onClick={() => {
+                setSuccessOpen(false);
+                router.push(routes.learn(course.id));
+              }}
+              fullWidth="mobile"
+            >
+              {t('startLearning')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </EnrolmentContext>
+  );
+}
