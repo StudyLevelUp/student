@@ -64,11 +64,6 @@ export function OrderDetails({ orderId }: { orderId: string }) {
 
   const data = order.data;
   const firstCourse = data.items[0]?.courseId;
-  // A pending order past its deadline (as of the last check, every 30 s) is
-  // closed by the API on its next look.
-  const expired =
-    data.status === 'PENDING' && new Date(data.expiresAt).getTime() < order.dataUpdatedAt;
-
   return (
     <div className="flex flex-col gap-6">
       <Button asChild variant="ghost" size="sm" className="self-start">
@@ -82,23 +77,14 @@ export function OrderDetails({ orderId }: { orderId: string }) {
         <OrderStatusBadge status={data.status} />
       </div>
 
-      {data.status === 'PENDING' && !expired ? (
+      {data.status === 'PENDING' ? (
         <section className="flex flex-col gap-2 rounded-card border border-warning/40 bg-warning-soft px-5 py-4">
           <p className="inline-flex items-center gap-2 font-semibold">
             <Clock aria-hidden="true" className="size-5" />
             {t('pendingTitle')}
           </p>
-          <p>
-            {t('pendingText', {
-              time: format.dateTime(new Date(data.expiresAt), { timeStyle: 'short' }),
-              email: brand.supportEmail,
-              id: data.id,
-            })}
-          </p>
+          <p>{t('pendingText', { email: brand.supportEmail, id: data.id })}</p>
         </section>
-      ) : null}
-      {expired ? (
-        <p className="rounded-card bg-surface-muted px-5 py-4">{t('expiredText')}</p>
       ) : null}
       {data.status === 'PAID' ? (
         <section className="flex flex-col gap-3 rounded-card bg-accent-soft px-5 py-4">
@@ -126,7 +112,7 @@ export function OrderDetails({ orderId }: { orderId: string }) {
         </p>
       </section>
 
-      {data.status === 'PENDING' && !expired ? (
+      {data.status === 'PENDING' ? (
         <Button
           variant="outline"
           className="self-start"

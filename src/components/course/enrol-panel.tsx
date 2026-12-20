@@ -39,7 +39,8 @@ export function CoursePrice() {
 function EnrolAction({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('course');
   const money = useMoney();
-  const { courseId, checking, isEnrolled, enrolling, enrol, isPaid, pricing } = useEnrolment();
+  const { courseId, checking, isEnrolled, enrolling, enrol, isPaid, canRejoin, pricing } =
+    useEnrolment();
 
   if (checking) return <Skeleton className="h-12 w-full" />;
 
@@ -58,6 +59,18 @@ function EnrolAction({ compact = false }: { compact?: boolean }) {
             {t('continue')}
           </Link>
         </Button>
+      </div>
+    );
+  }
+
+  if (canRejoin) {
+    return (
+      <div className="flex flex-col gap-1">
+        <Button size="lg" fullWidth loading={enrolling} onClick={enrol}>
+          <PlayCircle aria-hidden="true" className="size-5" />
+          {t('rejoin')}
+        </Button>
+        {compact ? null : <p className="text-center text-sm text-text-muted">{t('rejoinHint')}</p>}
       </div>
     );
   }

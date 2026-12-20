@@ -263,7 +263,10 @@
     "notAvailable": "This course is not available right now.",
     "buyFor": "Buy for {price}",
     "buyHint": "Have a promo code? Use it at checkout.",
-    "wasPrice": "Was"
+    "wasPrice": "Was",
+    "rejoin": "Rejoin the course",
+    "rejoinHint": "You've had this course before, so there's nothing to pay.",
+    "lockedHintRejoin": "Rejoin the course to open every lesson."
   },
   "tutor": {
     "metaTitle": "{name}, tutor",
@@ -2400,8 +2403,13 @@
     "payNote": "Online payment is coming soon. After you place the order, we show you how to pay.",
     "enrolledToast": "You're enrolled! Enjoy the course.",
     "courseIsFree": "This course is free, so there is nothing to buy.",
-    "alreadyOwned": "You already have this course.",
-    "goToCourse": "Go to the course"
+    "rejoin": "Rejoin the course",
+    "rejoining": "You already have this course. Opening it for you…",
+    "joinedToast": "You're in! Enjoy the course.",
+    "enrolFree": "Enrol for free",
+    "waitingTitle": "Order #{id} is waiting for payment",
+    "waitingText": "You already ordered this course. Pay for that order, or cancel it there to order again or use a promo code.",
+    "viewOrder": "View the order"
   },
   "orders": {
     "title": "My orders",
@@ -2415,8 +2423,7 @@
       "REFUNDED": "Refunded"
     },
     "pendingTitle": "Waiting for payment",
-    "pendingText": "Online payment is coming soon. To pay now, email {email} before {time} with your order number #{id}, and we will tell you how to pay. Your course opens as soon as the payment is recorded.",
-    "expiredText": "The time to pay for this order is over. Place a new order from the course page.",
+    "pendingText": "Online payment is coming soon. To pay now, email {email} with your order number #{id} and we will tell you how to pay. Your course opens as soon as the payment is recorded.",
     "paidText": "Paid. You're enrolled in the course.",
     "startLearning": "Start learning",
     "placedAt": "Placed {date}",

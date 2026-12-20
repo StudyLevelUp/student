@@ -23,6 +23,7 @@ import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { useCatalogApi } from '@/api/catalog';
 import { useEnrolmentsApi } from '@/api/enrolments';
+import { useOrdersApi } from '@/api/orders';
 
 /** `?enrol=1` on the course page: enrol right after logging in (S-ENR-01). */
 export const ENROL_PARAM = 'enrol';
@@ -39,6 +40,11 @@ interface EnrolmentState {
   pricing: PublicCoursePricingDto | null;
   /** A paid course: bought through checkout, not enrolled for free. */
   isPaid: boolean;
+  /**
+   * A paid course the student owns but left (bought it, or joined while it was
+   * free): they rejoin for free instead of buying it again.
+   */
+  canRejoin: boolean;
   /**
    * Enrols a signed-in student in a free course, sends them to checkout for a
    * paid one, or sends a visitor to log in and come back.
@@ -72,6 +78,7 @@ export function EnrolmentProvider({
   const t = useTranslations('course');
   const catalog = useCatalogApi();
   const enrolments = useEnrolmentsApi();
+  const orders = useOrdersApi();
   const { status, user } = useAuth();
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -96,6 +103,27 @@ export function EnrolmentProvider({
   const pricing = pricingQuery.data ?? null;
   const isPaid = pricing !== null && !pricing.isFree;
   const checkoutHref = routes.checkout(course.id);
+
+  const isEnrolled = viewer.data?.isEnrolled ?? false;
+  const checking = status === 'restoring' || (signedIn && viewer.isPending);
+
+  // The API counts a course as owned once the student had it; a quote says so.
+  const ownership = useQuery({
+    queryKey: ['course-ownership', course.id, user?.id ?? null],
+    queryFn: async () => {
+      try {
+        await orders.quote({ courseIds: [course.id] });
+        return 'buy' as const;
+      } catch (error) {
+        if (isApiError(error, 'COURSE_ALREADY_OWNED')) return 'owned' as const;
+        return 'buy' as const;
+      }
+    },
+    enabled: signedIn && isPaid && !checking && !isEnrolled,
+  });
+  const canRejoin = isPaid && !isEnrolled && ownership.data === 'owned';
+  /** Still finding out what the button should do. */
+  const deciding = checking || (signedIn && isPaid && !isEnrolled && ownership.isPending);
 
   const mutation = useMutation({
     mutationFn: () => enrolments.enrol(course.id),
@@ -122,17 +150,14 @@ export function EnrolmentProvider({
     },
   });
 
-  const isEnrolled = viewer.data?.isEnrolled ?? false;
-  const checking = status === 'restoring' || (signedIn && viewer.isPending);
-
   // Back from login with ?enrol=1: enrol once, then drop the parameter.
   useEffect(() => {
-    if (autoEnrolDone.current || checking) return;
+    if (autoEnrolDone.current || deciding) return;
     const params = new URLSearchParams(window.location.search);
     if (params.get(ENROL_PARAM) !== '1') return;
     if (!signedIn) return;
     autoEnrolDone.current = true;
-    if (!isEnrolled && isPaid) {
+    if (!isEnrolled && isPaid && !canRejoin) {
       router.replace(checkoutHref);
       return;
     }
@@ -140,10 +165,10 @@ export function EnrolmentProvider({
     params.delete(ENROL_PARAM);
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [checking, signedIn, isEnrolled, isPaid, checkoutHref, mutation, router, pathname]);
+  }, [deciding, signedIn, isEnrolled, isPaid, canRejoin, checkoutHref, mutation, router, pathname]);
 
   const enrol = () => {
-    if (isPaid) {
+    if (isPaid && !canRejoin) {
       router.push(signedIn ? checkoutHref : loginHref(checkoutHref));
       return;
     }
@@ -156,12 +181,13 @@ export function EnrolmentProvider({
 
   const value: EnrolmentState = {
     courseId: course.id,
-    checking,
+    checking: deciding,
     isEnrolled,
     outline: viewer.data?.outline ?? course.outline,
     enrolling: mutation.isPending,
     pricing,
     isPaid,
+    canRejoin,
     enrol,
   };
 
