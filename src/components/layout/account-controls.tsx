@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/ui/components/dropdown-menu';
 import { Skeleton } from '@/ui/components/skeleton';
-import { BookOpen, LogOut, MessageSquareHeart, UserRound } from 'lucide-react';
+import { BookOpen, LogOut, MessageSquareHeart, Receipt, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FeedbackDialog } from '@/shared/components/feedback-dialog';
@@ -73,6 +73,12 @@ export function AccountControls() {
             <Link href="/my-courses">
               <BookOpen aria-hidden="true" />
               {t('myCourses')}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/orders">
+              <Receipt aria-hidden="true" />
+              {t('orders')}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>

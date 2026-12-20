@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from '@/api/auth';
-import type { CourseDetailDto } from '@/api/catalog';
+import type { CourseDetailDto, PublicCoursePricingDto } from '@/api/catalog';
 import { isApiError } from '@/api/core';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
@@ -35,7 +35,14 @@ interface EnrolmentState {
   /** Outline with lock state for this student (visitors: the server copy). */
   outline: CourseDetailDto['outline'];
   enrolling: boolean;
-  /** Enrols a signed-in student, or sends a visitor to log in and come back. */
+  /** Price now; null while unknown (the course is then treated as free). */
+  pricing: PublicCoursePricingDto | null;
+  /** A paid course: bought through checkout, not enrolled for free. */
+  isPaid: boolean;
+  /**
+   * Enrols a signed-in student in a free course, sends them to checkout for a
+   * paid one, or sends a visitor to log in and come back.
+   */
   enrol: () => void;
 }
 
@@ -54,9 +61,12 @@ export function useEnrolment(): EnrolmentState {
  */
 export function EnrolmentProvider({
   course,
+  initialPricing = null,
   children,
 }: {
   course: CourseDetailDto;
+  /** The server's copy of the price, refreshed here so a new price shows at once. */
+  initialPricing?: PublicCoursePricingDto | null;
   children: ReactNode;
 }) {
   const t = useTranslations('course');
@@ -78,6 +88,15 @@ export function EnrolmentProvider({
     enabled: signedIn,
   });
 
+  const pricingQuery = useQuery({
+    queryKey: queryKeys.pricing(course.id),
+    queryFn: () => catalog.pricing(course.id),
+    ...(initialPricing ? { initialData: initialPricing } : {}),
+  });
+  const pricing = pricingQuery.data ?? null;
+  const isPaid = pricing !== null && !pricing.isFree;
+  const checkoutHref = routes.checkout(course.id);
+
   const mutation = useMutation({
     mutationFn: () => enrolments.enrol(course.id),
     onSuccess: () => {
@@ -85,7 +104,14 @@ export function EnrolmentProvider({
     },
     onError: (error) => {
       // Enrolled already (another tab or device): just show the enrolled state.
-      if (!isApiError(error, 'ENROLMENT_ALREADY_EXISTS')) toast.error(errorMessage(error));
+      if (isApiError(error, 'ENROLMENT_ALREADY_EXISTS')) return;
+      // The tutor set a price since the page loaded: buy it instead.
+      if (isApiError(error, 'COURSE_REQUIRES_PURCHASE')) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.pricing(course.id) });
+        router.push(checkoutHref);
+        return;
+      }
+      toast.error(errorMessage(error));
     },
     onSettled: async () => {
       await Promise.all([
@@ -106,13 +132,21 @@ export function EnrolmentProvider({
     if (params.get(ENROL_PARAM) !== '1') return;
     if (!signedIn) return;
     autoEnrolDone.current = true;
+    if (!isEnrolled && isPaid) {
+      router.replace(checkoutHref);
+      return;
+    }
     if (!isEnrolled) mutation.mutate();
     params.delete(ENROL_PARAM);
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [checking, signedIn, isEnrolled, mutation, router, pathname]);
+  }, [checking, signedIn, isEnrolled, isPaid, checkoutHref, mutation, router, pathname]);
 
   const enrol = () => {
+    if (isPaid) {
+      router.push(signedIn ? checkoutHref : loginHref(checkoutHref));
+      return;
+    }
     if (!signedIn) {
       router.push(loginHref(`${pathname}?${ENROL_PARAM}=1`));
       return;
@@ -126,6 +160,8 @@ export function EnrolmentProvider({
     isEnrolled,
     outline: viewer.data?.outline ?? course.outline,
     enrolling: mutation.isPending,
+    pricing,
+    isPaid,
     enrol,
   };
 

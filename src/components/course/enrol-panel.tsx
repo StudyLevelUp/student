@@ -3,16 +3,43 @@
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Skeleton } from '@/ui/components/skeleton';
-import { CircleCheck, PlayCircle } from 'lucide-react';
+import { CircleCheck, PlayCircle, ShoppingCart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { useMoney } from '@/lib/money';
 import { routes } from '@/lib/routes';
 import { useEnrolment } from './enrolment-context';
+
+/** The price of the course: Free, the list price, or the sale price beside the old one. */
+export function CoursePrice() {
+  const t = useTranslations();
+  const money = useMoney();
+  const { pricing, isPaid } = useEnrolment();
+  if (!pricing || !isPaid) return <p className="text-2xl font-bold">{t('common.free')}</p>;
+  const onSale = pricing.sale !== null && pricing.price < pricing.listPrice;
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2">
+      <span className="text-2xl font-bold">{money(pricing.price, pricing.currency)}</span>
+      {onSale ? (
+        <>
+          <span className="text-text-muted line-through">
+            <span className="sr-only">{t('course.wasPrice')} </span>
+            {money(pricing.listPrice, pricing.currency)}
+          </span>
+          {pricing.sale?.label ? (
+            <span className="text-sm font-semibold text-accent-dark">{pricing.sale.label}</span>
+          ) : null}
+        </>
+      ) : null}
+    </p>
+  );
+}
 
 /** The main call to action: Enrol for free, or the enrolled state. */
 function EnrolAction({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('course');
-  const { courseId, checking, isEnrolled, enrolling, enrol } = useEnrolment();
+  const money = useMoney();
+  const { courseId, checking, isEnrolled, enrolling, enrol, isPaid, pricing } = useEnrolment();
 
   if (checking) return <Skeleton className="h-12 w-full" />;
 
@@ -31,6 +58,18 @@ function EnrolAction({ compact = false }: { compact?: boolean }) {
             {t('continue')}
           </Link>
         </Button>
+      </div>
+    );
+  }
+
+  if (isPaid && pricing) {
+    return (
+      <div className="flex flex-col gap-1">
+        <Button size="lg" fullWidth onClick={enrol}>
+          <ShoppingCart aria-hidden="true" className="size-5" />
+          {t('buyFor', { price: money(pricing.price, pricing.currency) })}
+        </Button>
+        {compact ? null : <p className="text-center text-sm text-text-muted">{t('buyHint')}</p>}
       </div>
     );
   }

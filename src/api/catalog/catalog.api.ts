@@ -5,6 +5,7 @@ import type {
   CourseDetailDto,
   DistrictDto,
   PlaybackDto,
+  PublicCoursePricingDto,
   QuoteDto,
   SchoolDto,
   SubjectDto,
@@ -63,6 +64,15 @@ export function createCatalogApi(api: ApiClient) {
     },
 
     /** S-CAT-05: courses and subjects the team has announced. */
+    /** Price of a published course now, with the running sale. */
+    async pricing(courseId: string | number): Promise<PublicCoursePricingDto> {
+      return unwrap(
+        await api.GET('/api/v1/public/courses/{courseId}/pricing', {
+          params: { path: { courseId: toId(courseId) } },
+        }),
+      );
+    },
+
     async comingSoon(): Promise<ComingSoonItemDto[]> {
       return unwrap(await api.GET('/api/v1/public/coming-soon'));
     },
