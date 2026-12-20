@@ -1,7 +1,11 @@
 import 'server-only';
 import { cache } from 'react';
 import { createCatalogApi } from '@/api/catalog/catalog.api';
-import type { CourseDetailDto, TutorPublicProfileDto } from '@/api/catalog/catalog.dto';
+import type {
+  CourseDetailDto,
+  PublicCoursePricingDto,
+  TutorPublicProfileDto,
+} from '@/api/catalog/catalog.dto';
 import { ApiError } from '@/api/core/errors';
 import { createServerApiClient } from '@/api/core/server';
 import { env } from '@/env';
@@ -42,6 +46,11 @@ export const getCourses = cache(
 /** The public course page, or null when it does not exist or is not published. */
 export const getCourse = cache((courseRef: string): Promise<CourseDetailDto | null> =>
   orNull(catalog.course(courseRef)),
+);
+
+/** The course's price now, or null when it cannot be read (the page then checks again in the browser). */
+export const getPricing = cache(async (courseId: string): Promise<PublicCoursePricingDto | null> =>
+  catalog.pricing(courseId).catch(() => null),
 );
 
 export const getReviews = cache((courseId: number) => catalog.reviews(courseId, 1, 5));

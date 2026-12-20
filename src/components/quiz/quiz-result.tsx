@@ -48,6 +48,14 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
 
   const courseId = overview.data?.courseId ?? null;
   const percent = Math.round(result.scorePercent);
+  // Revise the first lesson the quiz points to, or, when its questions name
+  // no lessons, the course's lessons from where the student left off.
+  const firstSuggested = result.suggestedLessons[0];
+  const reviewHref = courseId
+    ? firstSuggested
+      ? routes.lesson(courseId, firstSuggested.id)
+      : routes.learn(courseId)
+    : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -108,12 +116,14 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
             ) : null
           ) : (
             <>
-              <Button asChild size="lg" variant="outline">
-                <a href="#suggested">
-                  <PlayCircle aria-hidden="true" className="size-5" />
-                  {t('reviewVideos')}
-                </a>
-              </Button>
+              {reviewHref ? (
+                <Button asChild size="lg" variant="outline">
+                  <Link href={reviewHref}>
+                    <PlayCircle aria-hidden="true" className="size-5" />
+                    {t('reviewVideos')}
+                  </Link>
+                </Button>
+              ) : null}
               <Button
                 size="lg"
                 variant="outline"
@@ -158,7 +168,14 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
               ))}
             </ul>
           ) : (
-            <p className="text-text-muted">{t('noSuggestions')}</p>
+            <p className="text-text-muted">
+              {t('noSuggestions')}{' '}
+              {courseId ? (
+                <Link href={routes.learn(courseId)} className="font-medium text-primary underline">
+                  {t('openLessons')}
+                </Link>
+              ) : null}
+            </p>
           )}
         </section>
       ) : null}

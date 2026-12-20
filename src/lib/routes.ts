@@ -12,4 +12,8 @@ export const routes = {
   myCourses: '/my-courses',
   courseProgress: (courseId: string) => `/my-courses/${courseId}`,
   profile: '/profile',
+  /** Buy a paid course: price, promo code, place the order. */
+  checkout: (courseId: string) => `/checkout/${courseId}`,
+  orders: '/orders',
+  order: (orderId: string) => `/orders/${orderId}`,
 };

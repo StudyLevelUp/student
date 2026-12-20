@@ -75,7 +75,7 @@ function LessonRow({
 export function CourseOutline({ quizzes }: { quizzes: CourseDetailDto['quizzes'] }) {
   const t = useTranslations('course');
   const locale = useLocale();
-  const { courseId, outline, isEnrolled } = useEnrolment();
+  const { courseId, outline, isEnrolled, isPaid, canRejoin } = useEnrolment();
   const lessonCount = outline.reduce(
     (sum, unit) =>
       sum + unit.subunits.reduce((inner, subunit) => inner + subunit.lessons.length, 0),
@@ -104,7 +104,7 @@ export function CourseOutline({ quizzes }: { quizzes: CourseDetailDto['quizzes']
           {!isEnrolled ? (
             <p className="flex items-center gap-2 text-sm text-text-muted">
               <Lock aria-hidden="true" className="size-4" />
-              {t('lockedHint')}
+              {canRejoin ? t('lockedHintRejoin') : isPaid ? t('lockedHintPaid') : t('lockedHint')}
             </p>
           ) : null}
           <Accordion

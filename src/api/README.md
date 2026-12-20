@@ -28,17 +28,18 @@ src/api/
 
 ## Areas
 
-| Folder       | Endpoints                                                                         |
-| ------------ | --------------------------------------------------------------------------------- |
-| `auth`       | `/auth/*`: register, login, logout, passwords, account deletion                   |
-| `catalog`    | `/public/*`: subjects, courses, reviews, tutor pages, coming soon, quotes, places |
-| `profile`    | `/student/profile`: own profile and photo                                         |
-| `enrolments` | enrol/unenrol, My Courses, continue learning, outline, progress, weak areas       |
-| `lessons`    | lesson details, video playback, completion, watch-progress heartbeat              |
-| `quizzes`    | quiz overview, attempts, answers, submit, attempt review                          |
-| `reviews`    | my review of a course                                                             |
-| `reports`    | problem reports on a lesson                                                       |
-| `feedback`   | pilot feedback about the app                                                      |
+| Folder       | Endpoints                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `auth`       | `/auth/*`: register, login, logout, passwords, account deletion                           |
+| `catalog`    | `/public/*`: subjects, courses, prices, reviews, tutor pages, coming soon, quotes, places |
+| `profile`    | `/student/profile`: own profile and photo                                                 |
+| `enrolments` | enrol/unenrol, My Courses, continue learning, outline, progress, weak areas               |
+| `lessons`    | lesson details, video playback, completion, watch-progress heartbeat                      |
+| `quizzes`    | quiz overview, attempts, answers, submit, attempt review                                  |
+| `orders`     | buy paid courses: quote with promo code, place, list, cancel                              |
+| `reviews`    | my review of a course                                                                     |
+| `reports`    | problem reports on a lesson                                                               |
+| `feedback`   | pilot feedback about the app                                                              |
 
 `catalog/catalog.api.ts` has no `'use client'`: server pages call
 `createCatalogApi()` with the server client (`src/lib/server-api.ts`), and

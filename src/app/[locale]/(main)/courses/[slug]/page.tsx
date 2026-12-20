@@ -8,7 +8,7 @@ import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Duration } from '@/components/common/duration';
 import { CourseOutline } from '@/components/course/course-outline';
-import { EnrolBar, EnrolCard } from '@/components/course/enrol-panel';
+import { EnrolBar, EnrolCard, CoursePrice } from '@/components/course/enrol-panel';
 import { EnrolmentProvider } from '@/components/course/enrolment-context';
 import { PreviewPlayer } from '@/components/course/preview-player';
 import { Reviews } from '@/components/course/reviews';
@@ -17,7 +17,7 @@ import { TutorSummary } from '@/components/course/tutor-summary';
 import { env } from '@/env';
 import { subjectName } from '@/shared/lib/format';
 import { routes } from '@/lib/routes';
-import { getCourse, getReviews } from '@/lib/server-api';
+import { getCourse, getPricing, getReviews } from '@/lib/server-api';
 import { valueOr } from '@/lib/settle';
 
 export async function generateMetadata({
@@ -58,7 +58,10 @@ export default async function CoursePage({ params }: PageProps<'/[locale]/course
     permanentRedirect({ href: routes.course(course.slug), locale });
   }
 
-  const [reviews] = await Promise.allSettled([getReviews(Number(course.id))]);
+  const [reviews, pricing] = await Promise.all([
+    Promise.allSettled([getReviews(Number(course.id))]).then(([result]) => result),
+    getPricing(course.id),
+  ]);
   const t = await getTranslations();
   const format = await getFormatter();
   const subject = subjectName(course.subject, locale);
@@ -83,7 +86,7 @@ export default async function CoursePage({ params }: PageProps<'/[locale]/course
   };
 
   return (
-    <EnrolmentProvider course={course}>
+    <EnrolmentProvider course={course} initialPricing={pricing}>
       <script
         type="application/ld+json"
         // JSON.stringify output with `<` escaped cannot close the script tag.
@@ -103,7 +106,7 @@ export default async function CoursePage({ params }: PageProps<'/[locale]/course
               <div className="hidden p-5 lg:block">
                 <EnrolCard>
                   <div className="flex flex-col gap-1">
-                    <p className="text-2xl font-bold">{t('common.free')}</p>
+                    <CoursePrice />
                     <p className="text-sm text-text-muted">
                       {t('course.lessons', { count: course.lessonCount })}
                       {course.totalDurationSeconds > 0 ? ' · ' : ''}
