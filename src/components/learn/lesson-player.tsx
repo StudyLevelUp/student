@@ -340,7 +340,8 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
 
         <div className="flex w-full min-w-0 flex-col">
           <div className="bg-stage">
-            <div className="mx-auto w-full max-w-[1100px]">
+            {/* As wide as the column allows, but never taller than the screen below the header. */}
+            <div className="mx-auto w-full max-w-[calc((100dvh-3.25rem)*16/9)]">
               {hasVideo ? (
                 <LessonVideo
                   lessonId={lesson.id}
@@ -349,7 +350,7 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
                   videoRef={videoRef}
                 />
               ) : (
-                <div className="flex aspect-video max-h-[70dvh] w-full flex-col items-center justify-center gap-3 bg-surface-muted px-6 text-center text-text-muted">
+                <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-surface-muted px-6 text-center text-text-muted">
                   <VideoOff aria-hidden="true" className="size-10" />
                   {t('noVideo')}
                 </div>
