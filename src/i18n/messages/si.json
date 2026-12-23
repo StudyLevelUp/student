@@ -314,7 +314,19 @@
       "YOUTUBE": "YouTube",
       "LINKEDIN": "LinkedIn",
       "OTHER": "සබැඳිය"
-    }
+    },
+    "about": "{name} ගැන",
+    "verifiedTutor": "තහවුරු කළ ගුරුවරයා",
+    "shareText": "{app} හි {name}",
+    "breadcrumb": "පාඨමාලා",
+    "stats": {
+      "label": "කෙටියෙන්",
+      "ratings": "{count, plural, one {ශ්‍රේණිගත කිරීම් #} other {ශ්‍රේණිගත කිරීම් #}} · සියලු පාඨමාලා",
+      "courses": "{count, plural, one {පාඨමාලා} other {පාඨමාලා}}",
+      "lessons": "{count, plural, one {පාඩම්} other {පාඩම්}}",
+      "years": "{count, plural, one {ඉගැන්වූ වසර} other {ඉගැන්වූ වසර}}"
+    },
+    "coursesCount": "{count, plural, one {පාඨමාලා #} other {පාඨමාලා #}}"
   },
   "auth": {
     "login": {

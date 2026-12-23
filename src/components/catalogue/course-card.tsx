@@ -103,9 +103,22 @@ export function CourseCardSkeleton() {
   );
 }
 
-export function CourseGrid({ courses }: { courses: readonly CourseCardDto[] }) {
+export function CourseGrid({
+  courses,
+  columns = 3,
+}: {
+  courses: readonly CourseCardDto[];
+  /** 2: beside a side column (tutor page). */
+  columns?: 2 | 3;
+}) {
   return (
-    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul
+      className={
+        columns === 2
+          ? 'grid grid-cols-1 gap-5 sm:grid-cols-2'
+          : 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'
+      }
+    >
       {courses.map((course, index) => (
         <li key={course.id}>
           <CourseCard course={course} priority={index < 3} />

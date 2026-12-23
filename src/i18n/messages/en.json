@@ -313,7 +313,19 @@
       "YOUTUBE": "YouTube",
       "LINKEDIN": "LinkedIn",
       "OTHER": "Link"
-    }
+    },
+    "about": "About {name}",
+    "verifiedTutor": "Verified tutor",
+    "shareText": "{name} on {app}",
+    "breadcrumb": "Courses",
+    "stats": {
+      "label": "At a glance",
+      "ratings": "{count, plural, one {# rating} other {# ratings}} · all courses",
+      "courses": "{count, plural, one {course} other {courses}}",
+      "lessons": "{count, plural, one {lesson} other {lessons}}",
+      "years": "{count, plural, one {year teaching} other {years teaching}}"
+    },
+    "coursesCount": "{count, plural, one {# course} other {# courses}}"
   },
   "auth": {
     "login": {
