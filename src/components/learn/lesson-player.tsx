@@ -35,14 +35,7 @@ import { queryKeys } from '@/api/query-keys';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { LessonNotes, useLessonNotes, type LessonNotesHandle } from './lesson-notes';
-import {
-  ChapterStrip,
-  CheckYourselfCard,
-  LessonEnd,
-  ShortcutsDialog,
-  ThisLessonCard,
-  UpNextCard,
-} from './lesson-parts';
+import { ChapterStrip, CheckYourselfCard, LessonEnd, ShortcutsDialog } from './lesson-parts';
 import { LessonTabs, lessonShowsQuestion } from './lesson-tabs';
 import { LessonVideo } from './lesson-video';
 import { PlayerOutline } from './player-outline';
@@ -332,7 +325,6 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
   const nextTitle = nextLesson?.title ?? null;
   const showSidebar = sidebarOpen && !focus;
   const fileCount = lesson.attachments.length + (lesson.questionDocument ? 1 : 0);
-  const watched = Math.max(seconds, lesson.progress.furthestPositionSeconds);
   const firstQuiz = lesson.quizzes[0] ?? null;
 
   const outlinePanel = (onNavigate?: () => void) => (
@@ -390,6 +382,34 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
           />
         </div>
         <div className="hidden items-center gap-1 lg:flex">
+          <nav aria-label={t('lessonNav')} className="mr-1 flex items-center gap-1.5">
+            {lesson.previousLessonId ? (
+              <Button asChild variant="outline" size="icon" className="size-9 md:size-9">
+                <Link
+                  href={routes.lesson(outline.courseId, lesson.previousLessonId)}
+                  aria-label={
+                    previousTitle ? t('previousLesson', { title: previousTitle }) : t('previous')
+                  }
+                  title={previousTitle ?? undefined}
+                >
+                  <ChevronLeft aria-hidden="true" className="size-4" />
+                </Link>
+              </Button>
+            ) : null}
+            {lesson.nextLessonId ? (
+              <Button asChild variant="outline" size="sm" className="md:min-h-9">
+                <Link
+                  href={routes.lesson(outline.courseId, lesson.nextLessonId)}
+                  aria-label={nextTitle ? t('nextLesson', { title: nextTitle }) : undefined}
+                  title={nextTitle ?? undefined}
+                >
+                  {t('nextLessonButton')}
+                  <ChevronRight aria-hidden="true" className="size-4" />
+                </Link>
+              </Button>
+            ) : null}
+          </nav>
+          <span aria-hidden="true" className="mx-1 h-6 w-px bg-border" />
           <Button
             variant="ghost"
             size="icon"
@@ -579,7 +599,12 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
               />
             ) : null}
 
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div
+              className={cn(
+                'grid items-start gap-6',
+                lesson.quizzes.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_20rem]',
+              )}
+            >
               <LessonTabs
                 lesson={lesson}
                 seconds={seconds}
@@ -597,39 +622,11 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
                   />
                 }
               />
-              <div className="flex flex-col gap-3.5 lg:sticky lg:top-4">
-                {focus ? (
-                  <section className="flex flex-col gap-1 rounded-card border border-accent/30 bg-accent-soft px-4 py-3.5">
-                    <h2 className="text-sm font-semibold text-accent-dark">{t('focusOnTitle')}</h2>
-                    <p className="text-[0.8125rem] leading-snug">{t('focusOnText')}</p>
-                  </section>
-                ) : null}
-                {hasVideo && duration > 0 ? (
-                  <ThisLessonCard watched={watched} duration={duration} completed={isCompleted} />
-                ) : null}
-                <CheckYourselfCard courseId={outline.courseId} quizzes={lesson.quizzes} />
-                <UpNextCard
-                  className="max-lg:hidden"
-                  courseId={outline.courseId}
-                  previousId={lesson.previousLessonId}
-                  previousTitle={previousTitle}
-                  nextId={lesson.nextLessonId}
-                  nextTitle={nextTitle}
-                  nextDuration={nextLesson?.durationSeconds ?? null}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShortcutsOpen(true);
-                  }}
-                  className="hidden items-center gap-2 self-start rounded-control px-1 py-0.5 text-[0.8125rem] text-text-muted hover:text-text lg:inline-flex"
-                >
-                  <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-b-2 border-border-strong bg-surface px-1.5 font-sans text-xs font-medium text-text">
-                    ?
-                  </kbd>
-                  {t('shortcuts')}
-                </button>
-              </div>
+              {lesson.quizzes.length > 0 ? (
+                <div className="lg:sticky lg:top-4">
+                  <CheckYourselfCard courseId={outline.courseId} quizzes={lesson.quizzes} />
+                </div>
+              ) : null}
             </div>
           </div>
         </div>

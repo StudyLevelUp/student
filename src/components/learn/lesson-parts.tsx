@@ -4,17 +4,8 @@ import type { ChapterDto, LessonDetailDto } from '@/api/lessons';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/components/dialog';
-import { ProgressRing } from '@/ui/components/progress-ring';
 import { cn } from '@/ui/lib/utils';
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  ClipboardCheck,
-  Play,
-  RotateCcw,
-} from 'lucide-react';
+import { Check, CircleCheck, ClipboardCheck, Play, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { activeChapterIndex, chapterEnd, clockTime } from '@/lib/player';
@@ -116,43 +107,6 @@ export function ChapterStrip({
   );
 }
 
-/** How much of this lesson is watched, and how it gets completed. */
-export function ThisLessonCard({
-  watched,
-  duration,
-  completed,
-}: {
-  watched: number;
-  duration: number;
-  completed: boolean;
-}) {
-  const t = useTranslations('player');
-  const percent = completed
-    ? 100
-    : duration > 0
-      ? (Math.min(watched, duration) / duration) * 100
-      : 0;
-  return (
-    <section className={cn(card, 'flex items-center gap-4 px-4 py-4')}>
-      <ProgressRing value={percent} label={t('thisLesson')} size={56}>
-        {completed ? (
-          <Check aria-hidden="true" className="size-5 text-success" />
-        ) : (
-          <span className="text-xs font-semibold tabular-nums">{Math.round(percent)}%</span>
-        )}
-      </ProgressRing>
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <h2 className="text-sm font-semibold">{t('thisLesson')}</h2>
-        <p className="text-[0.8125rem] leading-snug text-text-muted">
-          {completed
-            ? t('completedNote')
-            : `${t('watchedOf', { time: clockTime(watched), duration: clockTime(duration) })} ${t('autoComplete')}`}
-        </p>
-      </div>
-    </section>
-  );
-}
-
 /** The quizzes attached to this lesson. */
 export function CheckYourselfCard({
   courseId,
@@ -188,79 +142,6 @@ export function CheckYourselfCard({
         ))}
       </ul>
     </section>
-  );
-}
-
-/** The next lesson, with Previous and Next. */
-export function UpNextCard({
-  courseId,
-  previousId,
-  previousTitle,
-  nextId,
-  nextTitle,
-  nextDuration,
-  className,
-}: {
-  courseId: string;
-  previousId: string | null | undefined;
-  previousTitle: string | null;
-  nextId: string | null | undefined;
-  nextTitle: string | null;
-  nextDuration: number | null;
-  className?: string;
-}) {
-  const t = useTranslations('player');
-  return (
-    <nav
-      aria-label={t('lessonNav')}
-      className={cn(card, 'flex flex-col gap-3 px-4 py-4', className)}
-    >
-      <h2 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
-        {t('upNext')}
-      </h2>
-      {nextId && nextTitle ? (
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-[4.5rem] shrink-0 items-center justify-center rounded-control bg-stage text-white">
-            <Play aria-hidden="true" className="size-4" fill="currentColor" />
-          </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="line-clamp-2 text-sm leading-snug font-semibold">{nextTitle}</span>
-            {nextDuration ? (
-              <span className="text-xs text-text-muted">
-                {t('metaMinutes', { minutes: Math.max(1, Math.round(nextDuration / 60)) })}
-              </span>
-            ) : null}
-          </span>
-        </div>
-      ) : (
-        <p className="text-sm text-text-muted">{t('lastLesson')}</p>
-      )}
-      <div className="flex items-center gap-2">
-        {previousId ? (
-          <Button asChild variant="ghost" size="sm" className="-ml-2">
-            <Link
-              href={routes.lesson(courseId, previousId)}
-              aria-label={previousTitle ? t('previousLesson', { title: previousTitle }) : undefined}
-            >
-              <ChevronLeft aria-hidden="true" className="size-4" />
-              {t('previous')}
-            </Link>
-          </Button>
-        ) : null}
-        <span className="flex-1" />
-        {nextId ? (
-          <Button asChild size="sm" className="bg-text hover:bg-text/90">
-            <Link
-              href={routes.lesson(courseId, nextId)}
-              aria-label={nextTitle ? t('nextLesson', { title: nextTitle }) : undefined}
-            >
-              {t('nextLessonButton')}
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </Link>
-          </Button>
-        ) : null}
-      </div>
-    </nav>
   );
 }
 
