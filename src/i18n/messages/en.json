@@ -378,6 +378,12 @@
       "length": "8+ characters",
       "letter": "A letter",
       "number": "A number"
+    },
+    "panel": {
+      "label": "Why students choose Uniwings",
+      "point1": "Lessons from verified Sri Lankan teachers",
+      "point2": "Real past-paper questions inside every lesson",
+      "point3": "Sinhala and English medium, on any phone"
     }
   },
   "account": {

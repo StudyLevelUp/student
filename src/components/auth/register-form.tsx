@@ -19,6 +19,7 @@ import { isEmail, meetsPasswordRule, normalizeMobile } from '@/shared/lib/contac
 import { firstName } from '@/shared/lib/user';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { AuthShell } from '@/shared/components/auth-shell';
+import { PasswordChecklist } from '@/shared/components/password-checklist';
 import { useRedirectIfSignedIn } from './use-redirect-if-signed-in';
 import { useDistricts, useSchools } from '@/api/catalog';
 
@@ -78,6 +79,7 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
   });
   const { errors, isSubmitting } = form.formState;
   const method = useWatch({ control: form.control, name: 'method' });
+  const password = useWatch({ control: form.control, name: 'password' });
   const districtId = Number(useWatch({ control: form.control, name: 'districtId' })) || null;
   const schoolQuery = useDeferredValue(
     useWatch({ control: form.control, name: 'schoolName' }).trim(),
@@ -131,8 +133,10 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
         form.clearErrors(['email', 'mobile']);
       }}
       className={cn(
-        'min-h-11 flex-1 rounded-full px-3 font-medium transition-colors',
-        method === value ? 'bg-primary text-on-primary' : 'text-text hover:bg-surface-muted',
+        'min-h-10 flex-1 rounded-[6px] px-3 text-sm font-medium transition-[background-color,color,box-shadow]',
+        method === value
+          ? 'bg-surface text-text shadow-[0_1px_2px_rgb(11_18_32/0.08),0_0_0_1px_rgb(11_18_32/0.04)]'
+          : 'text-text-muted hover:text-text',
       )}
     >
       {label}
@@ -168,7 +172,7 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
           <div
             role="radiogroup"
             aria-labelledby="method-label"
-            className="flex rounded-full border border-border bg-surface p-1"
+            className="flex rounded-control bg-surface-muted p-1"
           >
             {methodButton('email', t('register.useEmail'))}
             {methodButton('mobile', t('register.useMobile'))}
@@ -213,8 +217,18 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
             />
           )}
         </FormField>
+        <div className="-mt-2">
+          <PasswordChecklist
+            value={password}
+            labels={{
+              length: t('passwordRules.length'),
+              letter: t('passwordRules.letter'),
+              number: t('passwordRules.number'),
+            }}
+          />
+        </div>
 
-        <div className="rounded-card border border-border">
+        <div className="rounded-control border border-border">
           <button
             type="button"
             aria-expanded={showOptional}
