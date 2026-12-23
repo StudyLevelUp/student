@@ -1901,7 +1901,8 @@
       "popular": "Popular:",
       "subjectLabel": "Subject",
       "allSubjects": "All subjects",
-      "newHere": "New to Uniwings?"
+      "newHere": "New to Uniwings?",
+      "tryTopic": "Try “{topic}”"
     },
     "stats": {
       "label": "Uniwings in numbers",

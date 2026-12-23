@@ -1902,7 +1902,8 @@
       "popular": "ජනප්‍රිය:",
       "subjectLabel": "විෂය",
       "allSubjects": "සියලු විෂයයන්",
-      "newHere": "Uniwings වලට අලුත්ද?"
+      "newHere": "Uniwings වලට අලුත්ද?",
+      "tryTopic": "උදා: “{topic}”"
     },
     "stats": {
       "label": "අංකවලින් Uniwings",

@@ -21,7 +21,7 @@ export async function ProductPreview() {
   const t = await getTranslations('landing');
 
   return (
-    <figure className="m-0">
+    <figure className="motion-lesson m-0">
       <figcaption className="sr-only">{t('preview.label')}</figcaption>
       <div
         aria-hidden="true"
@@ -85,14 +85,14 @@ export async function ProductPreview() {
                 <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 px-3.5 py-2.5 text-xs text-white">
                   <Pause className="size-3.5 fill-white" />
                   <span className="relative h-1 flex-1 rounded-full bg-white/25">
-                    <span className="absolute inset-y-0 left-0 w-[45%] rounded-full bg-white" />
+                    <span className="motion-play absolute inset-y-0 left-0 w-[45%] rounded-full bg-white" />
                     <span className="absolute -top-[3px] left-[43%] h-2.5 w-[3px] rounded-sm bg-accent" />
                   </span>
                   <span data-numeric>{t('how.demo.time')}</span>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2.5 rounded-[10px] border border-border p-4">
+              <div className="motion-arrive flex flex-col gap-2.5 rounded-[10px] border border-border p-4">
                 <div className="flex flex-wrap justify-between gap-3 text-[12.5px] text-text-muted">
                   <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-accent-dark">
                     {t('preview.tag')}
@@ -106,15 +106,20 @@ export async function ProductPreview() {
                       key={option}
                       data-numeric
                       className={cn(
-                        'flex items-center justify-between gap-1.5 rounded-control border px-3 py-2',
-                        index === CORRECT
-                          ? 'border-primary bg-primary-soft font-semibold shadow-[inset_0_0_0_0.5px_var(--color-primary)]'
-                          : 'border-border',
+                        'relative flex items-center justify-between gap-1.5 rounded-control border border-border px-3 py-2',
+                        index === CORRECT && 'font-semibold',
                       )}
                     >
-                      {option}
                       {index === CORRECT ? (
-                        <Check className="size-4 text-primary" strokeWidth={2.6} />
+                        // The answer is marked last, as the picture finishes "playing".
+                        <span className="motion-confirm absolute -inset-px rounded-control border border-primary bg-primary-soft shadow-[inset_0_0_0_0.5px_var(--color-primary)]" />
+                      ) : null}
+                      <span className="relative">{option}</span>
+                      {index === CORRECT ? (
+                        <Check
+                          className="motion-confirm relative size-4 text-primary"
+                          strokeWidth={2.6}
+                        />
                       ) : null}
                     </span>
                   ))}

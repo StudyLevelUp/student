@@ -228,7 +228,7 @@ export function HowItWorks() {
       aria-labelledby="how-title"
       className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24"
     >
-      <div className="flex max-w-2xl flex-col gap-3">
+      <div className="motion-reveal flex max-w-2xl flex-col gap-3">
         <h2
           id="how-title"
           className="scroll-mt-24 text-3xl font-semibold tracking-[-0.025em] md:text-[2.125rem]"

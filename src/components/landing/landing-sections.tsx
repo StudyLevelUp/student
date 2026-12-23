@@ -102,7 +102,7 @@ function FeatureRow({
 }) {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-18">
-      <div className={cn('flex flex-col gap-4', flip && 'lg:order-2')}>
+      <div className={cn('motion-reveal flex flex-col gap-4', flip && 'lg:order-2')}>
         <h2
           id={id}
           className="max-w-[18ch] text-3xl leading-tight font-semibold tracking-[-0.03em] md:text-4xl"
@@ -112,7 +112,9 @@ function FeatureRow({
         <p className="max-w-[46ch] text-lg leading-relaxed text-text-muted">{text}</p>
         {link}
       </div>
-      <div className="rounded-[16px] border border-border bg-background p-5 md:p-7">{visual}</div>
+      <div className="motion-reveal rounded-[16px] border border-border bg-background p-5 md:p-7">
+        {visual}
+      </div>
     </div>
   );
 }
@@ -217,7 +219,7 @@ export async function FeatureRows({ courses }: { courses: readonly CourseCardDto
                     <span
                       key={part}
                       className={cn(
-                        'h-2.5 rounded-[3px]',
+                        'motion-fill h-2.5 rounded-[3px]',
                         part < unit.done
                           ? 'bg-primary'
                           : part < unit.done + unit.doing
@@ -349,7 +351,9 @@ export async function TopCoursesSection({ courses }: { courses: readonly CourseC
           </Button>
         }
       />
-      <CourseGrid courses={courses.slice(0, 3)} />
+      <div className="motion-reveal">
+        <CourseGrid courses={courses.slice(0, 3)} />
+      </div>
     </section>
   );
 }
@@ -376,7 +380,7 @@ export async function TrustSection() {
         </h2>
         <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {TRUST.map(({ key, icon: Icon }) => (
-            <li key={key} className="flex flex-col gap-3">
+            <li key={key} className="motion-reveal flex flex-col gap-3">
               <span className="inline-flex size-10 items-center justify-center rounded-control bg-primary-soft">
                 <Icon aria-hidden="true" className="size-5 text-primary" strokeWidth={1.75} />
               </span>

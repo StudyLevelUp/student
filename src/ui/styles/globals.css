@@ -209,3 +209,97 @@
     offset-distance: calc(var(--from) + 100%);
   }
 }
+
+/* ---- Motion -----------------------------------------------------------------
+ * Quiet and purposeful: things settle into place, nothing bounces or loops.
+ * Everything here ends in the resting state, so a browser that skips it (or a
+ * visitor who asks for reduced motion) sees the finished page.
+ *
+ *  - .motion-rise      fades up 10 px on load; stagger with [animation-delay:..]
+ *  - .motion-draw      an SVG stroke (pathLength="1") traces itself on load
+ *  - .motion-reveal    rises as it scrolls into view (scroll-driven)
+ *  - .motion-fill      a bar grows from the left as it scrolls into view
+ *  - .motion-play      lesson picture: progress runs as the picture scrolls in
+ *  - .motion-arrive    a card rises in later in the same scroll
+ *  - .motion-confirm   the right answer is marked last
+ */
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes motion-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes motion-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes motion-play {
+  from {
+    transform: scaleX(0.35);
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-rise {
+    animation: motion-rise 700ms var(--ease-calm) both;
+  }
+
+  .motion-draw {
+    stroke-dasharray: 1;
+    animation: motion-draw 2.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .motion-reveal {
+      animation: motion-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+    }
+
+    .motion-fill {
+      transform-origin: left;
+      animation: motion-fill linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 40%;
+    }
+
+    .motion-play {
+      transform-origin: left;
+      animation: motion-play linear both;
+      animation-timeline: --lesson;
+      animation-range: entry 30% cover 32%;
+    }
+
+    .motion-arrive {
+      animation: motion-rise linear both;
+      animation-timeline: --lesson;
+      animation-range: cover 20% cover 34%;
+    }
+
+    .motion-confirm {
+      animation: motion-fade linear both;
+      animation-timeline: --lesson;
+      animation-range: cover 32% cover 40%;
+    }
+
+    /* The lesson picture names the timeline its parts play along. */
+    .motion-lesson {
+      view-timeline: --lesson block;
+    }
+  }
+}

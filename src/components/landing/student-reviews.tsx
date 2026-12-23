@@ -114,7 +114,7 @@ export async function StudentReviews({ courses }: { courses: readonly CourseCard
         >
           {reviews.map((review) => (
             <li key={review.id}>
-              <figure className="m-0 flex h-full flex-col gap-3.5 rounded-[14px] border border-border bg-surface p-5 md:p-6">
+              <figure className="motion-reveal m-0 flex h-full flex-col gap-3.5 rounded-[14px] border border-border bg-surface p-5 md:p-6">
                 <RatingStars
                   value={review.rating}
                   size="sm"
