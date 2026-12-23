@@ -38,7 +38,7 @@ const QUIZ_TONE = {
 } as const;
 
 /** "1 h 17 min" or "25 min". */
-function useShortDuration() {
+export function useShortDuration() {
   const td = useTranslations('duration');
   return (seconds: number) => {
     const minutes = Math.round(seconds / 60);
