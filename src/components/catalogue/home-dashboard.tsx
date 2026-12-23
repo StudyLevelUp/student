@@ -169,10 +169,50 @@ function ReviseNext({ courseId, courseTitle }: { courseId: string; courseTitle: 
   );
 }
 
+/** Round subject buttons that open the Courses page filtered to that subject. */
+export function SubjectStartLinks({
+  subjects,
+  label,
+}: {
+  subjects: readonly SubjectDto[];
+  label: string;
+}) {
+  const locale = useLocale();
+  if (subjects.length === 0) return null;
+  return (
+    <nav aria-label={label}>
+      <ul className="flex flex-wrap gap-2">
+        {subjects.map((subject) => {
+          const visual = subjectVisual(subject.code);
+          const Icon = visual.icon;
+          return (
+            <li key={subject.id}>
+              <Link
+                href={catalogueHref(routes.courses, { subjectId: subject.id })}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface py-1.5 pr-4 pl-1.5 text-[0.9375rem] font-medium transition-colors hover:border-border-strong hover:bg-background"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-7 items-center justify-center rounded-full text-white',
+                    visual.className,
+                  )}
+                >
+                  <Icon className="size-4" />
+                </span>
+                {subjectName(subject, locale)}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
 /** For a student with no courses yet: subjects to start from, and how it works. */
 function StartFirstCourse({ subjects }: { subjects: readonly SubjectDto[] }) {
   const t = useTranslations('home.start');
-  const locale = useLocale();
   const steps = [
     { title: t('step1'), text: t('step1Text') },
     { title: t('step2'), text: t('step2Text') },
@@ -190,35 +230,7 @@ function StartFirstCourse({ subjects }: { subjects: readonly SubjectDto[] }) {
           </h2>
           <p className="max-w-xl text-text-muted">{t('text')}</p>
         </div>
-        {subjects.length > 0 ? (
-          <nav aria-label={t('subjects')}>
-            <ul className="flex flex-wrap gap-2">
-              {subjects.map((subject) => {
-                const visual = subjectVisual(subject.code);
-                const Icon = visual.icon;
-                return (
-                  <li key={subject.id}>
-                    <Link
-                      href={catalogueHref(routes.courses, { subjectId: subject.id })}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface py-1.5 pr-4 pl-1.5 text-[0.9375rem] font-medium transition-colors hover:border-border-strong hover:bg-background"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          'flex size-7 items-center justify-center rounded-full text-white',
-                          visual.className,
-                        )}
-                      >
-                        <Icon className="size-4" />
-                      </span>
-                      {subjectName(subject, locale)}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        ) : null}
+        <SubjectStartLinks subjects={subjects} label={t('subjects')} />
         <Button asChild variant="outline" className="self-start">
           <Link href={routes.courses}>{t('browse')}</Link>
         </Button>
