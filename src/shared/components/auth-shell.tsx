@@ -1,20 +1,19 @@
+import { brand } from '@/config/brand';
 import { Check } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 const WING =
   'M38 33C40 20 48 9 59 4c1 0 1.6.6 1.3 1.6C59 10 56 14 52.5 16.5 55.5 16 58 16.3 59.6 17c.9.4.8 1.6 0 2C57 21 54 23 50.6 24.5c2.2.2 4 .9 5.3 2 .7.6.4 1.7-.5 1.9C50 30 44 32.5 38 33Z';
 
-const OPTIONS = ['1.5 N', '5 N', '6 N', '9 N'] as const;
-const CORRECT = 2;
-
 /**
  * The sapphire side of the log in / register / password pages (desktop only):
- * the promise, three facts, and a past-paper question as it looks in a lesson.
+ * the promise, three facts and the brand sign-off.
  * Decorative apart from the facts.
  */
 function BrandPanel() {
   const t = useTranslations();
+  const locale = useLocale();
   return (
     <aside
       aria-label={t('auth.panel.label')}
@@ -68,36 +67,19 @@ function BrandPanel() {
         </ul>
       </div>
 
-      <div
+      <svg
         aria-hidden="true"
-        className="mt-10 flex flex-col gap-3 rounded-card bg-surface p-4 text-text shadow-[0_24px_48px_-20px_rgb(0_0_0/0.45)]"
+        viewBox="37 3 25 31"
+        className="pointer-events-none absolute -right-10 -bottom-12 -z-10 h-[22rem] w-auto opacity-[0.07]"
       >
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-semibold text-accent-dark">
-            {t('landing.preview.tag')}
-          </span>
-          <span className="text-text-muted" data-numeric>
-            {t('landing.preview.appears')}
-          </span>
-        </div>
-        <p className="text-sm leading-relaxed">{t('landing.how.demo.question')}</p>
-        <div className="grid grid-cols-4 gap-1.5 text-[13px]" data-numeric>
-          {OPTIONS.map((option, index) => (
-            <span
-              key={option}
-              className={
-                index === CORRECT
-                  ? 'flex items-center justify-between rounded-[6px] border border-primary bg-primary-soft px-2 py-1.5 font-semibold'
-                  : 'rounded-[6px] border border-border px-2 py-1.5'
-              }
-            >
-              {option}
-              {index === CORRECT ? (
-                <Check className="size-3.5 text-primary" strokeWidth={3} />
-              ) : null}
-            </span>
-          ))}
-        </div>
+        <path d={WING} fill="#FFFFFF" />
+      </svg>
+
+      <div className="mt-10 flex items-center justify-between gap-4 border-t border-white/15 pt-6 text-sm">
+        <span className="font-semibold tracking-[-0.01em] text-white">{brand.name}.lk</span>
+        <span className="text-white/70">
+          {locale === 'en' ? brand.tagline.en : brand.tagline.si}
+        </span>
       </div>
     </aside>
   );
