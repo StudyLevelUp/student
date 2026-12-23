@@ -1,6 +1,7 @@
 import { catalogKeys } from './catalog/catalog.keys';
 import { enrolmentKeys } from './enrolments/enrolments.keys';
 import { lessonKeys } from './lessons/lessons.keys';
+import { noteKeys } from './notes/notes.keys';
 import { orderKeys } from './orders/orders.keys';
 import { profileKeys } from './profile/profile.keys';
 import { quizKeys } from './quizzes/quizzes.keys';
@@ -17,6 +18,7 @@ export const queryKeys = {
   ...profileKeys,
   ...enrolmentKeys,
   ...lessonKeys,
+  ...noteKeys,
   ...quizKeys,
   ...reviewKeys,
   ...orderKeys,

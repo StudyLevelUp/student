@@ -15,9 +15,10 @@ import {
 import { Input } from '@/ui/components/form-controls';
 import { PasswordInput } from '@/ui/components/password-input';
 import { toast } from '@/ui/components/toaster';
-import { KeyRound, LogOut, Trash2 } from 'lucide-react';
+import { cn } from '@/ui/lib/utils';
+import { KeyRound, LogOut, MonitorSmartphone, Trash2, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { PasswordChecklist } from './password-checklist';
@@ -286,10 +287,13 @@ export function SecuritySection({
   signOut,
   afterSignOutPath,
   canDeleteAccount,
+  children,
 }: {
   signOut: () => Promise<void>;
   afterSignOutPath: string;
   canDeleteAccount: boolean;
+  /** Shown between the security card and the delete card. */
+  children?: ReactNode;
 }) {
   const t = useTranslations('account');
   const authApi = useAuthApi();
@@ -314,69 +318,114 @@ export function SecuritySection({
     }
   };
 
+  const row = (
+    Icon: LucideIcon,
+    title: string,
+    text: string,
+    action: ReactNode,
+    danger = false,
+  ) => (
+    <div className="flex flex-col gap-3 border-t border-border py-3.5 first:border-t-0 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:gap-4">
+      <div className="flex flex-1 items-center gap-3.5">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'flex size-[38px] shrink-0 items-center justify-center rounded-control',
+            danger ? 'bg-danger-soft text-danger' : 'bg-background text-text-muted',
+          )}
+        >
+          <Icon className="size-[1.125rem]" />
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="font-semibold">{title}</span>
+          <span className="text-sm text-text-muted">{text}</span>
+        </span>
+      </div>
+      {action}
+    </div>
+  );
+
   return (
     <>
       <section
+        id="security"
         aria-labelledby="security-title"
-        className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-soft"
+        className="scroll-mt-24 rounded-card border border-border bg-surface p-5 md:px-6"
       >
-        <h2 id="security-title" className="text-lg font-semibold">
+        <h2 id="security-title" className="mb-4 text-[1.0625rem] font-semibold">
           {t('securityTitle')}
         </h2>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Button
-            variant="outline"
-            onClick={() => {
-              setPasswordOpen(true);
-            }}
-          >
-            <KeyRound aria-hidden="true" className="size-5" />
-            {t('changePassword')}
-          </Button>
-          <Button
-            variant="outline"
-            loading={leaving === 'this'}
-            disabled={leaving !== null}
-            onClick={() => {
-              setLeaving('this');
-              void signOut();
-            }}
-          >
-            <LogOut aria-hidden="true" className="size-5" />
-            {t('logOut')}
-          </Button>
-        </div>
-        <div className="flex flex-col gap-1 border-t border-border pt-4">
-          <Button
-            variant="outline"
-            className="self-start"
-            loading={leaving === 'all'}
-            disabled={leaving !== null}
-            onClick={() => void logOutAll()}
-          >
-            {t('logOutAll')}
-          </Button>
-          <p className="text-sm text-text-muted">{t('logOutAllHint')}</p>
+        <div className="flex flex-col">
+          {row(
+            KeyRound,
+            t('passwordRow'),
+            t('passwordRowText'),
+            <Button
+              variant="outline"
+              className="self-start sm:self-center"
+              onClick={() => {
+                setPasswordOpen(true);
+              }}
+            >
+              {t('changePassword')}
+            </Button>,
+          )}
+          {row(
+            MonitorSmartphone,
+            t('logOutAll'),
+            t('logOutAllHint'),
+            <Button
+              variant="outline"
+              className="self-start sm:self-center"
+              loading={leaving === 'all'}
+              disabled={leaving !== null}
+              onClick={() => void logOutAll()}
+            >
+              {t('logOutAllButton')}
+            </Button>,
+          )}
+          {row(
+            LogOut,
+            t('logOut'),
+            t('logOutRowText'),
+            <Button
+              variant="outline"
+              className="self-start sm:self-center"
+              loading={leaving === 'this'}
+              disabled={leaving !== null}
+              onClick={() => {
+                setLeaving('this');
+                void signOut();
+              }}
+            >
+              {t('logOut')}
+            </Button>,
+          )}
         </div>
       </section>
 
+      {children}
+
       {canDeleteAccount ? (
         <section
+          id="delete"
           aria-labelledby="danger-title"
-          className="flex flex-col gap-3 rounded-card border border-danger/30 bg-surface p-5"
+          className="flex scroll-mt-24 flex-col gap-4 rounded-card border border-danger/30 bg-surface p-5 sm:flex-row sm:items-center md:px-6"
         >
-          <h2 id="danger-title" className="text-lg font-semibold">
-            {t('dangerTitle')}
-          </h2>
-          <p className="text-text-muted">{t('dangerText')}</p>
+          <div className="flex flex-1 flex-col gap-1">
+            <h2 id="danger-title" className="text-[1.0625rem] font-semibold text-danger">
+              {t('dangerTitle')}
+            </h2>
+            <p className="text-sm text-text-muted">{t('dangerText')}</p>
+          </div>
           <Button
             variant="outline"
-            className="self-start border-danger/40 text-danger"
+            className="self-start border-danger/40 text-danger hover:bg-danger-soft sm:self-center"
             onClick={() => {
               setDeleteOpen(true);
             }}
           >
-            <Trash2 aria-hidden="true" className="size-5" />
+            <Trash2 aria-hidden="true" className="size-4" />
             {t('deleteAccount')}
           </Button>
         </section>

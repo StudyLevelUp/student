@@ -1,0 +1,268 @@
+'use client';
+
+import type { LessonDetailDto } from '@/api/lessons';
+import { Link, useRouter } from '@/i18n/navigation';
+import { Button } from '@/ui/components/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/components/dialog';
+import { cn } from '@/ui/lib/utils';
+import { Check, CircleCheck, ClipboardCheck, Play, RotateCcw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
+import { routes } from '@/lib/routes';
+
+const card = 'rounded-card border border-border bg-surface';
+
+/** The quizzes attached to this lesson. */
+export function CheckYourselfCard({
+  courseId,
+  quizzes,
+}: {
+  courseId: string;
+  quizzes: LessonDetailDto['quizzes'];
+}) {
+  const t = useTranslations('player');
+  if (quizzes.length === 0) return null;
+  return (
+    <section className={cn(card, 'flex flex-col gap-3 px-4 py-4')}>
+      <h2 className="flex items-center gap-2.5 text-sm font-semibold">
+        <span className="flex size-8 items-center justify-center rounded-control bg-accent-soft text-accent-dark">
+          <ClipboardCheck aria-hidden="true" className="size-4" />
+        </span>
+        {t('checkYourself')}
+      </h2>
+      <ul className="flex flex-col gap-3">
+        {quizzes.map((quiz) => (
+          <li key={quiz.id} className="flex flex-col gap-2">
+            <div className="flex flex-col">
+              <span className="text-sm leading-snug">{quiz.title}</span>
+              <span className="text-xs text-text-muted">
+                {t('quizQuestions', { count: quiz.questionCount })}
+                {quiz.isRequired ? ` · ${t('quizRequired')}` : ''}
+              </span>
+            </div>
+            <Button asChild variant="outline" size="sm" className="self-start">
+              <Link href={routes.quiz(courseId, quiz.id)}>{t('startQuiz')}</Link>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Key({ children }: { children: string }) {
+  return (
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-b-2 border-border-strong bg-surface px-1.5 font-sans text-xs font-medium text-text">
+      {children}
+    </kbd>
+  );
+}
+
+const SHORTCUTS = [
+  ['play', ['Space', 'K']],
+  ['skip', ['J', 'L']],
+  ['seek', ['←', '→']],
+  ['volume', ['↑', '↓']],
+  ['mute', ['M']],
+  ['fullscreen', ['F']],
+  ['note', ['N']],
+  ['help', ['?']],
+] as const;
+
+/** The list of keyboard shortcuts (the player had them; now students can find them). */
+export function ShortcutsDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const t = useTranslations('player');
+  const tc = useTranslations('common');
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent closeLabel={tc('close')} className="sm:max-w-md">
+        <DialogTitle className="pr-10">{t('shortcuts')}</DialogTitle>
+        <DialogDescription className="mt-1">{t('shortcutsHint')}</DialogDescription>
+        <dl className="mt-4 flex flex-col divide-y divide-border">
+          {SHORTCUTS.map(([name, keys]) => (
+            <div key={name} className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-sm">{t(`shortcut.${name}`)}</dt>
+              <dd className="flex gap-1">
+                {keys.map((key) => (
+                  <Key key={key}>{key}</Key>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const COUNTDOWN_SECONDS = 5;
+
+/**
+ * Shown over the video when it ends: whether the lesson is saved as complete,
+ * the next lesson after a short countdown, or the quiz first.
+ */
+export function LessonEnd({
+  courseId,
+  completed,
+  lessonsCompleted,
+  lessonsTotal,
+  nextId,
+  nextTitle,
+  quiz,
+  onStay,
+  onReplay,
+  onMarkComplete,
+}: {
+  courseId: string;
+  completed: boolean;
+  lessonsCompleted: number;
+  lessonsTotal: number;
+  nextId: string | null | undefined;
+  nextTitle: string | null;
+  quiz: LessonDetailDto['quizzes'][number] | null;
+  onStay: () => void;
+  onReplay: () => void;
+  onMarkComplete: () => void;
+}) {
+  const t = useTranslations('player');
+  const router = useRouter();
+  const [left, setLeft] = useState(COUNTDOWN_SECONDS);
+  const nextHref = nextId ? routes.lesson(courseId, nextId) : null;
+
+  useEffect(() => {
+    if (!nextHref) return;
+    const timer = window.setInterval(() => {
+      setLeft((value) => Math.max(0, value - 1));
+    }, 1000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [nextHref]);
+
+  useEffect(() => {
+    if (nextHref && left === 0) router.push(nextHref);
+  }, [left, nextHref, router]);
+
+  const radius = 19;
+  const circumference = 2 * Math.PI * radius;
+
+  return (
+    <div className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-stage/85 p-4 text-white backdrop-blur-[2px]">
+      <div className="flex w-full max-w-lg flex-col items-center gap-2 text-center md:gap-3">
+        <span
+          className={cn(
+            'hidden size-14 items-center justify-center rounded-full sm:flex',
+            completed ? 'bg-success' : 'bg-white/15',
+          )}
+        >
+          <Check aria-hidden="true" className="size-7" strokeWidth={3} />
+        </span>
+        <h2 className="text-lg font-semibold text-white md:text-2xl">
+          {nextHref || !completed
+            ? completed
+              ? t('end.completeTitle')
+              : t('end.endTitle')
+            : t('end.courseEndTitle')}
+        </h2>
+        <p className="text-sm text-white/75 md:text-[0.9375rem]">
+          {completed
+            ? t('end.savedText', { completed: lessonsCompleted, total: lessonsTotal })
+            : t('end.notSavedText')}
+        </p>
+        {!completed ? (
+          <Button size="sm" variant="secondary" onClick={onMarkComplete}>
+            <CircleCheck aria-hidden="true" className="size-4" />
+            {t('markComplete')}
+          </Button>
+        ) : null}
+
+        {nextHref && nextTitle ? (
+          <div className="mt-1 flex w-full items-center gap-3 rounded-card border border-white/15 bg-white/[0.08] px-3 py-3 text-left md:px-4">
+            <span className="relative hidden size-11 shrink-0 sm:block" aria-hidden="true">
+              <svg viewBox="0 0 44 44" className="size-11 -rotate-90">
+                <circle
+                  cx="22"
+                  cy="22"
+                  r={radius}
+                  fill="none"
+                  stroke="rgb(255 255 255 / 0.2)"
+                  strokeWidth="3"
+                />
+                <circle
+                  cx="22"
+                  cy="22"
+                  r={radius}
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={circumference * (left / COUNTDOWN_SECONDS)}
+                  className="transition-[stroke-dashoffset] duration-1000 ease-linear"
+                />
+              </svg>
+              <b className="absolute inset-0 flex items-center justify-center text-sm tabular-nums">
+                {left}
+              </b>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span aria-live="polite" className="text-xs text-white/65">
+                {t('end.upNextIn', { seconds: left })}
+              </span>
+              <span className="truncate text-sm font-semibold md:text-[0.9375rem]">
+                {nextTitle}
+              </span>
+            </span>
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="border-white bg-white text-text hover:bg-white/90"
+            >
+              <Link href={nextHref}>
+                <Play aria-hidden="true" className="size-4" fill="currentColor" />
+                {t('end.playNow')}
+              </Link>
+            </Button>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-semibold">
+          {nextHref ? (
+            <button type="button" onClick={onStay} className="min-h-9 hover:underline">
+              {t('end.stay')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onReplay}
+              className="inline-flex min-h-9 items-center gap-1.5 hover:underline"
+            >
+              <RotateCcw aria-hidden="true" className="size-4" />
+              {t('end.watchAgain')}
+            </button>
+          )}
+          {quiz ? (
+            <Link
+              href={routes.quiz(courseId, quiz.id)}
+              className="min-h-9 content-center text-[#f4d27a] hover:underline"
+            >
+              {t('end.checkFirst', { count: quiz.questionCount })}
+            </Link>
+          ) : null}
+          {!nextHref ? (
+            <Link href={routes.myCourses} className="min-h-9 content-center hover:underline">
+              {t('backToCourses')}
+            </Link>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

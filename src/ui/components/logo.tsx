@@ -1,26 +1,35 @@
 import type { ComponentProps } from 'react';
 import { cn } from '../lib/utils';
 
+const WING =
+  'M38 33C40 20 48 9 59 4c1 0 1.6.6 1.3 1.6C59 10 56 14 52.5 16.5 55.5 16 58 16.3 59.6 17c.9.4.8 1.6 0 2C57 21 54 23 50.6 24.5c2.2.2 4 .9 5.3 2 .7.6.4 1.7-.5 1.9C50 30 44 32.5 38 33Z';
+
 /**
- * PLACEHOLDER logo (an open book under a rising sun). Replace the SVG paths
- * here and in each app's `src/app/icon.svg` when the final logo is ready; the
- * product name comes from @/config/brand.
+ * The Uniwings mark: a U taking flight, with the sun inside. Keep it in step
+ * with each app's `src/app/icon.svg`; the product name comes from @/config/brand.
  */
-export function LogoMark({ className, ...props }: ComponentProps<'svg'>) {
+export function LogoMark({
+  className,
+  tone = 'default',
+  ...props
+}: ComponentProps<'svg'> & { tone?: 'default' | 'inverted' }) {
+  const ink = tone === 'inverted' ? '#FFFFFF' : '#1C3AA9';
   return (
     <svg
-      viewBox="0 0 48 48"
+      viewBox="9 0 54 54"
       aria-hidden="true"
       className={cn('size-9 shrink-0', className)}
       {...props}
     >
-      <rect width="48" height="48" rx="12" fill="#2F45C5" />
-      <circle cx="24" cy="21" r="7" fill="#F0A20F" />
+      <path d={WING} fill={ink} />
       <path
-        d="M10 30c5-2.2 9.7-2 14 1 4.3-3 9-3.2 14-1v8c-5-2.2-9.7-2-14 1-4.3-3-9-3.2-14-1z"
-        fill="#FFFFFF"
+        d="M14 18v16a14 14 0 0 0 28 0V26"
+        stroke={ink}
+        strokeWidth="8"
+        strokeLinecap="round"
+        fill="none"
       />
-      <path d="M24 31v8" stroke="#2F45C5" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="28" cy="27" r="5.5" fill="#C99A2E" />
     </svg>
   );
 }
@@ -37,10 +46,11 @@ export function Logo({
 }) {
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
-      <LogoMark />
+      <LogoMark tone={tone} />
       <span
         className={cn(
-          'text-xl font-bold tracking-tight',
+          // Very small phones show the mark alone; the link keeps the name.
+          'text-xl font-bold tracking-[-0.02em] max-[379px]:sr-only',
           tone === 'inverted' ? 'text-on-primary' : 'text-text',
         )}
       >

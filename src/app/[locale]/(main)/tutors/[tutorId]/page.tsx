@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { CourseGrid } from '@/components/catalogue/course-card';
+import { ShareButton } from '@/components/course/share-button';
+import { brand } from '@/config/brand';
 import { routes } from '@/lib/routes';
 import { getTutor, parseId } from '@/lib/server-api';
 
@@ -31,5 +33,17 @@ export default async function TutorPage({ params }: PageProps<'/[locale]/tutors/
   const tutor = await load((await params).tutorId);
   if (!tutor) notFound();
 
-  return <TutorProfileView tutor={tutor} courses={<CourseGrid courses={tutor.courses} />} />;
+  const t = await getTranslations('tutor');
+  return (
+    <TutorProfileView
+      tutor={tutor}
+      courses={<CourseGrid courses={tutor.courses} columns={2} />}
+      share={
+        <ShareButton
+          title={tutor.displayName}
+          text={t('shareText', { name: tutor.displayName, app: brand.name })}
+        />
+      }
+    />
+  );
 }

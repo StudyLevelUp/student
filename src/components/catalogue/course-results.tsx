@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { SearchBooksIllustration } from '@/ui/components/illustrations';
 import { EmptyState, ErrorState } from '@/ui/components/states';
+import { cn } from '@/ui/lib/utils';
 import { useTranslations } from 'next-intl';
 import type { CatalogueParams } from '@/lib/catalogue-params';
 import { catalogueHref } from '@/lib/catalogue-params';
@@ -21,6 +22,7 @@ export function CourseResults({
   emptyQuote,
   emptyTitle,
   emptyText,
+  hideSubjects = false,
 }: {
   /** null: the courses failed to load. */
   page: CoursePage;
@@ -30,14 +32,29 @@ export function CourseResults({
   emptyQuote?: string | null;
   emptyTitle: string;
   emptyText: string;
+  /** The page shows the subject tabs itself (Courses page); the count sits beside the sort. */
+  hideSubjects?: boolean;
 }) {
   const t = useTranslations();
   const filtered = params.subjectId !== undefined;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        {subjects.length > 0 ? (
+    <div className="flex flex-col gap-5">
+      <div
+        className={cn(
+          'flex gap-3 md:flex-row md:items-center md:justify-between',
+          hideSubjects ? 'flex-row items-center justify-between' : 'flex-col',
+        )}
+      >
+        {hideSubjects ? (
+          <p className="text-sm text-text-muted" aria-live="polite">
+            {page && page.items.length > 0 ? (
+              <span className="font-semibold text-text">
+                {t('catalogue.count', { count: page.meta.total })}
+              </span>
+            ) : null}
+          </p>
+        ) : subjects.length > 0 ? (
           <SubjectChips subjects={subjects} params={params} pathname={pathname} />
         ) : (
           <span />
@@ -71,9 +88,11 @@ export function CourseResults({
         />
       ) : (
         <>
-          <p className="text-sm text-text-muted" aria-live="polite">
-            {t('catalogue.count', { count: page.meta.total })}
-          </p>
+          {hideSubjects ? null : (
+            <p className="text-sm text-text-muted" aria-live="polite">
+              {t('catalogue.count', { count: page.meta.total })}
+            </p>
+          )}
           <CourseGrid courses={page.items} />
           <Pagination params={params} pathname={pathname} totalPages={page.meta.totalPages} />
         </>

@@ -7,12 +7,12 @@ import { Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 /** Web Share API on phones, copy-link fallback elsewhere (S-CRS-07). */
-export function ShareButton({ title }: { title: string }) {
+export function ShareButton({ title, text: shareText }: { title: string; text?: string }) {
   const t = useTranslations('course');
 
   const share = async () => {
     const url = window.location.href;
-    const text = t('shareText', { title, app: brand.name });
+    const text = shareText ?? t('shareText', { title, app: brand.name });
     try {
       if (typeof navigator.share === 'function') {
         await navigator.share({ title, text, url });

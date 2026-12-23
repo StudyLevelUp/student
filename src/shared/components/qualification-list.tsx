@@ -11,12 +11,14 @@ export function QualificationList({
 }) {
   const t = useTranslations('tutor');
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col divide-y divide-border">
       {qualifications.map((item) => (
-        <li key={item.id} className="flex gap-3">
-          <GraduationCap aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
-          <div className="flex flex-col">
-            <span className="font-medium">
+        <li key={item.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-primary-soft">
+            <GraduationCap aria-hidden="true" className="size-[18px] text-primary" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="leading-snug font-semibold">
               {item.title}
               {item.fieldOfStudy ? ` · ${item.fieldOfStudy}` : ''}
             </span>
@@ -29,7 +31,7 @@ export function QualificationList({
                   : item.startYear}
             </span>
             {item.isVerified ? (
-              <span className="mt-1 inline-flex items-center gap-1 text-sm text-success">
+              <span className="mt-1 inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-success">
                 <BadgeCheck aria-hidden="true" className="size-4" />
                 {t('verifiedQualification', { app: brand.name })}
               </span>

@@ -12,7 +12,10 @@ export function TutorSummary({ tutor }: { tutor: CourseTutorDto }) {
   const t = useTranslations();
   return (
     <section aria-labelledby="course-tutor" className="flex flex-col gap-4">
-      <h2 id="course-tutor" className="text-xl font-semibold">
+      <h2
+        id="course-tutor"
+        className="scroll-mt-32 text-xl font-semibold tracking-[-0.02em] md:text-[1.375rem]"
+      >
         {t('course.tutorTitle')}
       </h2>
       <div className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">

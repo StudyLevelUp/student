@@ -14,10 +14,16 @@ export function TutorAvatar({
 }: {
   name: string | null;
   photoUrl: string | null;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'xsm' | 'sm' | 'md' | 'lg';
   priority?: boolean;
 }) {
-  const box = { sm: 'size-11 text-base', md: 'size-16 text-xl', lg: 'size-24 text-3xl' }[size];
+  const box = {
+    xs: 'size-6 text-[11px]',
+    xsm: 'size-8 text-sm',
+    sm: 'size-11 text-base',
+    md: 'size-16 text-xl',
+    lg: 'size-24 text-3xl',
+  }[size];
   return (
     <span
       className={cn(
@@ -30,7 +36,7 @@ export function TutorAvatar({
           src={photoUrl}
           alt=""
           fill
-          sizes={{ sm: '44px', md: '64px', lg: '96px' }[size]}
+          sizes={{ xs: '24px', xsm: '32px', sm: '44px', md: '64px', lg: '96px' }[size]}
           preload={priority}
           unoptimized
           className="object-cover"

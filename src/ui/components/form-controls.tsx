@@ -50,7 +50,7 @@ export function Select({ className, ...props }: ComponentProps<'select'>) {
     <select
       className={cn(
         controlBase,
-        'min-h-11 appearance-none bg-[url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235e6b73%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22/%3E%3C/svg%3E")] bg-[length:1.25rem] bg-[right_0.75rem_center] bg-no-repeat py-2 pr-10 md:min-h-10',
+        'ui-select min-h-11 bg-[url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%235e6b73%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22/%3E%3C/svg%3E")] bg-[length:1.25rem] bg-[right_0.75rem_center] bg-no-repeat py-2 pr-10 md:min-h-10',
         className,
       )}
       {...props}
@@ -60,11 +60,5 @@ export function Select({ className, ...props }: ComponentProps<'select'>) {
 
 /** Native checkbox, 20px, in the brand colour. Wrap it with its label text. */
 export function Checkbox({ className, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
-  return (
-    <input
-      type="checkbox"
-      className={cn('size-5 shrink-0 cursor-pointer rounded accent-primary', className)}
-      {...props}
-    />
-  );
+  return <input type="checkbox" className={cn('ui-checkbox', className)} {...props} />;
 }

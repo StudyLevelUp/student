@@ -32,3 +32,7 @@ Thumbs.db
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+
+# Design notes for local development only (not part of the app)
+PRODUCT.md
+docs/design/

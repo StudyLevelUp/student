@@ -89,7 +89,10 @@ export function Reviews({
 
   return (
     <section aria-labelledby="course-reviews" className="flex flex-col gap-4">
-      <h2 id="course-reviews" className="text-xl font-semibold">
+      <h2
+        id="course-reviews"
+        className="scroll-mt-32 text-xl font-semibold tracking-[-0.02em] md:text-[1.375rem]"
+      >
         {t('reviewsTitle')}
       </h2>
       {rating.count > 0 ? (

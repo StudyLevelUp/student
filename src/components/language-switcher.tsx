@@ -4,6 +4,8 @@ import { useAuth } from '@/api/auth';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { LanguageSwitch } from '@/ui/components/language-switch';
+import { cn } from '@/ui/lib/utils';
+import { Languages } from 'lucide-react';
 import { hasLocale, useLocale, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
 import { useProfileApi } from '@/api/profile';
@@ -12,8 +14,16 @@ import { useProfileApi } from '@/api/profile';
  * Sinhala / English switch wired to the locale-aware router (keeps the
  * current page). A signed-in student's choice is also saved to their
  * profile (S-PRO-04), so it follows them to other devices.
+ *
+ * `toggle` is the compact header form: one button naming the other language.
  */
-export function LanguageSwitcher({ className }: { className?: string }) {
+export function LanguageSwitcher({
+  className,
+  variant = 'switch',
+}: {
+  className?: string;
+  variant?: 'switch' | 'toggle';
+}) {
   const t = useTranslations('language');
   const locale = useLocale();
   const router = useRouter();
@@ -22,6 +32,42 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   const { updateUser, user } = useAuth();
   const [pending, startTransition] = useTransition();
 
+  const change = (next: string) => {
+    if (!hasLocale(routing.locales, next)) return;
+    if (user?.role === 'STUDENT') {
+      const preferredLanguage = next === 'en' ? 'EN' : 'SI';
+      updateUser({ ...user, preferredLanguage });
+      // Best effort: the page still switches if this fails.
+      profile.update({ preferredLanguage }).catch(() => undefined);
+    }
+    // Read at click time (not useSearchParams), so static pages need no Suspense.
+    const query = window.location.search;
+    startTransition(() => {
+      router.replace(`${pathname}${query}`, { locale: next });
+    });
+  };
+
+  if (variant === 'toggle') {
+    const next = routing.locales.find((value) => value !== locale) ?? locale;
+    return (
+      <button
+        type="button"
+        disabled={pending}
+        aria-label={t('switchTo', { language: t(next) })}
+        onClick={() => {
+          change(next);
+        }}
+        className={cn(
+          'inline-flex min-h-10 items-center gap-1.5 rounded-control px-2.5 text-sm font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text disabled:opacity-60',
+          className,
+        )}
+      >
+        <Languages aria-hidden="true" className="hidden size-4 sm:block" />
+        <span lang={next}>{t(next)}</span>
+      </button>
+    );
+  }
+
   return (
     <LanguageSwitch
       className={className}
@@ -29,20 +75,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       value={locale}
       disabled={pending}
       options={routing.locales.map((value) => ({ value, label: t(value) }))}
-      onChange={(next) => {
-        if (!hasLocale(routing.locales, next)) return;
-        if (user?.role === 'STUDENT') {
-          const preferredLanguage = next === 'en' ? 'EN' : 'SI';
-          updateUser({ ...user, preferredLanguage });
-          // Best effort: the page still switches if this fails.
-          profile.update({ preferredLanguage }).catch(() => undefined);
-        }
-        // Read at click time (not useSearchParams), so static pages need no Suspense.
-        const query = window.location.search;
-        startTransition(() => {
-          router.replace(`${pathname}${query}`, { locale: next });
-        });
-      }}
+      onChange={change}
     />
   );
 }

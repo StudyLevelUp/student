@@ -1,13 +1,19 @@
 'use client';
 
-import { getPathname } from '@/i18n/navigation';
+import { getPathname, usePathname } from '@/i18n/navigation';
+import { cn } from '@/ui/lib/utils';
 import { Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 /**
  * Search box. A plain GET form to /search, so it works before JavaScript
  * loads; on the search page it shows the current query.
+ *
+ * Where the page has its own big search (the landing page's hero), this box
+ * steps aside while that one is on screen and comes back once it scrolls away,
+ * so there are never two search boxes in view.
  */
 export function SearchForm({ autoFocus = false }: { autoFocus?: boolean }) {
   const query = useSearchParams().get('q') ?? '';
@@ -24,9 +30,62 @@ function SearchFormView({
   const t = useTranslations('nav');
   const locale = useLocale();
   const action = getPathname({ href: '/search', locale });
+  const pathname = usePathname();
+  // Start hidden on Home, where the visitors' landing page has the hero search.
+  const [heroInView, setHeroInView] = useState(pathname === '/');
+
+  useEffect(() => {
+    const hero = document.getElementById('landing-search')?.closest('form');
+    // Below the 64 px sticky header counts as out of view.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroInView(entry?.isIntersecting ?? false);
+      },
+      { rootMargin: '-64px 0px 0px 0px' },
+    );
+    if (hero) observer.observe(hero);
+    else
+      queueMicrotask(() => {
+        setHeroInView(false);
+      });
+    return () => {
+      observer.disconnect();
+    };
+  }, [pathname]);
+
+  // "/" anywhere (outside a text field) jumps to the search box in view.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const visible = (element: HTMLElement | null) =>
+        element instanceof HTMLInputElement &&
+        element.offsetParent !== null &&
+        getComputedStyle(element).visibility !== 'hidden';
+      const header = document.getElementById('site-search');
+      const hero = document.getElementById('landing-search');
+      const box = visible(header) ? header : visible(hero) ? hero : null;
+      if (!box) return;
+      event.preventDefault();
+      box.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   return (
-    <form action={action} method="get" role="search" className="relative w-full max-w-md">
+    <form
+      action={action}
+      method="get"
+      role="search"
+      className={cn(
+        'relative w-full max-w-sm transition-[opacity,visibility] duration-200 ease-calm',
+        heroInView && 'invisible opacity-0',
+      )}
+    >
       <label htmlFor="site-search" className="sr-only">
         {t('search')}
       </label>
@@ -44,8 +103,16 @@ function SearchFormView({
         placeholder={t('searchPlaceholder')}
         enterKeyHint="search"
         maxLength={100}
-        className="min-h-11 w-full rounded-control border border-border bg-surface pr-4 pl-10 text-base text-text placeholder:text-text-muted hover:border-border-strong focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-primary/30 md:min-h-10 md:text-ui"
+        aria-keyshortcuts="/"
+        className="peer min-h-11 w-full rounded-full border border-transparent bg-background pr-10 pl-10 text-base text-text transition-colors placeholder:text-text-muted hover:border-border-strong focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-primary/25 md:min-h-10 md:text-ui"
       />
+      <kbd
+        aria-hidden="true"
+        title={t('searchShortcut')}
+        className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-[5px] border border-border bg-surface px-1.5 font-sans text-xs leading-5 text-text-muted peer-focus-visible:hidden lg:block"
+      >
+        /
+      </kbd>
     </form>
   );
 }

@@ -54,6 +54,8 @@ export const getPricing = cache(async (courseId: string): Promise<PublicCoursePr
 );
 
 export const getReviews = cache((courseId: number) => catalog.reviews(courseId, 1, 5));
+/** More reviews to choose the front page's few from. */
+export const getRecentReviews = cache((courseId: number) => catalog.reviews(courseId, 1, 20));
 
 export const getTutor = cache((tutorId: number): Promise<TutorPublicProfileDto | null> =>
   orNull(catalog.tutor(tutorId)),

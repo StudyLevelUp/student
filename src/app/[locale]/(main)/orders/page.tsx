@@ -9,11 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** My orders. */
-export default async function OrdersPage() {
-  const t = await getTranslations('orders');
+export default function OrdersPage() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:py-8">
-      <h1 className="text-2xl font-bold md:text-3xl">{t('title')}</h1>
+    // The list's grey area runs down to the footer.
+    <div className="-mb-16 pb-16">
       <RequireAuth>
         <OrderList />
       </RequireAuth>

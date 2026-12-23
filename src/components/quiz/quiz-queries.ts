@@ -8,6 +8,7 @@ import { queryKeys } from '@/api/query-keys';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { useQuizzesApi } from '@/api/quizzes';
+import { useEnrolmentsApi } from '@/api/enrolments';
 
 /** Don't retry answers the API has already given (404, 403, 409). */
 export const noRetryOnApiError = (count: number, error: unknown) => !isApiError(error) && count < 2;
@@ -27,6 +28,7 @@ export function useQuizAttempts(quizId: string) {
   return useQuery({
     queryKey: queryKeys.quizAttempts(quizId),
     queryFn: () => quizzes.attempts(quizId),
+    enabled: quizId !== '',
     retry: noRetryOnApiError,
   });
 }
@@ -59,5 +61,16 @@ export function useStartAttempt(quizId: string) {
     onError: (error) => {
       toast.error(errorMessage(error));
     },
+  });
+}
+
+/** The course outline (shared with the lesson page), for the course title. */
+export function useCourseOutline(courseId: string | null | undefined) {
+  const enrolments = useEnrolmentsApi();
+  return useQuery({
+    queryKey: queryKeys.outline(courseId ?? ''),
+    queryFn: () => enrolments.outline(courseId ?? ''),
+    enabled: Boolean(courseId),
+    retry: noRetryOnApiError,
   });
 }
