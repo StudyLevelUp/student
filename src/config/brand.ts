@@ -7,8 +7,8 @@ export const brand = {
   name: 'Uniwings',
   /** Shown under the logo and in page descriptions, per interface language. */
   tagline: {
-    si: 'A/L සඳහා ඔබේ ස්වයං අධ්‍යයන සහකරු',
-    en: 'Your self-study companion for A/L',
+    si: 'තහවුරු කළ ලාංකික ගුරුවරුන්ගෙන් A/L වීඩියෝ පාඩම්, හැම පාඩමකම පසුගිය ප්‍රශ්න පුහුණුව සමඟ. සිංහල සහ ඉංග්‍රීසි මාධ්‍යයෙන්.',
+    en: 'A/L video lessons from verified Sri Lankan teachers, with past-paper practice in every lesson. In Sinhala and English medium.',
   },
   /** App names in the browser tab and the installed app. */
   apps: {
@@ -19,7 +19,7 @@ export const brand = {
   /** Theme colour of the browser UI on mobile (matches --color-primary). */
   themeColor: '#1C3AA9',
   /** Contact for the pilot (feedback, privacy questions). */
-  supportEmail: 'hello@sisu.lk',
+  supportEmail: 'info@uwings.lk',
 } as const;
 
 export type Brand = typeof brand;

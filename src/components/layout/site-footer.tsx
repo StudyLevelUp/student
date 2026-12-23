@@ -41,7 +41,7 @@ export async function SiteFooter() {
             <Link href="/" className="self-start rounded-control">
               <Logo name={brand.name} />
             </Link>
-            <p className="leading-relaxed">{tagline}</p>
+            <p className="text-[0.9375rem] leading-relaxed">{tagline}</p>
             <a href={`mailto:${brand.supportEmail}`} className={`${linkClass} gap-2 self-start`}>
               <Mail aria-hidden="true" className="size-4" />
               {brand.supportEmail}
