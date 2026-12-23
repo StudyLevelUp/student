@@ -709,7 +709,10 @@
       "messageHint": "For example the time in the video and what you saw.",
       "messageInvalid": "Write at least 5 characters.",
       "submit": "Send report",
-      "sent": "Thank you. We'll look into it."
+      "sent": "Thank you. We'll look into it.",
+      "withTime": "Add the time <b>{time}</b>",
+      "placeholder": "For example: the sound stops after a few seconds, or the answer to part (b) is wrong.",
+      "checkNote": "The team checks every report."
     },
     "lessonOf": "Lesson {current} of {total}",
     "doneOf": "{completed} of {total} done",
