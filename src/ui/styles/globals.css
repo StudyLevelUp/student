@@ -260,7 +260,32 @@
   }
 }
 
+/* The hero title's "wings": letters ease apart while the word lifts a little.
+ * Its timing lives here (not in utilities), after the title's own fade-in. */
+@keyframes motion-spread {
+  from {
+    letter-spacing: -0.1em;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes motion-lift {
+  from {
+    transform: translateY(6px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .motion-spread {
+    display: inline-block;
+    animation: motion-spread 900ms var(--ease-calm) 350ms both;
+  }
+
+  .motion-lift {
+    display: inline-block;
+    animation: motion-lift 900ms var(--ease-calm) 350ms both;
+  }
+
   .motion-rise {
     animation: motion-rise 700ms var(--ease-calm) both;
   }

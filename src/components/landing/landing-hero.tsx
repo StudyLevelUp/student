@@ -84,6 +84,10 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
           >
             {t.rich('hero.title', {
               em: (chunks) => <span className="text-primary">{chunks}</span>,
+              // "Wings" opens out once as the title appears, like wings spreading.
+              wings: (chunks) => (
+                <span className={lang === 'si' ? 'motion-lift' : 'motion-spread'}>{chunks}</span>
+              ),
             })}
           </h1>
           <p className="motion-rise mt-5 max-w-[58ch] text-lg leading-relaxed text-text-muted [animation-delay:90ms] md:text-[1.1875rem]">
