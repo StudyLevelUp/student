@@ -12,8 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProfilePage() {
   const t = await getTranslations('account');
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6 md:py-8">
-      <h1 className="text-2xl font-bold md:text-3xl">{t('title')}</h1>
+    // The grey area runs down to the footer.
+    <div className="-mb-16 pb-16">
+      <h1 className="sr-only">{t('title')}</h1>
       <RequireAuth>
         <ProfileSettings />
       </RequireAuth>
