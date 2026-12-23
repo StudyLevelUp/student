@@ -13,6 +13,7 @@ import {
 } from '@/ui/components/dropdown-menu';
 import { Skeleton } from '@/ui/components/skeleton';
 import { BookOpen, LogOut, MessageSquareHeart, Receipt, UserRound } from 'lucide-react';
+import { cn } from '@/ui/lib/utils';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FeedbackDialog } from '@/shared/components/feedback-dialog';
@@ -56,6 +57,12 @@ export function AccountControls() {
   }
 
   const name = displayName(user);
+  const contact = user?.phone ?? user?.email ?? null;
+  const links = [
+    { href: '/my-courses', label: t('myCourses'), icon: BookOpen },
+    { href: '/orders', label: t('orders'), icon: Receipt },
+    { href: '/profile', label: t('profile'), icon: UserRound },
+  ] as const;
   return (
     <>
       <DropdownMenu>
@@ -66,30 +73,36 @@ export function AccountControls() {
           <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="sm" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
+          className="w-64 p-1.5"
           onCloseAutoFocus={(event) => {
             // Let the feedback dialog keep focus instead of the avatar button.
             if (feedbackOpen) event.preventDefault();
           }}
         >
-          {name ? <DropdownMenuLabel>{t('signedInAs', { name })}</DropdownMenuLabel> : null}
-          <DropdownMenuItem asChild>
-            <Link href="/my-courses">
-              <BookOpen aria-hidden="true" />
-              {t('myCourses')}
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/orders">
-              <Receipt aria-hidden="true" />
-              {t('orders')}
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href="/profile">
-              <UserRound aria-hidden="true" />
-              {t('profile')}
-            </Link>
-          </DropdownMenuItem>
+          <DropdownMenuLabel className="flex items-center gap-3 px-2.5 pt-2 pb-3">
+            <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="xsm" />
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="truncate font-semibold text-text">{name ?? t('account')}</span>
+              {contact ? <span className="truncate text-xs text-text-muted">{contact}</span> : null}
+            </span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator className="mx-1 mt-0" />
+          {links.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <DropdownMenuItem key={href} asChild>
+                <Link
+                  href={href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(active && 'font-semibold')}
+                >
+                  <Icon aria-hidden="true" />
+                  {label}
+                </Link>
+              </DropdownMenuItem>
+            );
+          })}
+          <DropdownMenuSeparator className="mx-1" />
           <DropdownMenuItem
             onSelect={() => {
               setFeedbackOpen(true);
@@ -98,7 +111,6 @@ export function AccountControls() {
             <MessageSquareHeart aria-hidden="true" />
             {t('feedback')}
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => void signOut()}>
             <LogOut aria-hidden="true" />
             {t('logOut')}
