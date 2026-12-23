@@ -137,7 +137,7 @@ export function TutorProfileView({
 
             <div className="flex min-w-0 flex-1 flex-col items-center gap-2.5 md:items-start">
               <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 md:justify-start">
-                <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.025em] md:text-[2.375rem]">
+                <h1 className="text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] md:text-[2rem]">
                   {tutor.displayName}
                 </h1>
                 {tutor.isVerified ? (
