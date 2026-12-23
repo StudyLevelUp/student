@@ -2,8 +2,7 @@ import type { SubjectDto } from '@/api/catalog';
 import { subjectVisual } from '@/shared/lib/subject-visual';
 import { subjectName } from '@/shared/lib/format';
 import { getPathname, Link } from '@/i18n/navigation';
-import { Button } from '@/ui/components/button';
-import { ChevronDown, Search } from 'lucide-react';
+import { ArrowRight, ChevronDown, Search } from 'lucide-react';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { LANDING_STATS } from '@/content/landing-stats';
 import { POPULAR_SEARCHES } from '@/content/popular-searches';
@@ -172,14 +171,25 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
             </nav>
           ) : null}
 
-          <div className="mt-7 flex w-full max-w-xs flex-col gap-2.5 sm:w-auto sm:max-w-none sm:flex-row">
-            <Button asChild size="lg" className="bg-text text-on-primary hover:bg-text/85">
-              <Link href="/register">{t('hero.register')}</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="bg-surface">
-              <Link href="/courses">{t('courses.browseAll')}</Link>
-            </Button>
-          </div>
+          <p className="mt-7 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[0.9375rem] text-text-muted">
+            <span>{t('hero.newHere')}</span>
+            <Link
+              href="/register"
+              className="group inline-flex items-center gap-1 font-semibold text-primary hover:text-primary-hover"
+            >
+              {t('hero.register')}
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
+            <span aria-hidden="true" className="text-border-strong">
+              ·
+            </span>
+            <Link href="/courses" className="font-semibold text-primary hover:text-primary-hover">
+              {t('courses.browseAll')}
+            </Link>
+          </p>
 
           <dl
             aria-label={t('stats.label')}
