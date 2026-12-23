@@ -2,12 +2,13 @@ import type { SubjectDto } from '@/api/catalog';
 import { subjectVisual } from '@/shared/lib/subject-visual';
 import { subjectName } from '@/shared/lib/format';
 import { getPathname, Link } from '@/i18n/navigation';
-import { ArrowRight, ChevronDown, Search } from 'lucide-react';
+import { ArrowRight, Search } from 'lucide-react';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { LANDING_STATS } from '@/content/landing-stats';
 import { POPULAR_SEARCHES } from '@/content/popular-searches';
 import { ProductPreview } from './product-preview';
 import { RotatingSearchInput } from './rotating-search-input';
+import { SubjectPicker } from './subject-picker';
 
 /** Three faint flight paths behind the hero: decoration only. */
 function FlightPaths() {
@@ -96,26 +97,11 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
             className="motion-rise mt-8 flex h-15 w-full max-w-[720px] items-center rounded-card border border-border-strong bg-surface p-1.5 shadow-[0_1px_2px_rgb(11_18_32/0.06),0_12px_32px_-16px_rgb(28_58_169/0.28)] transition-[border-color,box-shadow] [animation-delay:180ms] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
           >
             {subjects.length > 0 ? (
-              <div className="relative hidden h-full shrink-0 border-r border-border sm:block">
-                <label htmlFor="landing-subject" className="sr-only">
-                  {t('hero.subjectLabel')}
-                </label>
-                <select
-                  id="landing-subject"
-                  name="subject"
-                  defaultValue=""
-                  className="h-full cursor-pointer appearance-none rounded-l-control bg-transparent pr-9 pl-3.5 text-[0.9375rem] font-medium text-text focus:outline-none focus-visible:bg-primary-soft"
-                >
-                  <option value="">{t('hero.allSubjects')}</option>
-                  {subjects.map((subject) => (
-                    <option key={subject.id} value={subject.id}>
-                      {subjectName(subject, locale)}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-text-muted"
+              <div className="hidden h-full shrink-0 border-r border-border sm:block">
+                <SubjectPicker
+                  subjects={subjects}
+                  label={t('hero.subjectLabel')}
+                  allLabel={t('hero.allSubjects')}
                 />
               </div>
             ) : null}
