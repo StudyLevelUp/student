@@ -2,32 +2,37 @@ import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
 import { Logo } from '@/ui/components/logo';
 import { Search } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { LanguageSwitcher } from '@/components/language-switcher';
+import { getSubjects } from '@/lib/server-api';
 import { AccountControls } from './account-controls';
 import { HeaderNavLinks } from './header-nav-links';
 import { SearchForm, SearchFormFallback } from './search-form';
 
 /**
- * Top bar. Phones: logo, search icon, language switch (navigation is in the
- * bottom bar). Desktop: logo, links, search box, language switch, account.
+ * Top bar. Phones: logo, search, language, and Register for visitors
+ * (navigation is in the bottom bar). Desktop: logo, links with the Subjects
+ * menu, search ("/" to focus), language, account.
  */
-export function SiteHeader() {
-  const t = useTranslations('nav');
+export async function SiteHeader() {
+  const t = await getTranslations('nav');
+  // The header must render even when the catalogue is unreachable.
+  const subjects = await getSubjects().catch(() => []);
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 md:px-6">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-2 px-4 md:gap-6 md:px-6">
         <Link href="/" className="shrink-0 rounded-control" aria-label={brand.apps.student}>
           <Logo name={brand.name} />
         </Link>
-        <HeaderNavLinks />
-        <div className="hidden flex-1 justify-center md:flex">
+        <HeaderNavLinks subjects={subjects} />
+        <div className="hidden min-w-0 flex-1 justify-end md:flex lg:justify-center">
           <Suspense fallback={<SearchFormFallback />}>
             <SearchForm />
           </Suspense>
         </div>
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
+        <div className="ml-auto flex items-center gap-1 md:ml-0 md:gap-2">
           <Link
             href="/search"
             aria-label={t('search')}
@@ -35,7 +40,7 @@ export function SiteHeader() {
           >
             <Search aria-hidden="true" className="size-5" />
           </Link>
-          <LanguageSwitcher />
+          <LanguageSwitcher variant="toggle" />
           <AccountControls />
         </div>
       </div>

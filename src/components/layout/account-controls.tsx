@@ -23,7 +23,7 @@ import { TutorAvatar } from '@/shared/components/tutor-avatar';
 import { displayName } from '@/shared/lib/user';
 import { useStudentProfile } from '@/api/profile';
 
-/** Desktop only: avatar menu when signed in, Log in / Register otherwise. */
+/** Avatar menu when signed in (desktop); Log in / Register otherwise. */
 export function AccountControls() {
   const t = useTranslations('nav');
   const { status, user } = useAuth();
@@ -41,13 +41,16 @@ export function AccountControls() {
   if (status === 'anonymous') {
     const onAuthPage = pathname === '/login' || pathname === '/register';
     return (
-      <div className="hidden items-center gap-2 md:flex">
-        <Button asChild variant="ghost">
+      // Phones show Register here; Log in is in the bottom bar.
+      <div className="flex items-center gap-1 md:gap-2">
+        <Button asChild variant="ghost" className="hidden md:inline-flex">
           <Link href={onAuthPage ? '/login' : loginHref(pathname)}>{t('logIn')}</Link>
         </Button>
-        <Button asChild>
-          <Link href="/register">{t('register')}</Link>
-        </Button>
+        {pathname === '/register' ? null : (
+          <Button asChild size="sm" className="md:min-h-10 md:px-4 md:text-ui">
+            <Link href="/register">{t('register')}</Link>
+          </Button>
+        )}
       </div>
     );
   }

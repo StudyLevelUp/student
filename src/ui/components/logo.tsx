@@ -18,7 +18,7 @@ export function LogoMark({
     <svg
       viewBox="9 0 54 54"
       aria-hidden="true"
-      className={cn('size-8 shrink-0', className)}
+      className={cn('size-9 shrink-0', className)}
       {...props}
     >
       <path d={WING} fill={ink} />
@@ -49,7 +49,8 @@ export function Logo({
       <LogoMark tone={tone} />
       <span
         className={cn(
-          'text-xl font-bold tracking-[-0.02em]',
+          // Very small phones show the mark alone; the link keeps the name.
+          'text-xl font-bold tracking-[-0.02em] max-[379px]:sr-only',
           tone === 'inverted' ? 'text-on-primary' : 'text-text',
         )}
       >

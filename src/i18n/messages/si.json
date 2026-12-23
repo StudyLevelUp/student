@@ -22,7 +22,8 @@
   "language": {
     "label": "භාෂාව",
     "si": "සිංහල",
-    "en": "English"
+    "en": "English",
+    "switchTo": "භාෂාව {language} ලෙස වෙනස් කරන්න"
   },
   "nav": {
     "home": "මුල් පිටුව",
@@ -39,7 +40,10 @@
     "account": "ගිණුම් මෙනුව",
     "signedInAs": "{name} ලෙස ඇතුළු වී ඇත",
     "feedback": "අදහස් එවන්න",
-    "orders": "මගේ ඇණවුම්"
+    "orders": "මගේ ඇණවුම්",
+    "subjects": "විෂයයන්",
+    "allCourses": "සියලු පාඨමාලා",
+    "searchShortcut": "සෙවීමට / ඔබන්න"
   },
   "system": {
     "title": "පද්ධති පරීක්ෂාව",

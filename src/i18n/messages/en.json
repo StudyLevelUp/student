@@ -21,7 +21,8 @@
   "language": {
     "label": "Language",
     "si": "සිංහල",
-    "en": "English"
+    "en": "English",
+    "switchTo": "Change language to {language}"
   },
   "nav": {
     "home": "Home",
@@ -38,7 +39,10 @@
     "account": "Account menu",
     "signedInAs": "Signed in as {name}",
     "feedback": "Send feedback",
-    "orders": "My orders"
+    "orders": "My orders",
+    "subjects": "Subjects",
+    "allCourses": "All courses",
+    "searchShortcut": "Press / to search"
   },
   "system": {
     "title": "System check",
