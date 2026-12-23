@@ -2017,6 +2017,12 @@
       "notStarted": "Not started",
       "rating": "{rating} from {count, plural, one {# review} other {# reviews}}",
       "noRating": "New teacher"
+    },
+    "reviews": {
+      "title": "What students say",
+      "average": "Average from {count, plural, one {# review} other {# reviews}}",
+      "text": "Written by students on Uniwings courses. Only students who joined a course can review it.",
+      "stars": "{rating} out of 5 stars"
     }
   },
   "admin": {

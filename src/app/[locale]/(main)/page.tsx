@@ -8,6 +8,7 @@ import { HomeGreeting } from '@/components/catalogue/home-greeting';
 import { QuoteBanner } from '@/components/catalogue/quote-banner';
 import { HowItWorks } from '@/components/landing/how-it-works';
 import { LandingHero } from '@/components/landing/landing-hero';
+import { StudentReviews } from '@/components/landing/student-reviews';
 import {
   ClosingCta,
   FaqSection,
@@ -50,6 +51,7 @@ async function Landing() {
       <FeatureRows courses={topCourses} />
       <HowItWorks />
       <TopCoursesSection courses={topCourses} />
+      <StudentReviews courses={topCourses} />
       <TrustSection />
       <FaqSection />
       <ClosingCta />
