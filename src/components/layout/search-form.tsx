@@ -1,14 +1,19 @@
 'use client';
 
-import { getPathname } from '@/i18n/navigation';
+import { getPathname, usePathname } from '@/i18n/navigation';
+import { cn } from '@/ui/lib/utils';
 import { Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
  * Search box. A plain GET form to /search, so it works before JavaScript
  * loads; on the search page it shows the current query.
+ *
+ * Where the page has its own big search (the landing page's hero), this box
+ * steps aside while that one is on screen and comes back once it scrolls away,
+ * so there are never two search boxes in view.
  */
 export function SearchForm({ autoFocus = false }: { autoFocus?: boolean }) {
   const query = useSearchParams().get('q') ?? '';
@@ -25,15 +30,43 @@ function SearchFormView({
   const t = useTranslations('nav');
   const locale = useLocale();
   const action = getPathname({ href: '/search', locale });
+  const pathname = usePathname();
+  // Start hidden on Home, where the visitors' landing page has the hero search.
+  const [heroInView, setHeroInView] = useState(pathname === '/');
 
-  // "/" anywhere (outside a text field) jumps to the search box.
+  useEffect(() => {
+    const hero = document.getElementById('landing-search')?.closest('form');
+    // Below the 64 px sticky header counts as out of view.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroInView(entry?.isIntersecting ?? false);
+      },
+      { rootMargin: '-64px 0px 0px 0px' },
+    );
+    if (hero) observer.observe(hero);
+    else
+      queueMicrotask(() => {
+        setHeroInView(false);
+      });
+    return () => {
+      observer.disconnect();
+    };
+  }, [pathname]);
+
+  // "/" anywhere (outside a text field) jumps to the search box in view.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
-      const box = document.getElementById('site-search');
-      if (!(box instanceof HTMLInputElement) || box.offsetParent === null) return;
+      const visible = (element: HTMLElement | null) =>
+        element instanceof HTMLInputElement &&
+        element.offsetParent !== null &&
+        getComputedStyle(element).visibility !== 'hidden';
+      const header = document.getElementById('site-search');
+      const hero = document.getElementById('landing-search');
+      const box = visible(header) ? header : visible(hero) ? hero : null;
+      if (!box) return;
       event.preventDefault();
       box.focus();
     };
@@ -44,7 +77,15 @@ function SearchFormView({
   }, []);
 
   return (
-    <form action={action} method="get" role="search" className="relative w-full max-w-sm">
+    <form
+      action={action}
+      method="get"
+      role="search"
+      className={cn(
+        'relative w-full max-w-sm transition-[opacity,visibility] duration-200 ease-calm',
+        heroInView && 'invisible opacity-0',
+      )}
+    >
       <label htmlFor="site-search" className="sr-only">
         {t('search')}
       </label>
