@@ -10,6 +10,10 @@ import { ProductPreview } from './product-preview';
 import { RotatingSearchInput } from './rotating-search-input';
 import { SubjectPicker } from './subject-picker';
 
+/** The wing from the Uniwings logo. */
+const WING =
+  'M38 33C40 20 48 9 59 4c1 0 1.6.6 1.3 1.6C59 10 56 14 52.5 16.5 55.5 16 58 16.3 59.6 17c.9.4.8 1.6 0 2C57 21 54 23 50.6 24.5c2.2.2 4 .9 5.3 2 .7.6.4 1.7-.5 1.9C50 30 44 32.5 38 33Z';
+
 /** Three faint flight paths behind the hero: decoration only. */
 function FlightPaths() {
   return (
@@ -84,9 +88,28 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
           >
             {t.rich('hero.title', {
               em: (chunks) => <span className="text-primary">{chunks}</span>,
-              // "Wings" opens out once as the title appears, like wings spreading.
+              // "Wings" gets the logo's gold wing, which rises in once and settles.
               wings: (chunks) => (
-                <span className={lang === 'si' ? 'motion-lift' : 'motion-spread'}>{chunks}</span>
+                <span
+                  className={
+                    lang === 'si'
+                      ? 'relative mr-[0.42em] inline-block'
+                      : 'relative mr-[0.06em] inline-block'
+                  }
+                >
+                  {chunks}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="37 3 25 31"
+                    className={
+                      lang === 'si'
+                        ? 'motion-wing pointer-events-none absolute top-[0.05em] -right-[0.46em] h-[0.4em] w-auto'
+                        : 'motion-wing pointer-events-none absolute -top-[0.36em] -right-[0.2em] h-[0.4em] w-auto'
+                    }
+                  >
+                    <path d={WING} fill="#C99A2E" />
+                  </svg>
+                </span>
               ),
             })}
           </h1>
