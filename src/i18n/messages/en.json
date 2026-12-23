@@ -171,9 +171,51 @@
     "intro": "Clear video lessons from Sri Lankan A/L teachers, with past-paper questions and quizzes. Learn at your own pace.",
     "quotesLabel": "Motivational quotes",
     "nextQuote": "Next quote",
-    "coursesTitle": "Courses",
+    "coursesTitle": "Explore courses",
     "comingSoonTitle": "Coming soon",
-    "comingSoonLaunch": "Expected {date}"
+    "comingSoonLaunch": "Expected {date}",
+    "greetingMorning": "Good morning, {name}",
+    "greetingAfternoon": "Good afternoon, {name}",
+    "greetingEvening": "Good evening, {name}",
+    "greetingMorningPlain": "Good morning",
+    "greetingAfternoonPlain": "Good afternoon",
+    "greetingEveningPlain": "Good evening",
+    "examYear": "{year} A/L",
+    "streamLine": "{stream} stream",
+    "stats": {
+      "label": "Your study time",
+      "streak": "{count, plural, one {# day} other {# days}}",
+      "streakLabel": "study streak",
+      "todayLabel": "today",
+      "weekLabel": "this week"
+    },
+    "week": {
+      "title": "Your study week",
+      "range": "last 7 days",
+      "chartLabel": "Study time on each of the last 7 days",
+      "inARow": "{count, plural, =0 {Study today to start a streak} one {<b>1 day</b> in a row} other {<b># days</b> in a row}}",
+      "longest": "Longest: <b>{count, plural, one {# day} other {# days}}</b>",
+      "none": "No study"
+    },
+    "myCoursesTitle": "My courses",
+    "viewAll": "View all",
+    "revise": {
+      "title": "Revise next",
+      "intro": "From your quiz answers in {course}"
+    },
+    "start": {
+      "title": "Start your first course",
+      "text": "Pick a subject and enrol. Your next lesson will be waiting here every time you come back.",
+      "subjects": "Choose a subject",
+      "browse": "Browse all courses",
+      "steps": "How it works",
+      "step1": "Choose a course",
+      "step1Text": "By subject or teacher",
+      "step2": "Enrol",
+      "step2Text": "Free courses open right away",
+      "step3": "Learn and practise",
+      "step3Text": "Past-paper questions in every lesson"
+    }
   },
   "catalogue": {
     "filterLabel": "Filter by subject",
@@ -215,7 +257,10 @@
     "progress": "Course progress",
     "percent": "{percent}% complete",
     "review": "Open lesson",
-    "lessonLabel": "Lesson"
+    "lessonLabel": "Lesson",
+    "resumeLesson": "Resume lesson",
+    "coursePage": "Course page",
+    "minutesLeft": "{minutes} min left"
   },
   "course": {
     "breadcrumb": "Courses",

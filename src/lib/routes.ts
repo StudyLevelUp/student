@@ -1,5 +1,6 @@
 /** Route builders, so links are written in one place. */
 export const routes = {
+  courses: '/courses',
   course: (slug: string) => `/courses/${slug}`,
   tutor: (tutorId: string) => `/tutors/${tutorId}`,
   /** Opens the course where the student left off. */

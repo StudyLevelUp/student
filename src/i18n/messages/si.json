@@ -172,9 +172,51 @@
     "intro": "ලංකාවේ A/L ගුරුවරුන්ගෙන් පැහැදිලි වීඩියෝ පාඩම්, පසුගිය ප්‍රශ්න පත්‍ර ප්‍රශ්න සහ ප්‍රශ්නාවලි. ඔබට ගැළපෙන වේගයෙන් ඉගෙන ගන්න.",
     "quotesLabel": "දිරිගන්වන වදන්",
     "nextQuote": "ඊළඟ වදන",
-    "coursesTitle": "පාඨමාලා",
+    "coursesTitle": "පාඨමාලා ගවේෂණය කරන්න",
     "comingSoonTitle": "ළඟදීම එනවා",
-    "comingSoonLaunch": "බලාපොරොත්තු වන දිනය {date}"
+    "comingSoonLaunch": "බලාපොරොත්තු වන දිනය {date}",
+    "greetingMorning": "සුබ උදෑසනක්, {name}",
+    "greetingAfternoon": "සුබ දහවලක්, {name}",
+    "greetingEvening": "සුබ සන්ධ්‍යාවක්, {name}",
+    "greetingMorningPlain": "සුබ උදෑසනක්",
+    "greetingAfternoonPlain": "සුබ දහවලක්",
+    "greetingEveningPlain": "සුබ සන්ධ්‍යාවක්",
+    "examYear": "{year} A/L",
+    "streamLine": "{stream} අංශය",
+    "stats": {
+      "label": "ඔබේ පාඩම් කළ කාලය",
+      "streak": "{count, plural, one {දින #} other {දින #}}",
+      "streakLabel": "අඛණ්ඩව",
+      "todayLabel": "අද",
+      "weekLabel": "මේ සතියේ"
+    },
+    "week": {
+      "title": "ඔබේ පාඩම් සතිය",
+      "range": "පසුගිය දින 7",
+      "chartLabel": "පසුගිය දින 7 එක් එක් දිනයේ පාඩම් කළ කාලය",
+      "inARow": "{count, plural, =0 {අද පාඩම් කර අඛණ්ඩ දින පටන් ගන්න} one {අඛණ්ඩව <b>දින 1</b>} other {අඛණ්ඩව <b>දින #</b>}}",
+      "longest": "වැඩිම: <b>{count, plural, one {දින #} other {දින #}}</b>",
+      "none": "පාඩම් කළේ නැහැ"
+    },
+    "myCoursesTitle": "මගේ පාඨමාලා",
+    "viewAll": "සියල්ල බලන්න",
+    "revise": {
+      "title": "ඊළඟට පුනරීක්ෂණය කරන්න",
+      "intro": "{course} හි ඔබේ ප්‍රශ්නාවලි පිළිතුරු අනුව"
+    },
+    "start": {
+      "title": "ඔබේ පළමු පාඨමාලාව පටන් ගන්න",
+      "text": "විෂයයක් තෝරා ලියාපදිංචි වන්න. ඔබ ආපසු එන හැම වෙලාවකම ඊළඟ පාඩම මෙතැන ඔබ එනතුරු තිබේවි.",
+      "subjects": "විෂයයක් තෝරන්න",
+      "browse": "සියලු පාඨමාලා බලන්න",
+      "steps": "වැඩ කරන ආකාරය",
+      "step1": "පාඨමාලාවක් තෝරන්න",
+      "step1Text": "විෂයය හෝ ගුරුවරයා අනුව",
+      "step2": "ලියාපදිංචි වන්න",
+      "step2Text": "නොමිලේ පාඨමාලා වහාම විවෘත වේ",
+      "step3": "ඉගෙන ගෙන පුහුණු වන්න",
+      "step3Text": "හැම පාඩමකම පසුගිය ප්‍රශ්න"
+    }
   },
   "catalogue": {
     "filterLabel": "විෂය අනුව පෙරන්න",
@@ -216,7 +258,10 @@
     "progress": "පාඨමාලා ප්‍රගතිය",
     "percent": "{percent}% අවසන්",
     "review": "පාඩම විවෘත කරන්න",
-    "lessonLabel": "පාඩම"
+    "lessonLabel": "පාඩම",
+    "resumeLesson": "පාඩම දිගටම බලන්න",
+    "coursePage": "පාඨමාලා පිටුව",
+    "minutesLeft": "මිනි. {minutes}ක් ඉතිරියි"
   },
   "course": {
     "breadcrumb": "පාඨමාලා",

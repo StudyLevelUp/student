@@ -8,6 +8,7 @@ import type {
   CourseOutlineDto,
   CourseProgressDto,
   EnrolmentDto,
+  StudyStreakDto,
   WeakAreasDto,
 } from './enrolments.dto';
 
@@ -49,6 +50,11 @@ export function createEnrolmentsApi(api: ApiClient) {
     /** S-DASH-02..04: progress per unit and quiz results. */
     async progress(courseId: string | number): Promise<CourseProgressDto> {
       return unwrap(await api.GET('/api/v1/student/courses/{courseId}/progress', course(courseId)));
+    },
+
+    /** S-DASH-05: days in a row studied, and study time per day (Sri Lanka dates). */
+    async studyStreak(): Promise<StudyStreakDto> {
+      return unwrap(await api.GET('/api/v1/student/study-streak'));
     },
 
     /** S-QZ-11: lessons to revisit, from quiz answers. */

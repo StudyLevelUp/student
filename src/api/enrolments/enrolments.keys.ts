@@ -4,4 +4,5 @@ export const enrolmentKeys = {
   outline: (courseId: string) => ['outline', courseId] as const,
   courseProgress: (courseId: string) => ['course-progress', courseId] as const,
   weakAreas: (courseId: string) => ['weak-areas', courseId] as const,
+  studyStreak: (userId: string) => ['study-streak', userId] as const,
 };
