@@ -11,13 +11,22 @@ import {
   DialogFooter,
   DialogTitle,
 } from '@/ui/components/dialog';
-import { ProgressBar } from '@/ui/components/progress-bar';
 import { Spinner } from '@/ui/components/spinner';
 import { ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronLeft, ChevronRight, CloudOff, Grid3x3, Timer, X } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CloudOff,
+  LayoutGrid,
+  Send,
+  Timer,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useState } from 'react';
@@ -246,102 +255,181 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
 
   if (!question) return null;
   const answeredCount = questions.filter((item) => answers[item.id]).length;
-  const unanswered = total - answeredCount;
+  const unansweredNumbers = questions.flatMap((item, position) =>
+    answers[item.id] ? [] : [position + 1],
+  );
+  const unanswered = unansweredNumbers.length;
   const isLast = index === total - 1;
   const clock = remaining === null ? null : splitClock(remaining);
+  const lowTime = remaining !== null && remaining <= 60;
   const exitHref = overview.data?.courseId
     ? routes.quiz(overview.data.courseId, attempt.quizId)
     : routes.myCourses;
+  const questionTitle = t('questionOf', { number: index + 1, total });
+  const answeredLabel = t('navigatorLegend', { answered: answeredCount, total });
+
+  const saveStatus = saveState.retrying ? (
+    <span className="inline-flex items-center gap-1 text-warning">
+      <CloudOff aria-hidden="true" className="size-4" />
+      {t('retrying')}
+    </span>
+  ) : saveState.pending > 0 ? (
+    <span className="text-text-muted">{t('saving')}</span>
+  ) : saveState.touched ? (
+    <span className="inline-flex items-center gap-1 text-success">
+      <Check aria-hidden="true" className="size-4" />
+      <span className="hidden sm:inline">{t('saved')}</span>
+      <span className="sr-only sm:hidden">{t('saved')}</span>
+    </span>
+  ) : null;
+
+  const grid = (onPick?: () => void) => (
+    <QuestionGrid
+      questions={questions}
+      answers={answers}
+      current={index}
+      onPick={(position) => {
+        onPick?.();
+        go(position);
+      }}
+    />
+  );
+
+  const openSubmit = () => {
+    setNavigatorOpen(false);
+    setConfirmOpen(true);
+  };
 
   return (
     <div className="flex flex-1 flex-col pb-24">
       {/* Top bar */}
       <div className="sticky top-0 z-20 border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 py-2">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 md:h-16 md:gap-3 md:px-6">
           <Button asChild variant="ghost" size="icon">
-            <Link href={exitHref} aria-label={t('backToCourse')}>
+            <Link href={exitHref} aria-label={t('leave')} title={t('leave')}>
               <X aria-hidden="true" className="size-5" />
             </Link>
           </Button>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-text-muted">{attempt.quizTitle}</p>
-            <p className="font-semibold">{t('questionOf', { number: index + 1, total })}</p>
+          <span aria-hidden="true" className="hidden h-6 w-px bg-border md:block" />
+          <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-baseline md:gap-3">
+            <p className="font-semibold md:hidden">{questionTitle}</p>
+            <p className="truncate text-xs text-text-muted md:text-base md:font-semibold md:text-text">
+              {attempt.quizTitle}
+            </p>
+            <p className="hidden shrink-0 text-sm text-text-muted md:block">{answeredLabel}</p>
           </div>
-          <p aria-live="polite" className="text-sm whitespace-nowrap">
-            {saveState.retrying ? (
-              <span className="inline-flex items-center gap-1 text-warning">
-                <CloudOff aria-hidden="true" className="size-4" />
-                {t('retrying')}
-              </span>
-            ) : saveState.pending > 0 ? (
-              <span className="text-text-muted">{t('saving')}</span>
-            ) : saveState.touched ? (
-              <span className="inline-flex items-center gap-1 text-success">
-                <Check aria-hidden="true" className="size-4" />
-                {t('saved')}
-              </span>
-            ) : null}
+          <p aria-live="polite" className="text-sm font-medium whitespace-nowrap">
+            {saveStatus}
           </p>
           {clock ? (
             <p
               className={cn(
-                'inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold tabular-nums',
-                remaining !== null && remaining <= 60
-                  ? 'bg-warning-soft text-warning'
-                  : 'bg-surface-muted',
+                'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold tabular-nums',
+                lowTime ? 'bg-warning-soft text-warning' : 'bg-surface-muted',
               )}
             >
               <Timer aria-hidden="true" className="size-4" />
-              <span aria-hidden="true">
+              <span aria-hidden="true" className="hidden sm:inline">
                 {t('timeLeft', { time: `${clock.minutes}:${clock.seconds}` })}
+              </span>
+              <span aria-hidden="true" className="sm:hidden">
+                {`${clock.minutes}:${clock.seconds}`}
               </span>
               <span className="sr-only">{t('timeLeftLabel', clock)}</span>
             </p>
           ) : null}
         </div>
-        <ProgressBar
-          value={(answeredCount / total) * 100}
-          label={t('progressLabel')}
-          className="h-1 rounded-none"
-        />
+        <div className="mx-auto max-w-6xl px-3 pb-2 md:px-6">
+          <ol
+            aria-label={`${t('progressLabel')}: ${answeredLabel}`}
+            className="flex gap-[3px] md:gap-1"
+          >
+            {questions.map((item, position) => (
+              <li
+                key={item.id}
+                aria-hidden="true"
+                className={cn(
+                  'h-1 flex-1 rounded-full transition-colors duration-150 ease-calm',
+                  position === index
+                    ? answers[item.id]
+                      ? 'bg-primary ring-1 ring-primary ring-offset-1 ring-offset-surface'
+                      : 'bg-surface ring-1 ring-primary'
+                    : answers[item.id]
+                      ? 'bg-primary'
+                      : 'bg-surface-muted',
+                )}
+              />
+            ))}
+          </ol>
+        </div>
       </div>
 
-      {/* Question */}
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-6">
-        {question.questionText ? (
-          <h1 className="text-lg leading-relaxed font-medium whitespace-pre-line md:text-xl">
-            {question.questionText}
-          </h1>
-        ) : (
-          <h1 className="sr-only">{t('questionOf', { number: index + 1, total })}</h1>
-        )}
-        {question.imageUrl ? (
-          <ZoomableImage
-            src={question.imageUrl}
-            alt={question.questionText ?? t('questionImage', { number: index + 1 })}
-            title={t('questionOf', { number: index + 1, total })}
-            zoomLabel={t('zoomImage')}
-          />
-        ) : null}
+      <div className="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 py-6 md:px-6 md:py-9 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
+        {/* Question */}
+        <div className="flex min-w-0 flex-col gap-5">
+          <p className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
+            {t('questionEyebrow', { number: index + 1 })}
+          </p>
+          {question.questionText ? (
+            <h1 className="-mt-2 text-xl leading-relaxed font-semibold whitespace-pre-line md:text-2xl md:leading-relaxed">
+              {question.questionText}
+            </h1>
+          ) : (
+            <h1 className="sr-only">{questionTitle}</h1>
+          )}
+          {question.imageUrl ? (
+            <ZoomableImage
+              src={question.imageUrl}
+              alt={question.questionText ?? t('questionImage', { number: index + 1 })}
+              title={questionTitle}
+              zoomLabel={t('zoomImage')}
+            />
+          ) : null}
 
-        <QuizOptions
-          name={`question-${question.id}`}
-          options={question.options}
-          selectedId={answers[question.id] ?? null}
-          onSelect={select}
-          disabled={submitting}
-          label={t('questionOf', { number: index + 1, total })}
-          optionLabel={(letter) => t('optionLabel', { letter })}
-        />
-        <p className="hidden text-sm text-text-muted md:block">{t('keyboardHint')}</p>
+          <QuizOptions
+            name={`question-${question.id}`}
+            options={question.options}
+            selectedId={answers[question.id] ?? null}
+            onSelect={select}
+            disabled={submitting}
+            label={questionTitle}
+            optionLabel={(letter) => t('optionLabel', { letter })}
+          />
+        </div>
+
+        {/* Question list (laptop) */}
+        <aside
+          aria-labelledby="questions-title"
+          className="hidden flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-soft lg:sticky lg:top-24 lg:flex"
+        >
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="questions-title" className="font-semibold">
+              {t('navigator')}
+            </h2>
+            <p className="text-sm text-text-muted">{answeredLabel}</p>
+          </div>
+          {grid()}
+          <GridLegend />
+          <Button variant="outline" fullWidth loading={submitting} onClick={openSubmit}>
+            {t('submitQuiz')}
+          </Button>
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted">
+            <Key>A</Key>–<Key>E</Key>
+            <span className="mr-1">{t('keyChoose')}</span>
+            <Key>←</Key>
+            <Key>→</Key>
+            <span>{t('keyMove')}</span>
+          </p>
+        </aside>
       </div>
 
       {/* Bottom bar */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 py-2">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 md:px-6 md:py-3">
           <Button
             variant="outline"
             disabled={index === 0}
+            aria-label={t('previous')}
             onClick={() => {
               go(index - 1);
             }}
@@ -350,103 +438,109 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
             <span className="hidden sm:inline">{t('previous')}</span>
           </Button>
           <Button
-            variant="ghost"
+            variant="outline"
+            className="flex-1 sm:flex-none lg:hidden"
             onClick={() => {
               setNavigatorOpen(true);
             }}
           >
-            <Grid3x3 aria-hidden="true" className="size-5" />
-            {t('navigatorLegend', { answered: answeredCount, total })}
+            <LayoutGrid aria-hidden="true" className="size-4" />
+            <span className="tabular-nums">{`${String(answeredCount)} / ${String(total)}`}</span>
+            <span className="sr-only">{answeredLabel}</span>
           </Button>
+          <p className="hidden text-sm text-text-muted lg:block">{questionTitle}</p>
           {isLast ? (
-            <Button
-              loading={submitting}
-              onClick={() => {
-                setConfirmOpen(true);
-              }}
-            >
-              {t('submit')}
+            <Button className="flex-1 sm:flex-none" loading={submitting} onClick={openSubmit}>
+              {t('submitQuiz')}
             </Button>
           ) : (
             <Button
+              className="flex-1 sm:flex-none"
               onClick={() => {
                 go(index + 1);
               }}
             >
-              <span className="hidden sm:inline">{t('next')}</span>
+              <span className="lg:hidden">{t('next')}</span>
+              <span className="hidden lg:inline">{t('nextQuestion')}</span>
               <ChevronRight aria-hidden="true" className="size-5" />
             </Button>
           )}
         </div>
       </div>
 
-      {/* Navigator */}
+      {/* Navigator (phone, tablet) */}
       <Dialog open={navigatorOpen} onOpenChange={setNavigatorOpen}>
         <DialogContent closeLabel={t('keepGoing')}>
           <DialogTitle className="pr-10">{t('navigatorTitle')}</DialogTitle>
-          <DialogDescription className="mt-1">
-            {t('navigatorLegend', { answered: answeredCount, total })}
-          </DialogDescription>
-          <ol className="mt-4 grid grid-cols-5 gap-2">
-            {questions.map((item, position) => {
-              const done = Boolean(answers[item.id]);
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    aria-current={position === index ? 'step' : undefined}
-                    aria-label={t('goToQuestion', {
-                      number: position + 1,
-                      state: done ? t('answered') : t('unanswered'),
-                    })}
-                    onClick={() => {
-                      setNavigatorOpen(false);
-                      go(position);
-                    }}
-                    className={cn(
-                      'flex size-12 w-full items-center justify-center rounded-control border-2 font-semibold',
-                      done
-                        ? 'border-primary bg-primary-soft text-primary-hover'
-                        : 'border-border bg-surface',
-                      position === index && 'ring-2 ring-ring ring-offset-2',
-                    )}
-                  >
-                    {position + 1}
-                  </button>
-                </li>
-              );
+          <DialogDescription className="mt-1">{answeredLabel}</DialogDescription>
+          <div className="mt-5 flex flex-col gap-4">
+            {grid(() => {
+              setNavigatorOpen(false);
             })}
-          </ol>
+            <GridLegend />
+          </div>
           <DialogFooter>
-            <Button
-              onClick={() => {
-                setNavigatorOpen(false);
-                setConfirmOpen(true);
-              }}
-            >
-              {t('submit')}
-            </Button>
+            <Button onClick={openSubmit}>{t('submitQuiz')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Submit confirmation */}
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent>
-          <DialogTitle>{t('confirmTitle')}</DialogTitle>
-          <DialogDescription className="mt-2">
-            {unanswered > 0 ? t('confirmUnanswered', { count: unanswered }) : t('confirmAll')}
-          </DialogDescription>
-          <DialogFooter>
+        <DialogContent className="sm:max-w-lg">
+          <div className="flex items-start gap-3.5">
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex size-11 shrink-0 items-center justify-center rounded-control',
+                unanswered > 0 ? 'bg-warning-soft text-warning' : 'bg-primary-soft text-primary',
+              )}
+            >
+              {unanswered > 0 ? <TriangleAlert className="size-5" /> : <Send className="size-5" />}
+            </span>
+            <div className="flex flex-col gap-1">
+              <DialogTitle>
+                {unanswered > 0 ? t('confirmTitleOpen', { count: unanswered }) : t('confirmTitle')}
+              </DialogTitle>
+              <DialogDescription>
+                {unanswered > 0 ? t('confirmUnansweredText') : t('confirmAll')}
+              </DialogDescription>
+            </div>
+          </div>
+          {unanswered > 0 ? (
+            <div className="mt-5 rounded-control bg-surface-muted p-3">
+              <p className="text-sm text-text-muted">{t('notAnsweredList')}</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {unansweredNumbers.map((number) => (
+                  <li key={number}>
+                    <button
+                      type="button"
+                      aria-label={t('goToQuestion', { number, state: t('unanswered') })}
+                      onClick={() => {
+                        setConfirmOpen(false);
+                        go(number - 1);
+                      }}
+                      className="flex size-10 items-center justify-center rounded-control border border-border bg-surface text-sm font-semibold tabular-nums hover:border-primary hover:text-primary"
+                    >
+                      {number}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          <div className="-mx-6 mt-6 -mb-6 flex flex-col-reverse gap-3 border-t border-border bg-background px-6 py-4 sm:flex-row sm:justify-end">
             <Button
-              variant="outline"
+              variant="ghost"
               onClick={() => {
                 setConfirmOpen(false);
-                const firstOpen = questions.findIndex((item) => !answers[item.id]);
-                if (firstOpen !== -1) go(firstOpen);
+                const first = unansweredNumbers[0];
+                if (first !== undefined) go(first - 1);
               }}
             >
-              {t('keepGoing')}
+              {unansweredNumbers[0] !== undefined
+                ? t('goToNumber', { number: unansweredNumbers[0] })
+                : t('keepGoing')}
             </Button>
             <Button
               loading={submitting}
@@ -454,9 +548,9 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
                 void submit(false);
               }}
             >
-              {t('confirmSubmit')}
+              {unanswered > 0 ? t('submitAnyway') : t('confirmSubmit')}
             </Button>
-          </DialogFooter>
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -470,5 +564,83 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+function Key({ children }: { children: string }) {
+  return (
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-b-2 border-border-strong bg-surface px-1.5 font-sans text-xs font-medium text-text">
+      {children}
+    </kbd>
+  );
+}
+
+/** Numbered buttons, one per question: answered, not yet, this one. */
+function QuestionGrid({
+  questions,
+  answers,
+  current,
+  onPick,
+}: {
+  questions: AttemptDto['questions'];
+  answers: Record<string, string | null>;
+  current: number;
+  onPick: (position: number) => void;
+}) {
+  const t = useTranslations('quiz');
+  return (
+    <ol className="grid grid-cols-5 gap-2">
+      {questions.map((item, position) => {
+        const done = Boolean(answers[item.id]);
+        const here = position === current;
+        return (
+          <li key={item.id}>
+            <button
+              type="button"
+              aria-current={here ? 'step' : undefined}
+              aria-label={t('goToQuestion', {
+                number: position + 1,
+                state: done ? t('answered') : t('unanswered'),
+              })}
+              onClick={() => {
+                onPick(position);
+              }}
+              className={cn(
+                'flex h-11 w-full items-center justify-center rounded-control border text-sm font-semibold tabular-nums transition-colors duration-150 ease-calm',
+                done
+                  ? 'border-primary bg-primary text-on-primary hover:bg-primary-hover'
+                  : 'border-border bg-surface text-text hover:border-border-strong',
+                here &&
+                  (done
+                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface'
+                    : 'border-primary text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]'),
+              )}
+            >
+              {position + 1}
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function GridLegend() {
+  const t = useTranslations('quiz');
+  return (
+    <p aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2.5 rounded-[3px] bg-primary" />
+        {t('legendAnswered')}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2.5 rounded-[3px] border border-border-strong bg-surface" />
+        {t('legendOpen')}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2.5 rounded-[3px] border-2 border-primary bg-surface" />
+        {t('legendCurrent')}
+      </span>
+    </p>
   );
 }

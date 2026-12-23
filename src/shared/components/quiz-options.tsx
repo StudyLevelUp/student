@@ -1,4 +1,5 @@
 import { cn } from '@/ui/lib/utils';
+import { Check } from 'lucide-react';
 
 export const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -34,7 +35,7 @@ export function QuizOptions({
   optionLabel: (letter: string) => string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-col gap-3">
+    <div role="radiogroup" aria-label={label} className="flex flex-col gap-2.5">
       {options.map((option, position) => {
         const selected = selectedId === option.id;
         const letter = OPTION_LETTERS[position] ?? String(position + 1);
@@ -42,8 +43,11 @@ export function QuizOptions({
           <label
             key={option.id}
             className={cn(
-              'flex min-h-14 cursor-pointer items-center gap-4 rounded-card border-2 bg-surface p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
-              selected ? 'border-primary bg-primary-soft' : 'border-border hover:border-primary/60',
+              'flex min-h-14 cursor-pointer items-center gap-4 rounded-card border bg-surface py-2 pr-4 pl-2.5 transition-colors duration-150 ease-calm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
+              selected
+                ? 'border-primary bg-primary-soft shadow-[inset_0_0_0_1px_var(--color-primary)]'
+                : 'border-border hover:border-border-strong hover:bg-surface-muted/60',
+              disabled && 'cursor-default',
             )}
           >
             <input
@@ -61,23 +65,33 @@ export function QuizOptions({
             <span
               aria-hidden="true"
               className={cn(
-                'flex size-9 shrink-0 items-center justify-center rounded-full border-2 font-semibold',
+                'flex size-9 shrink-0 items-center justify-center rounded-control border text-sm font-semibold',
                 selected
                   ? 'border-primary bg-primary text-on-primary'
-                  : 'border-border text-text-muted',
+                  : 'border-border bg-surface text-text-muted',
               )}
             >
               {letter}
             </span>
-            <span className="flex min-w-0 flex-col gap-2">
+            <span className="flex min-w-0 flex-1 flex-col gap-2 py-1">
               {option.optionText ? (
-                <span className="text-base break-words md:text-lg">{option.optionText}</span>
+                <span
+                  className={cn(
+                    'text-base break-words md:text-lg',
+                    selected && 'font-medium text-primary-hover',
+                  )}
+                >
+                  {option.optionText}
+                </span>
               ) : null}
               {option.imageUrl ? (
                 // Signed, short-lived URL: next/image can't optimise it.
                 <img src={option.imageUrl} alt="" className="max-h-48 w-auto rounded-control" />
               ) : null}
             </span>
+            {selected ? (
+              <Check aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            ) : null}
           </label>
         );
       })}

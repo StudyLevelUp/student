@@ -17,7 +17,7 @@ export default async function QuizIntroPage({
   const { courseId, quizId } = await params;
   if (parseId(courseId) === null || parseId(quizId) === null) notFound();
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 md:py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:py-8">
       <RequireAuth>
         <QuizIntro courseId={courseId} quizId={quizId} />
       </RequireAuth>

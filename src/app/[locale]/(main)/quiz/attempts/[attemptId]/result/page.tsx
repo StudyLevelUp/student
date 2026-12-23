@@ -17,7 +17,7 @@ export default async function QuizResultPage({
   const { attemptId } = await params;
   if (parseId(attemptId) === null) notFound();
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-6 md:py-8">
+    <div className="mx-auto w-full max-w-4xl px-4 py-6 md:py-8">
       <RequireAuth>
         <QuizResult attemptId={attemptId} />
       </RequireAuth>
