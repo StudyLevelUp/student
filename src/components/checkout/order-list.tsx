@@ -10,7 +10,7 @@ import { EmptyState, ErrorState } from '@/ui/components/states';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/components/tabs';
 import { cn } from '@/ui/lib/utils';
 import { useQuery } from '@tanstack/react-query';
-import { Check, ChevronRight, Clock, Mail, ReceiptText, type LucideIcon } from 'lucide-react';
+import { ChevronRight, Clock, Mail } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { brand } from '@/config/brand';
@@ -29,35 +29,6 @@ const IN_TAB: Record<Tab, (order: OrderDto) => boolean> = {
 };
 /** Order | course | placed | total | status | arrow, on laptops. */
 const COLUMNS = 'md:grid md:grid-cols-[4rem_minmax(0,1fr)_7.5rem_6.5rem_16rem_1.25rem] md:gap-4';
-
-function Stat({
-  icon: Icon,
-  value,
-  label,
-  tone,
-}: {
-  icon: LucideIcon;
-  value: ReactNode;
-  label: string;
-  tone: string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <span
-        aria-hidden="true"
-        className={cn('flex size-10 shrink-0 items-center justify-center rounded-control', tone)}
-      >
-        <Icon className="size-5" />
-      </span>
-      <dl className="flex flex-col-reverse leading-tight">
-        <dt className="text-[0.8125rem] text-text-muted">{label}</dt>
-        <dd className="text-lg font-semibold" data-numeric>
-          {value}
-        </dd>
-      </dl>
-    </div>
-  );
-}
 
 /** What else to know about an order, under its course name. */
 function useOrderNote() {
@@ -135,7 +106,6 @@ export function OrderList() {
   const t = useTranslations('orders');
   const tc = useTranslations('common');
   const format = useFormatter();
-  const money = useMoney();
   const orders = useOrdersApi();
   const errorMessage = useErrorMessage();
   const { user } = useAuth();
@@ -179,7 +149,7 @@ export function OrderList() {
   if (!list.data) {
     return (
       <>
-        {band(<Skeleton className="hidden h-[4.25rem] w-[26rem] rounded-card sm:block" />)}
+        {band()}
         <div className={content}>
           <Skeleton className="h-64 w-full rounded-card" />
         </div>
@@ -207,9 +177,6 @@ export function OrderList() {
   }
 
   const waiting = items.filter(IN_TAB.waiting);
-  const paid = items.filter(IN_TAB.paid);
-  const currency = items[0]?.currency ?? 'LKR';
-  const paidTotal = paid.reduce((sum, order) => sum + order.total, 0);
   const firstWaiting = waiting[0];
   const labels: Record<Tab, string> = {
     all: t('tabAll'),
@@ -217,38 +184,6 @@ export function OrderList() {
     paid: t('tabPaid'),
     closed: t('tabClosed'),
   };
-
-  const summary = (
-    <>
-      <p className="text-text-muted sm:hidden">
-        {items.length} {t('summaryOrders', { count: items.length })}
-        {waiting.length > 0 ? ` · ${String(waiting.length)} ${t('summaryWaiting')}` : ''}
-      </p>
-      <section
-        aria-label={t('summaryLabel')}
-        className="hidden gap-7 rounded-card border border-border bg-background px-5 py-3.5 sm:flex lg:shrink-0"
-      >
-        <Stat
-          icon={ReceiptText}
-          value={items.length}
-          label={t('summaryOrders', { count: items.length })}
-          tone="bg-primary-soft text-primary"
-        />
-        <Stat
-          icon={Check}
-          value={money(paidTotal, currency)}
-          label={t('summaryPaid')}
-          tone="bg-success-soft text-success"
-        />
-        <Stat
-          icon={Clock}
-          value={waiting.length}
-          label={t('summaryWaiting')}
-          tone="bg-warning-soft text-warning"
-        />
-      </section>
-    </>
-  );
 
   return (
     <Tabs
@@ -258,7 +193,7 @@ export function OrderList() {
       }}
     >
       {band(
-        summary,
+        undefined,
         <TabsList aria-label={t('tabs')} className="-mx-4 px-4 shadow-none sm:mx-0 sm:px-0">
           {TABS.map((name) => (
             <TabsTrigger key={name} value={name} className="group/tab min-h-12 px-3.5">
