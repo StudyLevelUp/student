@@ -78,8 +78,8 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
             id="landing-title"
             className={
               lang === 'si'
-                ? 'motion-rise max-w-[18ch] text-[2.125rem] leading-[1.3] font-semibold tracking-[-0.01em] md:text-5xl lg:text-[3.25rem]'
-                : 'motion-rise max-w-[15ch] text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.04em] md:text-6xl lg:text-[4.125rem]'
+                ? 'motion-rise max-w-[24ch] text-[2.125rem] leading-[1.3] font-semibold tracking-[-0.01em] md:text-5xl lg:text-[3.25rem]'
+                : 'motion-rise max-w-[20ch] text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.04em] md:text-6xl lg:text-[4.125rem]'
             }
           >
             {t.rich('hero.title', {
