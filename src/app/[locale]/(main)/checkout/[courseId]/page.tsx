@@ -15,7 +15,7 @@ export default async function CheckoutPage({ params }: PageProps<'/[locale]/chec
   const { courseId } = await params;
   if (parseId(courseId) === null) notFound();
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-6 md:py-8">
+    <div className="mx-auto w-full max-w-[1080px] px-4 py-5 md:px-6 md:py-8">
       <RequireAuth>
         <Checkout courseId={courseId} />
       </RequireAuth>

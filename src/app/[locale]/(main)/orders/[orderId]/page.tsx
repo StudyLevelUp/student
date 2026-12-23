@@ -15,7 +15,7 @@ export default async function OrderPage({ params }: PageProps<'/[locale]/orders/
   const { orderId } = await params;
   if (parseId(orderId) === null) notFound();
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-6 md:py-8">
+    <div className="mx-auto w-full max-w-[1080px] px-4 py-5 md:px-6 md:py-8">
       <RequireAuth>
         <OrderDetails orderId={orderId} />
       </RequireAuth>
