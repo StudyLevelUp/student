@@ -13,7 +13,7 @@ import {
 import { subjectName } from '@/shared/lib/format';
 import { subjectVisual } from '@/shared/lib/subject-visual';
 import { cn } from '@/ui/lib/utils';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 /** A header link: the current page is marked by a sapphire line under it. */
@@ -30,7 +30,6 @@ const linkClass = (active: boolean) =>
 function SubjectsMenu({ subjects }: { subjects: readonly SubjectDto[] }) {
   const t = useTranslations('nav');
   const locale = useLocale();
-  const other = locale === 'en' ? 'si' : 'en';
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -45,29 +44,24 @@ function SubjectsMenu({ subjects }: { subjects: readonly SubjectDto[] }) {
           className="size-4 transition-transform duration-150 group-data-[state=open]:rotate-180"
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-72 p-1.5">
-        {subjects.map((subject) => {
-          const { icon: Icon } = subjectVisual(subject.code);
-          return (
-            <DropdownMenuItem key={subject.id} asChild className="gap-3 py-2">
-              <Link href={`/courses?subject=${String(subject.id)}`}>
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-primary-soft">
-                  <Icon aria-hidden="true" className="size-4 text-primary" />
-                </span>
-                <span className="flex min-w-0 flex-col leading-snug">
-                  <span className="font-medium text-text">{subjectName(subject, locale)}</span>
-                  <span className="text-xs text-text-muted">{subjectName(subject, other)}</span>
-                </span>
-              </Link>
-            </DropdownMenuItem>
-          );
-        })}
+      <DropdownMenuContent align="start" className="w-60 p-1">
+        {subjects.map((subject) => (
+          <DropdownMenuItem key={subject.id} asChild className="gap-2.5 px-3 py-2">
+            <Link href={`/courses?subject=${String(subject.id)}`}>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'size-2 shrink-0 rounded-full',
+                  subjectVisual(subject.code).className,
+                )}
+              />
+              {subjectName(subject, locale)}
+            </Link>
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="py-2 font-semibold text-primary">
-          <Link href="/courses">
-            {t('allCourses')}
-            <ArrowRight aria-hidden="true" className="ml-auto size-4" />
-          </Link>
+        <DropdownMenuItem asChild className="px-3 py-2 text-text-muted">
+          <Link href="/courses">{t('allCourses')}</Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
