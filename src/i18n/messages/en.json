@@ -1902,7 +1902,8 @@
       "subjectLabel": "Subject",
       "allSubjects": "All subjects",
       "newHere": "New to Uniwings?",
-      "tryTopic": "Try “{topic}”"
+      "tryTopic": "Try “{topic}”",
+      "clear": "Clear search"
     },
     "stats": {
       "label": "Uniwings in numbers",

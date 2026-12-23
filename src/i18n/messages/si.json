@@ -1903,7 +1903,8 @@
       "subjectLabel": "විෂය",
       "allSubjects": "සියලු විෂයයන්",
       "newHere": "Uniwings වලට අලුත්ද?",
-      "tryTopic": "උදා: “{topic}”"
+      "tryTopic": "උදා: “{topic}”",
+      "clear": "සෙවීම මකන්න"
     },
     "stats": {
       "label": "අංකවලින් Uniwings",

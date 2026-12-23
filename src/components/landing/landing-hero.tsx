@@ -94,7 +94,7 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
             action={searchAction}
             method="get"
             role="search"
-            className="motion-rise mt-8 flex h-15 w-full max-w-[720px] items-center rounded-card border border-border-strong bg-surface p-1.5 shadow-[0_1px_2px_rgb(11_18_32/0.06),0_12px_32px_-16px_rgb(28_58_169/0.28)] transition-[border-color,box-shadow] [animation-delay:180ms] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15"
+            className="motion-rise mt-8 flex h-15 w-full max-w-[720px] items-center rounded-card border border-border-strong bg-surface p-1.5 shadow-[0_1px_2px_rgb(11_18_32/0.06),0_12px_32px_-16px_rgb(28_58_169/0.28)] transition-[border-color,box-shadow] [animation-delay:180ms] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/10"
           >
             {subjects.length > 0 ? (
               <div className="hidden h-full shrink-0 border-r border-border sm:block">
@@ -117,6 +117,7 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
               maxLength={100}
               enterKeyHint="search"
               placeholder={t('hero.searchPlaceholder')}
+              clearLabel={t('hero.clear')}
               examples={POPULAR_SEARCHES.map((item) =>
                 t('hero.tryTopic', { topic: item.label[lang] }),
               )}
@@ -124,7 +125,7 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
             />
             <button
               type="submit"
-              className="inline-flex h-full shrink-0 items-center rounded-control bg-primary px-5 font-semibold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-offset-2 md:px-6"
+              className="ml-1.5 inline-flex h-full shrink-0 items-center rounded-control bg-primary px-5 font-semibold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-offset-2 md:px-6"
             >
               {t('hero.searchButton')}
             </button>
