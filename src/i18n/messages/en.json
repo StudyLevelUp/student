@@ -583,7 +583,9 @@
     "enrolledOn": "Enrolled {date}",
     "completedOn": "Completed {date}",
     "percent": "{percent}%",
-    "emptySubjects": "Start with a subject"
+    "emptySubjects": "Start with a subject",
+    "closestTitle": "Closest to finishing",
+    "closestLessons": "{completed} of {total} lessons"
   },
   "pages": {
     "placeholder": "Placeholder: the final text is coming before launch.",

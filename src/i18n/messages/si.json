@@ -584,7 +584,9 @@
     "enrolledOn": "ලියාපදිංචි වූයේ {date}",
     "completedOn": "අවසන් කළේ {date}",
     "percent": "{percent}%",
-    "emptySubjects": "විෂයයකින් පටන් ගන්න"
+    "emptySubjects": "විෂයයකින් පටන් ගන්න",
+    "closestTitle": "අවසන් වීමට ළඟම",
+    "closestLessons": "පාඩම් {total} න් {completed}"
   },
   "pages": {
     "placeholder": "තාවකාලික පිටුවක්: අවසාන පෙළ දියත් කිරීමට පෙර එනවා.",

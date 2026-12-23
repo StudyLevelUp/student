@@ -22,7 +22,7 @@ import {
 } from '@/ui/components/dropdown-menu';
 import { ProgressBar } from '@/ui/components/progress-bar';
 import { Skeleton } from '@/ui/components/skeleton';
-import { EmptyState, ErrorState } from '@/ui/components/states';
+import { ErrorState } from '@/ui/components/states';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/components/tabs';
 import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
@@ -80,6 +80,70 @@ function When({ item }: { item: MyCourseDto }) {
   }
   if (item.lastActivityAt) return <LastStudied at={item.lastActivityAt} />;
   return <time dateTime={item.enrolledAt}>{t('enrolledOn', { date: day(item.enrolledAt) })}</time>;
+}
+
+/** A tab with nothing in it: one quiet row, and for Completed the course nearest the end. */
+function TabEmpty({
+  title,
+  text,
+  closest,
+  action,
+  icon: Icon,
+}: {
+  title: string;
+  text: string;
+  icon: LucideIcon;
+  closest?: MyCourseDto;
+  action?: ReactNode;
+}) {
+  const t = useTranslations('myCourses');
+  return (
+    <div className="overflow-hidden rounded-card border border-border bg-surface shadow-soft">
+      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center md:px-6">
+        <span
+          aria-hidden="true"
+          className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-dark"
+        >
+          <Icon className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="font-semibold">{title}</h2>
+          <p className="text-sm text-text-muted">{text}</p>
+        </div>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </div>
+      {closest ? (
+        <div className="flex flex-col gap-3 border-t border-border bg-surface-muted/60 px-5 py-4 sm:flex-row sm:items-center md:px-6">
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <p className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
+              {t('closestTitle')}
+            </p>
+            <p className="truncate font-semibold">{closest.course.title}</p>
+            <div className="flex items-center gap-3">
+              <span className="h-1.5 max-w-xs flex-1 overflow-hidden rounded-full bg-border">
+                <span
+                  className="block h-full rounded-full bg-primary"
+                  style={{ width: `${String(Math.round(closest.progressPercent))}%` }}
+                />
+              </span>
+              <span className="text-sm whitespace-nowrap text-text-muted tabular-nums">
+                {t('closestLessons', {
+                  completed: closest.lessonsCompleted,
+                  total: closest.lessonsTotal,
+                })}
+              </span>
+            </div>
+          </div>
+          <Button asChild className="shrink-0">
+            <Link href={routes.learn(closest.course.id)}>
+              <PlayCircle aria-hidden="true" className="size-4" />
+              {t('continue')}
+            </Link>
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function CourseRow({ item, onUnenrol }: { item: MyCourseDto; onUnenrol: () => void }) {
@@ -530,9 +594,19 @@ export function MyCourses({ subjects }: { subjects: readonly SubjectDto[] }) {
           {(Object.keys(lists) as Tab[]).map((name) => (
             <TabsContent key={name} value={name} className="pt-0">
               {lists[name].length === 0 ? (
-                <EmptyState
+                <TabEmpty
+                  icon={
+                    name === 'completed' ? Trophy : name === 'inProgress' ? PlayCircle : BookOpen
+                  }
                   title={empty[name].title}
-                  description={empty[name].text}
+                  text={empty[name].text}
+                  closest={
+                    name === 'completed'
+                      ? lists.inProgress.toSorted(
+                          (a, b) => b.progressPercent - a.progressPercent,
+                        )[0]
+                      : undefined
+                  }
                   action={name === 'completed' ? undefined : browse}
                 />
               ) : (
