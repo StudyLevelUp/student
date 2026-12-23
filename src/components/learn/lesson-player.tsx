@@ -489,7 +489,7 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
             )}
           >
             {/* On the page, not on a dark stage; edge to edge on phones. */}
-            <div className="-mx-4 overflow-hidden bg-stage md:mx-0 md:rounded-card md:shadow-raised">
+            <div className="-mx-4 overflow-hidden md:mx-0 md:rounded-card md:shadow-raised">
               {hasVideo ? (
                 <LessonVideo
                   lessonId={lesson.id}

@@ -376,8 +376,9 @@ export function PlayerControls({
       onPointerDown={wake}
       onFocus={wake}
       className={cn(
-        'group/player relative aspect-video w-full overflow-hidden bg-black text-white select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
-        fullscreen && 'aspect-auto h-full',
+        'group/player relative aspect-video w-full overflow-hidden text-white select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
+        // Black only in full screen: on the page, nothing dark shows at the rounded corners.
+        fullscreen && 'aspect-auto h-full bg-black',
         !visible && 'cursor-none',
       )}
     >

@@ -162,7 +162,7 @@ export function LessonVideo({
         key={data.manifestUrl}
         src={data.manifestUrl}
         controls={false}
-        className="h-full object-contain"
+        className="h-full bg-transparent object-contain"
         poster={data.thumbnailUrl ?? posterUrl ?? undefined}
         startPosition={startPosition}
         autoPlay={renewals > 0}
