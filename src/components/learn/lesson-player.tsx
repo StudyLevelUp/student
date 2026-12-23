@@ -35,7 +35,7 @@ import { queryKeys } from '@/api/query-keys';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { LessonNotes, useLessonNotes, type LessonNotesHandle } from './lesson-notes';
-import { ChapterStrip, CheckYourselfCard, LessonEnd, ShortcutsDialog } from './lesson-parts';
+import { CheckYourselfCard, LessonEnd, ShortcutsDialog } from './lesson-parts';
 import { LessonTabs, lessonShowsQuestion } from './lesson-tabs';
 import { LessonVideo } from './lesson-video';
 import { PlayerOutline } from './player-outline';
@@ -588,16 +588,6 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
                 />
               </div>
             </div>
-
-            {lesson.chapters.length > 0 ? (
-              <ChapterStrip
-                chapters={lesson.chapters}
-                questions={lesson.pastPaperQuestions}
-                seconds={seconds}
-                duration={duration}
-                onSeek={seek}
-              />
-            ) : null}
 
             <div
               className={cn(

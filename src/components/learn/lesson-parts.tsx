@@ -1,6 +1,6 @@
 'use client';
 
-import type { ChapterDto, LessonDetailDto } from '@/api/lessons';
+import type { LessonDetailDto } from '@/api/lessons';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/components/dialog';
@@ -8,104 +8,9 @@ import { cn } from '@/ui/lib/utils';
 import { Check, CircleCheck, ClipboardCheck, Play, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { activeChapterIndex, chapterEnd, clockTime } from '@/lib/player';
 import { routes } from '@/lib/routes';
 
 const card = 'rounded-card border border-border bg-surface';
-
-/** One card per chapter under the video: where it starts, how much is watched, jump to it. */
-export function ChapterStrip({
-  chapters,
-  questions,
-  seconds,
-  duration,
-  onSeek,
-}: {
-  chapters: readonly ChapterDto[];
-  questions: LessonDetailDto['pastPaperQuestions'];
-  seconds: number;
-  duration: number;
-  onSeek: (seconds: number) => void;
-}) {
-  const t = useTranslations('player');
-  const active = activeChapterIndex(chapters, seconds);
-  const questionStarts = new Set(questions.map((question) => question.chapterStartSeconds));
-  return (
-    <section aria-labelledby="lesson-chapters" className="flex flex-col gap-2.5">
-      <h2 id="lesson-chapters" className="text-sm font-semibold lg:sr-only">
-        {t('chaptersTitle')}{' '}
-        <span className="font-normal text-text-muted">· {chapters.length}</span>
-      </h2>
-      <ol className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
-        {chapters.map((chapter, index) => {
-          const end = chapterEnd(chapters, index, duration);
-          const isActive = index === active;
-          const done = !isActive && end > chapter.startSeconds && seconds >= end;
-          const fraction =
-            end > chapter.startSeconds
-              ? Math.min(
-                  1,
-                  Math.max(0, (seconds - chapter.startSeconds) / (end - chapter.startSeconds)),
-                )
-              : 0;
-          const time = clockTime(chapter.startSeconds);
-          return (
-            <li key={chapter.id} className="flex min-w-[12.5rem] flex-1">
-              <button
-                type="button"
-                onClick={() => {
-                  onSeek(chapter.startSeconds);
-                }}
-                aria-label={t('chapterAt', { time, title: chapter.title })}
-                aria-current={isActive ? 'true' : undefined}
-                className={cn(
-                  'flex w-full min-w-0 flex-col gap-1.5 rounded-card border bg-surface px-3.5 pt-2.5 pb-3 text-left transition-[border-color,box-shadow] duration-150 ease-calm hover:border-border-strong',
-                  isActive
-                    ? 'border-primary shadow-[0_0_0_3px_var(--color-primary-soft)] hover:border-primary'
-                    : 'border-border',
-                )}
-              >
-                <span
-                  className={cn(
-                    'flex items-center gap-1.5 text-xs tabular-nums',
-                    isActive ? 'font-semibold text-primary' : 'font-medium text-text-muted',
-                  )}
-                >
-                  {done ? (
-                    <CircleCheck aria-hidden="true" className="size-3.5 text-success" />
-                  ) : (
-                    <Play aria-hidden="true" className="size-3" />
-                  )}
-                  {time}
-                  {isActive ? ` · ${t('chapterNow')}` : ''}
-                  {questionStarts.has(chapter.startSeconds) ? (
-                    <span className="ml-auto rounded-sm bg-accent-soft px-1.5 text-[0.6875rem] font-bold tracking-wide text-accent-dark uppercase">
-                      {t('pastPaperTag')}
-                    </span>
-                  ) : null}
-                </span>
-                <span
-                  className={cn('truncate text-sm', isActive ? 'font-semibold' : 'font-medium')}
-                >
-                  {chapter.title}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="h-1 overflow-hidden rounded-full bg-surface-muted"
-                >
-                  <span
-                    className={cn('block h-full rounded-full', done ? 'bg-success' : 'bg-primary')}
-                    style={{ width: `${String((done ? 1 : fraction) * 100)}%` }}
-                  />
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  );
-}
 
 /** The quizzes attached to this lesson. */
 export function CheckYourselfCard({
