@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState, type RefObject } from 'react';
 import { queryKeys } from '@/api/query-keys';
 import { useLessonsApi } from '@/api/lessons';
+import { PlayerControls } from './player-controls';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 const SPEED_KEY = 'sisu.playbackRate';
@@ -48,6 +49,7 @@ export function LessonVideo({
   const [failed, setFailed] = useState(false);
   const [controls, setControls] = useState<HlsControls | null>(null);
   const [quality, setQuality] = useState(-1);
+  const [playingHeight, setPlayingHeight] = useState<number | null>(null);
   // Client-only component (behind RequireAuth), so storage can be read on first render.
   const [speed, setSpeed] = useState(savedSpeed);
 
@@ -84,7 +86,7 @@ export function LessonVideo({
 
   if (playback.isPending || (playback.isFetching && renewals > 0 && !failed)) {
     return (
-      <div className="flex aspect-video max-h-[70dvh] w-full flex-col items-center justify-center gap-3 bg-stage text-on-primary">
+      <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-stage text-on-primary">
         <Spinner className="size-8" />
         {renewals > 0 ? <span role="status">{t('reconnecting')}</span> : null}
       </div>
@@ -93,7 +95,7 @@ export function LessonVideo({
 
   if (playback.isError && isApiError(playback.error, 'VIDEO_NOT_READY')) {
     return (
-      <div className="flex aspect-video max-h-[70dvh] w-full flex-col items-center justify-center gap-3 bg-surface-muted px-6 text-center text-text-muted">
+      <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-surface-muted px-6 text-center text-text-muted">
         <VideoOff aria-hidden="true" className="size-10" />
         {t('noVideo')}
       </div>
@@ -104,7 +106,7 @@ export function LessonVideo({
     return (
       <div
         role="alert"
-        className="flex aspect-video max-h-[70dvh] w-full flex-col items-center justify-center gap-3 bg-stage px-6 text-center text-on-primary"
+        className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-stage px-6 text-center text-on-primary"
       >
         <VideoOff aria-hidden="true" className="size-10" />
         {t('videoError')}
@@ -122,21 +124,40 @@ export function LessonVideo({
   }
 
   const data = playback.data;
-  const selectClass =
-    'min-h-9 rounded-control border border-white/20 bg-white/10 px-2 text-sm text-white [&>option]:text-text';
 
   return (
-    <div>
+    <PlayerControls
+      videoRef={videoRef}
+      mediaKey={data.manifestUrl}
+      speeds={SPEEDS}
+      speed={speed}
+      onSpeedChange={(value) => {
+        setSpeed(value);
+        try {
+          localStorage.setItem(SPEED_KEY, String(value));
+        } catch {
+          // Not saved; the choice still applies now.
+        }
+      }}
+      qualities={controls?.qualities ?? []}
+      quality={quality}
+      playingHeight={playingHeight}
+      onQualityChange={(index) => {
+        setQuality(index);
+        controls?.setQuality(index);
+      }}
+    >
       <HlsVideo
         key={data.manifestUrl}
         src={data.manifestUrl}
-        // Leave room for the title and buttons on wide screens.
-        className="max-h-[70dvh]"
+        controls={false}
+        className="h-full object-contain"
         poster={data.thumbnailUrl ?? posterUrl ?? undefined}
         startPosition={startPosition}
         autoPlay={renewals > 0}
         videoRef={videoRef}
         onControls={setControls}
+        onLevelSwitch={setPlayingHeight}
         onFatalError={({ network }) => {
           if (network && renewals < MAX_RENEWALS) void renew();
           else setFailed(true);
@@ -146,51 +167,6 @@ export function LessonVideo({
           if (renewals > 0) setRenewals(0);
         }}
       />
-      <div className="flex flex-wrap items-center justify-end gap-3 bg-stage px-3 py-2 text-sm text-white/75">
-        <label className="inline-flex items-center gap-2">
-          <span>{t('speed')}</span>
-          <select
-            value={speed}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              setSpeed(value);
-              try {
-                localStorage.setItem(SPEED_KEY, String(value));
-              } catch {
-                // Not saved; the choice still applies now.
-              }
-            }}
-            className={selectClass}
-          >
-            {SPEEDS.map((value) => (
-              <option key={value} value={value}>
-                {value}×
-              </option>
-            ))}
-          </select>
-        </label>
-        {controls && controls.qualities.length > 1 ? (
-          <label className="inline-flex items-center gap-2">
-            <span>{t('quality')}</span>
-            <select
-              value={quality}
-              onChange={(event) => {
-                const index = Number(event.target.value);
-                setQuality(index);
-                controls.setQuality(index);
-              }}
-              className={selectClass}
-            >
-              <option value={-1}>{t('qualityAuto')}</option>
-              {controls.qualities.map((level) => (
-                <option key={level.index} value={level.index}>
-                  {t('qualityHeight', { height: level.height })}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-      </div>
-    </div>
+    </PlayerControls>
   );
 }

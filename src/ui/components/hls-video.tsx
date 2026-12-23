@@ -30,6 +30,7 @@ export function HlsVideo({
   className,
   onFatalError,
   onControls,
+  onLevelSwitch,
   startPosition,
   videoRef,
   ...props
@@ -42,6 +43,8 @@ export function HlsVideo({
   onFatalError?: (details: { network: boolean }) => void;
   /** Quality controls, once the manifest is loaded (hls.js only). */
   onControls?: (controls: HlsControls) => void;
+  /** Height of the quality now playing, whenever hls.js switches (for "Auto (720p)"). */
+  onLevelSwitch?: (height: number) => void;
   /** Seconds to start from. */
   startPosition?: number;
   /** Gives the caller the element, e.g. to read `currentTime` or seek. */
@@ -49,10 +52,10 @@ export function HlsVideo({
 }) {
   const localRef = useRef<HTMLVideoElement | null>(null);
   const ref = videoRef ?? localRef;
-  const callbacks = useRef({ onFatalError, onControls });
+  const callbacks = useRef({ onFatalError, onControls, onLevelSwitch });
   useEffect(() => {
-    callbacks.current = { onFatalError, onControls };
-  }, [onFatalError, onControls]);
+    callbacks.current = { onFatalError, onControls, onLevelSwitch };
+  }, [onFatalError, onControls, onLevelSwitch]);
 
   useEffect(() => {
     const video = ref.current;
@@ -89,6 +92,10 @@ export function HlsVideo({
                 player.currentLevel = index;
               },
             });
+          });
+          player.on(HlsJs.Events.LEVEL_SWITCHED, (_event, data) => {
+            const height = player.levels[data.level]?.height;
+            if (height) callbacks.current.onLevelSwitch?.(height);
           });
           player.loadSource(src);
           player.attachMedia(video);
