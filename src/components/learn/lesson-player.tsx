@@ -458,9 +458,18 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
         ) : null}
 
         <div className="flex w-full min-w-0 flex-col">
-          <div className="bg-stage md:px-6 md:py-5">
-            {/* As wide as the column allows, but never taller than the screen below the top bar. */}
-            <div className="mx-auto w-full max-w-[calc((100dvh-6.5rem)*16/9)] overflow-hidden md:rounded-card">
+          <div
+            className={cn(
+              'mx-auto flex w-full flex-col gap-5 px-4 pb-10 md:px-6 md:pt-6',
+              // The video fills this column, so the column's width sets the video's
+              // height: never more than the screen minus room for the title and chapters.
+              showSidebar
+                ? 'md:max-w-[max(46rem,min(1180px,calc((100dvh-17rem)*16/9+3rem)))]'
+                : 'md:max-w-[max(46rem,min(1220px,calc((100dvh-17rem)*16/9+3rem)))]',
+            )}
+          >
+            {/* On the page, not on a dark stage; edge to edge on phones. */}
+            <div className="-mx-4 overflow-hidden bg-stage md:mx-0 md:rounded-card md:shadow-raised">
               {hasVideo ? (
                 <LessonVideo
                   lessonId={lesson.id}
@@ -500,14 +509,6 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
                 </div>
               )}
             </div>
-          </div>
-
-          <div
-            className={cn(
-              'mx-auto flex w-full flex-col gap-5 px-4 pt-5 pb-10 md:px-6 md:pt-6',
-              showSidebar ? 'max-w-[1180px]' : 'max-w-[1220px]',
-            )}
-          >
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
               <div className="flex min-w-0 flex-col gap-1">
                 <p className="text-xs text-text-muted md:text-sm">
