@@ -3,16 +3,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { usePathname } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogTitle,
-} from '@/ui/components/dialog';
-import { Label, Textarea } from '@/ui/components/form-controls';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/components/dialog';
+import { Textarea } from '@/ui/components/form-controls';
 import { toast } from '@/ui/components/toaster';
-import { MessageSquareHeart } from 'lucide-react';
+import { cn } from '@/ui/lib/utils';
+import { MessageSquareHeart, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -43,6 +38,7 @@ function FeedbackForm({ onDone, onSent }: { onDone: () => void; onSent?: () => v
   });
   const { errors, isSubmitting } = form.formState;
   const length = useWatch({ control: form.control, name: 'message' }).length;
+  const rating = useWatch({ control: form.control, name: 'rating' });
 
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
@@ -65,45 +61,75 @@ function FeedbackForm({ onDone, onSent }: { onDone: () => void; onSent?: () => v
     <form
       noValidate
       onSubmit={(event) => void onSubmit(event)}
-      className="mt-4 flex flex-col gap-4"
+      className="mt-5 flex flex-col gap-4"
     >
       <FormAlert message={formError} />
-      <div className="flex flex-col gap-2">
-        <Label asChild>
-          <span>{t('ratingLabel')}</span>
-        </Label>
-        <Controller
-          control={form.control}
-          name="rating"
-          render={({ field }) => (
-            <StarPicker
-              name="feedback-rating"
-              label={t('ratingLabel')}
-              size="md"
-              value={field.value}
-              onChange={field.onChange}
-            />
-          )}
-        />
-      </div>
-      <FormField
-        id="feedback-message"
-        label={t('messageLabel')}
-        hint={t('counter', { count: length, max: MAX_MESSAGE })}
-        error={errors.message?.message}
-      >
+      <fieldset className="flex flex-col gap-2 rounded-card bg-background px-4 py-3.5">
+        <legend className="sr-only">{t('ratingLabel')}</legend>
+        <p aria-hidden="true" className="text-[0.9375rem] font-medium">
+          {t('ratingQuestion')}{' '}
+          <span className="font-normal text-text-muted">({tc('optional')})</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Controller
+            control={form.control}
+            name="rating"
+            render={({ field }) => (
+              <StarPicker
+                name="feedback-rating"
+                label={t('ratingLabel')}
+                size="md"
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+          <span
+            aria-live="polite"
+            className={cn(
+              'text-sm',
+              rating > 0 ? 'font-semibold text-accent-dark' : 'text-text-muted',
+            )}
+          >
+            {t(`ratingWords.${String(rating) as '0' | '1' | '2' | '3' | '4' | '5'}`)}
+          </span>
+        </div>
+      </fieldset>
+      <FormField id="feedback-message" label={t('messageLabel')} error={errors.message?.message}>
         {(field) => (
-          <Textarea {...field} {...form.register('message')} rows={5} maxLength={MAX_MESSAGE} />
+          <div className="flex flex-col gap-1">
+            <Textarea
+              {...field}
+              {...form.register('message')}
+              rows={5}
+              maxLength={MAX_MESSAGE}
+              placeholder={t('placeholder')}
+              className="resize-y"
+            />
+            <span
+              className={cn(
+                'self-end text-xs text-text-muted transition-opacity',
+                length === 0 && 'opacity-0',
+              )}
+              data-numeric
+            >
+              {t('counter', { count: length, max: MAX_MESSAGE })}
+            </span>
+          </div>
         )}
       </FormField>
-      <DialogFooter className="mt-2">
-        <Button type="button" variant="outline" onClick={onDone}>
-          {tc('cancel')}
-        </Button>
-        <Button type="submit" loading={isSubmitting}>
-          {t('send')}
-        </Button>
-      </DialogFooter>
+      <div className="-mx-6 mt-1 -mb-6 flex flex-col-reverse gap-3 border-t border-border bg-background px-6 py-4 sm:flex-row sm:items-center">
+        <p className="flex-1 text-sm text-text-muted">{t('readNote')}</p>
+        <div className="flex gap-2">
+          <Button type="button" variant="ghost" className="flex-1 sm:flex-none" onClick={onDone}>
+            {tc('cancel')}
+          </Button>
+          <Button type="submit" className="flex-1 sm:flex-none" loading={isSubmitting}>
+            <Send aria-hidden="true" className="size-4" />
+            {t('send')}
+          </Button>
+        </div>
+      </div>
     </form>
   );
 }
@@ -144,11 +170,18 @@ export function FeedbackDialog({
       })}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={tc('close')}>
-          <DialogTitle className="flex items-center gap-2 pr-10">
-            <MessageSquareHeart aria-hidden="true" className="size-6 text-primary" />
-            {t('title')}
-          </DialogTitle>
-          <DialogDescription className="mt-1">{t('intro')}</DialogDescription>
+          <div className="flex items-start gap-3.5 pr-10">
+            <span
+              aria-hidden="true"
+              className="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary"
+            >
+              <MessageSquareHeart className="size-[1.375rem]" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <DialogTitle>{t('title')}</DialogTitle>
+              <DialogDescription>{t('intro')}</DialogDescription>
+            </div>
+          </div>
           {open ? (
             <FeedbackForm
               onSent={onSent}

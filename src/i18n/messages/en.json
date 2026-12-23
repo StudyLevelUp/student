@@ -1278,7 +1278,18 @@
     "messageTooLong": "Use 4000 characters or fewer.",
     "counter": "{count} / {max}",
     "send": "Send",
-    "thanks": "Thank you! We read every message."
+    "thanks": "Thank you! We read every message.",
+    "ratingQuestion": "How is it going so far?",
+    "ratingWords": {
+      "0": "Tap a star",
+      "1": "Not good",
+      "2": "Could be better",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Great"
+    },
+    "placeholder": "For example: a lesson that didn't play, a topic you'd like, or something you liked.",
+    "readNote": "We read every message."
   },
   "curriculum": {
     "metaTitle": "Curriculum",
