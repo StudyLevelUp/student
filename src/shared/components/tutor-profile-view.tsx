@@ -131,7 +131,7 @@ export function TutorProfileView({
           </nav>
 
           <div className="flex flex-col items-center gap-6 text-center md:flex-row md:items-center md:gap-7 md:text-left">
-            <span className="rounded-full shadow-[0_0_0_4px_var(--color-surface),0_10px_30px_-12px_rgb(11_18_32/0.45)]">
+            <span className="inline-flex shrink-0 rounded-full shadow-[0_0_0_4px_var(--color-surface),0_10px_30px_-12px_rgb(11_18_32/0.45)]">
               <TutorAvatar name={tutor.displayName} photoUrl={tutor.photoUrl} size="lg" priority />
             </span>
 
