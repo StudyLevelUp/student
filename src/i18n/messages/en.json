@@ -1883,27 +1883,28 @@
     "lead": "Video courses for the A/L, from verified Sri Lankan teachers."
   },
   "landing": {
-    "metaTitle": "Sisu: A/L video lessons and past-paper practice",
+    "metaTitle": "Uniwings: A/L video lessons and past-paper practice",
     "metaDescription": "Learn A/L from verified Sri Lankan teachers through clear video lessons. Practise with past-paper questions after every lesson and track your progress through the syllabus.",
     "hero": {
-      "title": "Master A/L, one lesson at a time.",
+      "title": "Learn A/L the way the exam is set.",
       "lead": "Learn from verified Sri Lankan teachers through clear video lessons. Practise with past-paper questions after every lesson and track your progress through the syllabus.",
       "searchLabel": "Find a course",
       "searchPlaceholder": "Try “Newton's laws” or “differentiation”",
       "searchButton": "Search",
       "subjects": "Browse by subject",
       "register": "Create a free account",
-      "or": "or"
+      "or": "or",
+      "note": "Free account · Sinhala and English medium · Works on any phone"
     },
     "stats": {
-      "label": "Sisu in numbers",
+      "label": "Uniwings in numbers",
       "students": "students learning",
       "lessons": "video lessons",
       "questions": "past-paper questions",
       "teachers": "verified teachers"
     },
     "how": {
-      "title": "How Sisu works",
+      "title": "How Uniwings works",
       "lead": "Three steps for every lesson: the same rhythm a good teacher follows in class.",
       "sample": "Sample",
       "stepsLabel": "Steps",
@@ -1948,7 +1949,8 @@
     "subjects": {
       "title": "Choose your subject",
       "lead": "Courses for the A/L, taught in Sinhala and English medium.",
-      "view": "View courses"
+      "view": "View courses",
+      "strip": "Courses for the Sri Lankan A/L syllabus"
     },
     "courses": {
       "title": "Start with a top-rated course",
@@ -1957,7 +1959,7 @@
     "trust": {
       "title": "Made for the Sri Lankan A/L",
       "verifiedTitle": "Verified teachers",
-      "verifiedText": "Every teacher's degrees and teaching experience are checked by the Sisu team before their course goes live.",
+      "verifiedText": "Every teacher's degrees and teaching experience are checked by the Uniwings team before their course goes live.",
       "syllabusTitle": "Follows the syllabus",
       "syllabusText": "Units and topics are mapped to the A/L syllabus, so you always know where a lesson fits.",
       "languageTitle": "Sinhala first",
@@ -1967,7 +1969,7 @@
     },
     "faq": {
       "title": "Questions students ask",
-      "freeQ": "Is Sisu free?",
+      "freeQ": "Is Uniwings free?",
       "freeA": "Yes. Every course is free during the pilot. No card or payment details are needed.",
       "accountQ": "Do I need an account?",
       "accountA": "You can browse courses and watch free preview lessons without one. Create a free account to enrol, track your progress and take quizzes.",
@@ -1976,13 +1978,38 @@
       "teachersQ": "Who are the teachers?",
       "teachersA": "Experienced Sri Lankan A/L teachers. You can read each teacher's profile and checked qualifications before you enrol.",
       "deviceQ": "Can I study on my phone?",
-      "deviceA": "Yes. Sisu works in the browser on phones, tablets and computers. There is nothing to install."
+      "deviceA": "Yes. Uniwings works in the browser on phones, tablets and computers. There is nothing to install."
     },
     "cta": {
       "title": "Your next lesson is free.",
       "text": "Create an account in a minute and start from where your class is.",
       "register": "Create a free account",
       "browse": "Browse courses"
+    },
+    "preview": {
+      "label": "A lesson on Uniwings",
+      "course": "Mechanics",
+      "focus": "Focus mode",
+      "complete": "Mark complete",
+      "tag": "Past-paper question",
+      "appears": "Shows at 12:00",
+      "content": "Course content",
+      "progress": "2 of 4 done",
+      "quiz": "Course quiz · 10 questions"
+    },
+    "features": {
+      "pastPaperTitle": "Past-paper questions, right where they’re taught",
+      "pastPaperText": "As the lesson plays, the real exam question on that idea appears beside the video, with a button that jumps to the teacher’s explanation.",
+      "pastPaperLink": "See how a lesson works",
+      "syllabusTitle": "Always know where you stand in the syllabus",
+      "syllabusLink": "Browse courses by subject",
+      "teachersTitle": "Taught by teachers we’ve checked",
+      "teachersLink": "See top-rated courses",
+      "done": "Done",
+      "inProgress": "In progress",
+      "notStarted": "Not started",
+      "rating": "{rating} from {count, plural, one {# review} other {# reviews}}",
+      "noRating": "New teacher"
     }
   },
   "admin": {
@@ -2006,7 +2033,7 @@
     "login": {
       "metaTitle": "Sign in",
       "title": "Sign in to {app}",
-      "subtitle": "For the Sisu team only.",
+      "subtitle": "For the Uniwings team only.",
       "footer": "Admin accounts are created by the team. Ask a team member if you need access.",
       "rememberMe": "Stay signed in on this device"
     },
@@ -2398,8 +2425,8 @@
     }
   },
   "feedbackPrompt": {
-    "title": "Sisu is new. How is it going for you?",
-    "text": "A few words about what helps and what gets in the way make Sisu better for every A/L student.",
+    "title": "Uniwings is new. How is it going for you?",
+    "text": "A few words about what helps and what gets in the way make Uniwings better for every A/L student.",
     "send": "Send feedback",
     "later": "Not now"
   },

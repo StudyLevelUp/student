@@ -32,11 +32,11 @@ export function BookSunriseIllustration(props: IllustrationProps) {
       <path
         d="M30 74c17-6 33-6 50 3 17-9 33-9 50-3v26c-17-6-33-6-50 3-17-9-33-9-50-3z"
         fill="#FFFFFF"
-        stroke="#2F45C5"
+        stroke="#1C3AA9"
         strokeWidth="3"
         strokeLinejoin="round"
       />
-      <path d="M80 77v26" stroke="#2F45C5" strokeWidth="3" strokeLinecap="round" />
+      <path d="M80 77v26" stroke="#1C3AA9" strokeWidth="3" strokeLinecap="round" />
       <path
         d="M42 84c8-2 16-2 26 2M92 86c10-4 18-4 26-2"
         stroke="#A9C9C7"
@@ -52,7 +52,7 @@ export function SearchBooksIllustration(props: IllustrationProps) {
   return (
     <Frame {...props}>
       <ellipse cx="72" cy="100" rx="52" ry="6" fill="#F2EFE9" />
-      <rect x="30" y="76" width="80" height="18" rx="4" fill="#2F45C5" />
+      <rect x="30" y="76" width="80" height="18" rx="4" fill="#1C3AA9" />
       <rect x="36" y="58" width="70" height="18" rx="4" fill="#F0A20F" />
       <rect
         x="28"
@@ -61,7 +61,7 @@ export function SearchBooksIllustration(props: IllustrationProps) {
         height="18"
         rx="4"
         fill="#E3F0EF"
-        stroke="#2F45C5"
+        stroke="#1C3AA9"
         strokeWidth="2.5"
       />
       <circle cx="118" cy="44" r="16" fill="#FFFFFF" stroke="#24323A" strokeWidth="4" />
@@ -77,7 +77,7 @@ export function CloudIllustration(props: IllustrationProps) {
       <path
         d="M46 86a20 20 0 0 1 2-40 28 28 0 0 1 54-6 22 22 0 0 1 12 46z"
         fill="#E3F0EF"
-        stroke="#2F45C5"
+        stroke="#1C3AA9"
         strokeWidth="3"
         strokeLinejoin="round"
       />
@@ -107,7 +107,7 @@ export function TrophyIllustration(props: IllustrationProps) {
         strokeLinecap="round"
       />
       <rect x="74" y="66" width="12" height="14" fill="#9A6424" />
-      <rect x="62" y="80" width="36" height="10" rx="3" fill="#2F45C5" />
+      <rect x="62" y="80" width="36" height="10" rx="3" fill="#1C3AA9" />
       <path
         d="M70 44l7 7 13-14"
         stroke="#FFFFFF"

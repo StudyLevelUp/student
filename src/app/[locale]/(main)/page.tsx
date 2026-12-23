@@ -11,6 +11,7 @@ import { LandingHero } from '@/components/landing/landing-hero';
 import {
   ClosingCta,
   FaqSection,
+  FeatureRows,
   SubjectsSection,
   TopCoursesSection,
   TrustSection,
@@ -33,20 +34,22 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: t('metaTitle') }, description: t('metaDescription') };
 }
 
-/** Guests: what Sisu is, a working search and real courses, then sign-up. */
+/** Guests: what Uniwings is, a working search and real courses, then sign-up. */
 async function Landing() {
   const [subjects, courses] = await Promise.allSettled([
     getSubjects(),
     getCourses({ page: 1, sort: 'rating' }),
   ]);
   const subjectList = valueOr(subjects, []);
+  const topCourses = valueOr(courses, null)?.items ?? [];
   return (
     // The closing band meets the footer, without the gap other pages keep above it.
-    <div className="-mb-16">
+    <div className="-mb-16 bg-surface">
       <LandingHero subjects={subjectList} />
-      <HowItWorks />
       <SubjectsSection subjects={subjectList} />
-      <TopCoursesSection courses={valueOr(courses, null)?.items ?? []} />
+      <FeatureRows courses={topCourses} />
+      <HowItWorks />
+      <TopCoursesSection courses={topCourses} />
       <TrustSection />
       <FaqSection />
       <ClosingCta />

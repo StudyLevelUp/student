@@ -1,7 +1,7 @@
 /*
- * Sisu design system (shared by the Student App and the Tutor App).
- * "Clear daylight study desk": cool neutral ground, white work surfaces, deep
- * ink text and one indigo for actions and progress. The content (video, text,
+ * Uniwings design system, "Ceylon Sapphire" (shared by the Student App and
+ * the Tutor App). White work surfaces, deep ink text, one sapphire blue for
+ * actions and progress, and a little gold for ratings and exam highlights. The content (video, text,
  * questions) leads; the interface recedes. Every text colour passes WCAG AA on
  * the background and on white.
  *
@@ -16,26 +16,27 @@
 
 @theme {
   /* ---- Neutrals ------------------------------------------------------------ */
-  --color-background: #f5f6f8; /* page background (cool, quiet) */
+  --color-background: #f6f7f9; /* page background (cool, quiet) */
   --color-surface: #ffffff; /* cards, sheets, dialogs, the reading column */
   --color-surface-muted: #eef0f4; /* side panels, hovers, inactive tabs, skeletons */
-  --color-border: #dfe3ea; /* dividers, card and input borders */
-  --color-border-strong: #c5ccd8; /* input borders on hover, emphasised rules */
-  --color-text: #151c2b; /* main text (ink) */
-  --color-text-muted: #545e6f; /* secondary text, captions (6.1:1 on background) */
+  --color-border: #e6e8ec; /* dividers, card and input borders */
+  --color-border-strong: #d0d5de; /* input borders on hover, emphasised rules */
+  --color-text: #0b1220; /* main text (ink) */
+  --color-text-muted: #545e6f; /* secondary text, captions (5.9:1 on background) */
 
-  /* ---- Action / progress (deep indigo) -------------------------------------- */
-  --color-primary: #2f45c5; /* buttons, links, active states, progress */
-  --color-primary-hover: #23349c;
-  --color-primary-soft: #eceffd; /* selected rows, progress track, info boxes */
+  /* ---- Action / progress (sapphire) ----------------------------------------- */
+  --color-primary: #1c3aa9; /* buttons, links, active states, progress */
+  --color-primary-hover: #162f8c;
+  --color-primary-soft: #eef2fd; /* selected rows, progress track, info boxes */
   --color-chart: #3d56d6; /* the one data colour of single-series charts (validated) */
   --color-on-primary: #ffffff;
-  --color-stage: #0d1220; /* the dark field around the lesson video */
+  --color-stage: #0b1220; /* the dark field around the lesson video */
 
-  /* Ratings and small highlights only. Never text on light backgrounds. */
-  --color-accent: #f0a20f;
-  --color-accent-dark: #8a4a05; /* accent-coloured text */
-  --color-accent-soft: #fdf3e1;
+  /* Gold: ratings and small highlights (past-paper tags) only. Never text on
+   * light backgrounds: use accent-dark for gold text. */
+  --color-accent: #c99a2e;
+  --color-accent-dark: #7a5a12; /* accent-coloured text (6.6:1 on accent-soft) */
+  --color-accent-soft: #faf3e2;
 
   /* ---- Status (always with an icon or a label, never colour alone) ---------- */
   --color-success: #13774a;
@@ -46,7 +47,7 @@
   --color-danger-soft: #fcebea;
 
   /* ---- Subject covers (each cover also shows the subject name and icon) ---- */
-  --color-subject-maths: #2f45c5;
+  --color-subject-maths: #1c3aa9;
   --color-subject-physics: #0b6584;
   --color-subject-chemistry: #8a3270;
   --color-subject-biology: #2a6a3b;
@@ -70,12 +71,12 @@
   --color-ring: var(--color-primary);
 
   /* ---- Type ---------------------------------------------------------------
-   * The apps load Noto Sans (Latin) and Noto Sans Sinhala with next/font and
-   * expose them as CSS variables. Latin first, so mixed text uses Noto Sans for
+   * The apps load Geist (Latin) and Noto Sans Sinhala with next/font and
+   * expose them as CSS variables. Latin first, so mixed text uses Geist for
    * Latin letters and falls through to Noto Sans Sinhala for Sinhala ones. */
   --font-sans:
-    var(--font-noto-sans), var(--font-noto-sinhala), 'Noto Sans Sinhala', 'Iskoola Pota',
-    ui-sans-serif, system-ui, sans-serif;
+    var(--font-geist), var(--font-noto-sinhala), 'Noto Sans Sinhala', 'Iskoola Pota', ui-sans-serif,
+    system-ui, sans-serif;
 
   /* Interface text (buttons, menus, tabs, inputs, navigation) on desktop: one
    * step below body text, as in most professional apps. Phones keep 16 px. */

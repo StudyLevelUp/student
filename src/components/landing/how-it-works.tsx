@@ -217,7 +217,7 @@ const DEMOS: Record<Step, () => React.JSX.Element> = {
 
 /**
  * Watch, practise, track: each step opens a working sample of that part of
- * Sisu. The practise sample is a real question the visitor can answer.
+ * Uniwings. The practise sample is a real question the visitor can answer.
  */
 export function HowItWorks() {
   const t = useTranslations('landing.how');
@@ -229,7 +229,10 @@ export function HowItWorks() {
       className="mx-auto max-w-[1200px] px-4 py-16 md:px-6 md:py-24"
     >
       <div className="flex max-w-2xl flex-col gap-3">
-        <h2 id="how-title" className="text-3xl font-bold tracking-tight md:text-4xl">
+        <h2
+          id="how-title"
+          className="scroll-mt-24 text-3xl font-semibold tracking-[-0.025em] md:text-[2.125rem]"
+        >
           {t('title')}
         </h2>
         <p className="text-lg text-text-muted">{t('lead')}</p>
