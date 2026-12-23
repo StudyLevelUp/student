@@ -271,7 +271,25 @@
     "wasPrice": "පෙර මිල",
     "rejoin": "පාඨමාලාවට නැවත එක්වන්න",
     "rejoinHint": "ඔබ කලින් මෙම පාඨමාලාව ලබාගෙන ඇති නිසා ගෙවීමට කිසිවක් නැත.",
-    "lockedHintRejoin": "හැම පාඩමක්ම විවෘත කිරීමට පාඨමාලාවට නැවත එක්වන්න."
+    "lockedHintRejoin": "හැම පාඩමක්ම විවෘත කිරීමට පාඨමාලාවට නැවත එක්වන්න.",
+    "sections": {
+      "label": "මේ පිටුවේ කොටස්",
+      "overview": "සාරාංශය",
+      "content": "අන්තර්ගතය",
+      "tutor": "ගුරුවරයා",
+      "reviews": "අදහස්"
+    },
+    "published": "{date} ප්‍රකාශිතයි",
+    "streamBadge": "{stream} විෂය ධාරාව",
+    "includesTitle": "මේ පාඨමාලාවේ ඇතුළත්",
+    "includesQuizzes": "{count, plural, one {ප්‍රශ්නාවලි #} other {ප්‍රශ්නාවලි #}}",
+    "includesSyllabus": "A/L විෂය නිර්දේශයේ ඒකක අනුව",
+    "includesDevices": "දුරකථනයෙන් හෝ පරිගණකයෙන් නරඹන්න",
+    "readMore": "තව කියවන්න",
+    "readLess": "අඩුවෙන් පෙන්වන්න",
+    "expandAll": "සියල්ල විවෘත කරන්න",
+    "collapseAll": "සියල්ල වසන්න",
+    "unitLessons": "{count, plural, one {පාඩම් #} other {පාඩම් #}}"
   },
   "tutor": {
     "metaTitle": "{name}, ගුරුවරයා",

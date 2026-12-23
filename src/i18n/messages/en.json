@@ -270,7 +270,25 @@
     "wasPrice": "Was",
     "rejoin": "Rejoin the course",
     "rejoinHint": "You've had this course before, so there's nothing to pay.",
-    "lockedHintRejoin": "Rejoin the course to open every lesson."
+    "lockedHintRejoin": "Rejoin the course to open every lesson.",
+    "sections": {
+      "label": "Sections of this page",
+      "overview": "Overview",
+      "content": "Course content",
+      "tutor": "Tutor",
+      "reviews": "Reviews"
+    },
+    "published": "Published {date}",
+    "streamBadge": "{stream} stream",
+    "includesTitle": "This course includes",
+    "includesQuizzes": "{count, plural, one {# quiz} other {# quizzes}}",
+    "includesSyllabus": "Follows the A/L syllabus units",
+    "includesDevices": "Watch on phone or computer",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "unitLessons": "{count, plural, one {# lesson} other {# lessons}}"
   },
   "tutor": {
     "metaTitle": "{name}, tutor",

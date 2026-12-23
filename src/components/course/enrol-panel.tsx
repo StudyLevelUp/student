@@ -15,11 +15,19 @@ export function CoursePrice() {
   const t = useTranslations();
   const money = useMoney();
   const { pricing, isPaid } = useEnrolment();
-  if (!pricing || !isPaid) return <p className="text-2xl font-bold">{t('common.free')}</p>;
+  if (!pricing || !isPaid) {
+    return (
+      <p className="text-[1.875rem] leading-tight font-semibold tracking-[-0.02em]">
+        {t('common.free')}
+      </p>
+    );
+  }
   const onSale = pricing.sale !== null && pricing.price < pricing.listPrice;
   return (
     <p className="flex flex-wrap items-baseline gap-x-2">
-      <span className="text-2xl font-bold">{money(pricing.price, pricing.currency)}</span>
+      <span className="text-[1.875rem] leading-tight font-semibold tracking-[-0.02em]" data-numeric>
+        {money(pricing.price, pricing.currency)}
+      </span>
       {onSale ? (
         <>
           <span className="text-text-muted line-through">
@@ -27,7 +35,9 @@ export function CoursePrice() {
             {money(pricing.listPrice, pricing.currency)}
           </span>
           {pricing.sale?.label ? (
-            <span className="text-sm font-semibold text-accent-dark">{pricing.sale.label}</span>
+            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-dark">
+              {pricing.sale.label}
+            </span>
           ) : null}
         </>
       ) : null}
@@ -98,11 +108,12 @@ function EnrolAction({ compact = false }: { compact?: boolean }) {
 }
 
 /** Desktop: sticky card beside the content. */
-export function EnrolCard({ children }: { children?: ReactNode }) {
+export function EnrolCard({ children, footer }: { children?: ReactNode; footer?: ReactNode }) {
   return (
     <div className="hidden flex-col gap-4 lg:flex">
       {children}
       <EnrolAction />
+      {footer}
     </div>
   );
 }
