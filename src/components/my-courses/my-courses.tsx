@@ -552,7 +552,7 @@ export function MyCourses({ subjects }: { subjects: readonly SubjectDto[] }) {
           ))}
           {/* Ask for pilot feedback once the student has studied something. */}
           {items.some((item) => item.lessonsCompleted > 0) ? (
-            <FeedbackPrompt className="mt-8" />
+            <FeedbackPrompt className="mt-12" />
           ) : null}
         </div>
       </Tabs>

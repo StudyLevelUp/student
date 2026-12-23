@@ -19,7 +19,15 @@ import { useFeedbackApi } from '@/api/feedback';
 
 const MAX_MESSAGE = 4000;
 
-function FeedbackForm({ onDone, onSent }: { onDone: () => void; onSent?: () => void }) {
+function FeedbackForm({
+  onDone,
+  onSent,
+  initialRating = 0,
+}: {
+  onDone: () => void;
+  onSent?: () => void;
+  initialRating?: number;
+}) {
   const t = useTranslations('feedback');
   const tc = useTranslations('common');
   const feedbackApi = useFeedbackApi();
@@ -34,7 +42,7 @@ function FeedbackForm({ onDone, onSent }: { onDone: () => void; onSent?: () => v
   type Values = z.infer<typeof schema>;
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { rating: 0, message: '' },
+    defaultValues: { rating: initialRating, message: '' },
   });
   const { errors, isSubmitting } = form.formState;
   const length = useWatch({ control: form.control, name: 'message' }).length;
@@ -147,6 +155,7 @@ export function FeedbackDialog({
   open: controlledOpen,
   onOpenChange,
   onSent,
+  initialRating,
 }: {
   /** Renders the opener; call `open()` from it. */
   trigger?: (open: () => void) => ReactNode;
@@ -154,6 +163,8 @@ export function FeedbackDialog({
   onOpenChange?: (open: boolean) => void;
   /** Called once the feedback is saved. */
   onSent?: () => void;
+  /** Stars already chosen where the dialog was opened from (1-5). */
+  initialRating?: number;
 }) {
   const t = useTranslations('feedback');
   const tc = useTranslations('common');
@@ -185,6 +196,7 @@ export function FeedbackDialog({
           {open ? (
             <FeedbackForm
               onSent={onSent}
+              initialRating={initialRating}
               onDone={() => {
                 setOpen(false);
               }}

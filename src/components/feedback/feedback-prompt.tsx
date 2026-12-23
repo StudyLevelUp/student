@@ -2,7 +2,9 @@
 
 import { FeedbackDialog } from '@/shared/components/feedback-dialog';
 import { Button } from '@/ui/components/button';
-import { MessageSquareHeart } from 'lucide-react';
+import { StarPicker } from '@/shared/components/star-picker';
+import { cn } from '@/ui/lib/utils';
+import { MessageSquareHeart, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useSyncExternalStore } from 'react';
 
@@ -65,45 +67,78 @@ export function markFeedbackSent() {
 /**
  * A quiet invitation to give pilot feedback, for students who have studied
  * at least a little. Shown inline (never as a pop-up), with "Not now".
+ * Tapping a star opens the feedback form with that rating chosen.
  */
 export function FeedbackPrompt({ className }: { className?: string }) {
   const t = useTranslations('feedbackPrompt');
   // The server never shows it: no flash for people who already answered.
   const raw = useSyncExternalStore(subscribe, read, () => 'server');
   const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState(0);
 
   if (raw === 'server' || (isResting(raw) && !open)) return null;
 
   return (
     <section
       aria-labelledby="feedback-prompt-title"
-      className={`flex flex-col gap-4 rounded-card border border-primary-soft bg-primary-soft/40 p-4 sm:flex-row sm:items-center sm:p-5 ${className ?? ''}`}
+      className={cn(
+        'relative flex flex-col gap-4 rounded-card border border-dashed border-border-strong bg-surface p-5 pr-12 md:flex-row md:items-center md:gap-6 md:pr-14',
+        className,
+      )}
     >
-      <span className="hidden size-11 shrink-0 items-center justify-center rounded-full bg-surface text-primary sm:flex">
-        <MessageSquareHeart aria-hidden="true" className="size-6" />
+      <span
+        aria-hidden="true"
+        className="hidden size-11 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-dark sm:flex"
+      >
+        <MessageSquareHeart className="size-[1.375rem]" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="text-xs font-semibold tracking-[0.08em] text-accent-dark uppercase">
+          {t('eyebrow')}
+        </p>
         <h2 id="feedback-prompt-title" className="font-semibold">
           {t('title')}
         </h2>
         <p className="text-sm text-text-muted">{t('text')}</p>
       </div>
-      <div className="flex shrink-0 gap-2">
-        <Button
-          variant="ghost"
-          onClick={() => {
-            write({ state: 'later', at: Date.now() });
+      <div className="flex shrink-0 flex-col gap-2 md:items-end">
+        <StarPicker
+          name="feedback-prompt-rating"
+          label={t('rateLabel')}
+          size="md"
+          value={rating}
+          onChange={(stars) => {
+            setRating(stars);
+            setOpen(true);
           }}
-        >
-          {t('later')}
-        </Button>
+        />
         <FeedbackDialog
           open={open}
-          onOpenChange={setOpen}
+          initialRating={rating}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (!next) setRating(0);
+          }}
           onSent={markFeedbackSent}
-          trigger={(show) => <Button onClick={show}>{t('send')}</Button>}
+          trigger={(show) => (
+            <Button variant="link" size="sm" className="self-start md:self-end" onClick={show}>
+              {t('send')}
+            </Button>
+          )}
         />
       </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t('later')}
+        title={t('later')}
+        className="absolute top-2 right-2 text-text-muted"
+        onClick={() => {
+          write({ state: 'later', at: Date.now() });
+        }}
+      >
+        <X aria-hidden="true" className="size-5" />
+      </Button>
     </section>
   );
 }

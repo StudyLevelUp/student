@@ -2683,10 +2683,12 @@
     }
   },
   "feedbackPrompt": {
-    "title": "Uniwings is new. How is it going for you?",
-    "text": "A few words about what helps and what gets in the way make Uniwings better for every A/L student.",
-    "send": "Send feedback",
-    "later": "Not now"
+    "title": "How is Uniwings going for you?",
+    "text": "Tap a star, then tell us in a few words what helps and what gets in the way.",
+    "send": "Or just write to us",
+    "later": "Not now",
+    "eyebrow": "Help us improve",
+    "rateLabel": "Rate Uniwings"
   },
   "checkout": {
     "title": "Checkout",
