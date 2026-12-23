@@ -66,3 +66,55 @@ export function withLessonStatus(
 export function outlineLessons(outline: CourseOutlineDto) {
   return outline.units.flatMap((unit) => unit.subunits.flatMap((subunit) => subunit.lessons));
 }
+
+/** 75 → "1:15", 3725 → "1:02:05". */
+export function clockTime(seconds: number): string {
+  const total = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0;
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${String(h)}:${String(m).padStart(2, '0')}:${s}` : `${String(m)}:${s}`;
+}
+
+const NOTE_TIME = /^\[(?:(\d{1,2}):)?(\d{1,3}):(\d{2})\][ \t]?/;
+
+/**
+ * A note's text as saved: the video time goes first, in brackets ("[12:40] v = u + at"),
+ * because the notes API stores only text.
+ */
+export function noteBody(seconds: number | null, text: string): string {
+  const trimmed = text.trim();
+  return seconds === null ? trimmed : `[${clockTime(seconds)}] ${trimmed}`;
+}
+
+/** Splits a saved note into its video time (if it has one) and its text. */
+export function parseNote(body: string): { seconds: number | null; text: string } {
+  const match = NOTE_TIME.exec(body);
+  if (!match) return { seconds: null, text: body };
+  const [whole, h, m, s] = match;
+  const seconds = Number(h ?? 0) * 3600 + Number(m) * 60 + Number(s);
+  return { seconds, text: body.slice(whole.length) };
+}
+
+/** The chapter playing at `seconds`, or null before the first one. */
+export function activeChapterIndex(
+  chapters: readonly { startSeconds: number }[],
+  seconds: number,
+): number {
+  let index = -1;
+  chapters.forEach((chapter, i) => {
+    if (chapter.startSeconds <= seconds) index = i;
+  });
+  return index;
+}
+
+/** Where each chapter ends: the next one's start, or the end of the video. */
+export function chapterEnd(
+  chapters: readonly { startSeconds: number }[],
+  index: number,
+  duration: number,
+): number {
+  return (
+    chapters[index + 1]?.startSeconds ?? Math.max(duration, chapters[index]?.startSeconds ?? 0)
+  );
+}

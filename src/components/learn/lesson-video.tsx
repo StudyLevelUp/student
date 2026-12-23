@@ -7,7 +7,7 @@ import { Spinner } from '@/ui/components/spinner';
 import { useQuery } from '@tanstack/react-query';
 import { VideoOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { queryKeys } from '@/api/query-keys';
 import { useLessonsApi } from '@/api/lessons';
 import { PlayerControls } from './player-controls';
@@ -36,11 +36,19 @@ export function LessonVideo({
   startAt,
   posterUrl,
   videoRef,
+  chapters,
+  durationSeconds,
+  overlay,
 }: {
   lessonId: string;
   startAt: number;
   posterUrl: string | null;
   videoRef: RefObject<HTMLVideoElement | null>;
+  chapters?: readonly { startSeconds: number; title: string }[];
+  /** The lesson's length from the API, shown when the stream doesn't say. */
+  durationSeconds?: number | null;
+  /** Drawn over the video inside the player, e.g. the end-of-lesson screen. */
+  overlay?: ReactNode;
 }) {
   const t = useTranslations('player');
   const lessons = useLessonsApi();
@@ -146,6 +154,9 @@ export function LessonVideo({
         setQuality(index);
         controls?.setQuality(index);
       }}
+      chapters={chapters}
+      fallbackDuration={durationSeconds}
+      overlay={overlay}
     >
       <HlsVideo
         key={data.manifestUrl}

@@ -1,7 +1,17 @@
 import type { CourseOutlineDto } from '@/api/enrolments';
 import type { LessonProgressDto, PastPaperQuestionDto } from '@/api/lessons';
 import { describe, expect, it } from 'vitest';
-import { currentQuestion, outlineLessons, startPosition, withLessonStatus } from './player';
+import {
+  activeChapterIndex,
+  chapterEnd,
+  clockTime,
+  currentQuestion,
+  noteBody,
+  outlineLessons,
+  parseNote,
+  startPosition,
+  withLessonStatus,
+} from './player';
 
 function question(id: string, chapterStartSeconds: number | null): PastPaperQuestionDto {
   return {
@@ -129,5 +139,31 @@ describe('withLessonStatus', () => {
   it('leaves the original outline untouched', () => {
     withLessonStatus(outline, '1', 'IN_PROGRESS', 10);
     expect(outlineLessons(outline)[0]?.status).toBe('COMPLETED');
+  });
+});
+
+describe('notes with a video time', () => {
+  it('puts the time first and reads it back', () => {
+    const body = noteBody(760, '  v = u + at ');
+    expect(body).toBe('[12:40] v = u + at');
+    expect(parseNote(body)).toEqual({ seconds: 760, text: 'v = u + at' });
+  });
+
+  it('reads hours and keeps notes without a time as they are', () => {
+    expect(parseNote('[1:02:05] long lesson')).toEqual({ seconds: 3725, text: 'long lesson' });
+    expect(parseNote('just text [1:00]')).toEqual({ seconds: null, text: 'just text [1:00]' });
+    expect(noteBody(null, ' text ')).toBe('text');
+  });
+});
+
+describe('chapters', () => {
+  const chapters = [{ startSeconds: 0 }, { startSeconds: 240 }, { startSeconds: 780 }];
+
+  it('finds the chapter playing now and where it ends', () => {
+    expect(activeChapterIndex(chapters, 500)).toBe(1);
+    expect(activeChapterIndex([{ startSeconds: 30 }], 10)).toBe(-1);
+    expect(chapterEnd(chapters, 1, 1500)).toBe(780);
+    expect(chapterEnd(chapters, 2, 1500)).toBe(1500);
+    expect(clockTime(3725)).toBe('1:02:05');
   });
 });

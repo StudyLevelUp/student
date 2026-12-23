@@ -26,9 +26,12 @@ const CATEGORIES = ['VIDEO_ISSUE', 'CONTENT_ERROR', 'WRONG_ANSWER', 'OTHER'] as 
 export function ReportDialog({
   lessonId,
   positionSeconds,
+  compact = false,
 }: {
   lessonId: string;
   positionSeconds: () => number;
+  /** An icon button (the name stays for screen readers and as a tooltip). */
+  compact?: boolean;
 }) {
   const t = useTranslations('player.report');
   const tc = useTranslations('common');
@@ -63,8 +66,10 @@ export function ReportDialog({
   return (
     <>
       <Button
-        variant="ghost"
-        size="sm"
+        variant={compact ? 'outline' : 'ghost'}
+        size={compact ? 'icon' : 'sm'}
+        aria-label={compact ? t('open') : undefined}
+        title={compact ? t('open') : undefined}
         onClick={() => {
           // Start the message with the video time, which helps the team find the problem.
           const seconds = Math.floor(positionSeconds());
@@ -79,7 +84,7 @@ export function ReportDialog({
         }}
       >
         <Flag aria-hidden="true" className="size-4" />
-        {t('open')}
+        {compact ? null : t('open')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={tc('close')}>

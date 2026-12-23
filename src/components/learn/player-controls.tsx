@@ -18,6 +18,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { activeChapterIndex } from '@/lib/player';
 import {
   useCallback,
   useEffect,
@@ -127,7 +128,11 @@ const iconButton =
  * and come back on pointer movement or a key press.
  *
  * Keys while the player has focus: Space/K play-pause, ←/→ 5 s, J/L 10 s,
- * ↑/↓ volume, M mute, F fullscreen.
+ * ↑/↓ volume, M mute, F fullscreen. Other keys bubble up to the page
+ * (N adds a note there).
+ *
+ * With `chapters`, the seek bar is split into one part per chapter, hovering
+ * it names the chapter, and the chapter playing now shows next to the time.
  */
 export function PlayerControls({
   videoRef,
@@ -140,6 +145,9 @@ export function PlayerControls({
   quality,
   playingHeight,
   onQualityChange,
+  chapters = [],
+  fallbackDuration = null,
+  overlay,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>;
   /** Changes when the video source changes (e.g. a renewed playback URL). */
@@ -156,6 +164,11 @@ export function PlayerControls({
   /** Height now playing, shown next to "Auto". */
   playingHeight: number | null;
   onQualityChange: (index: number) => void;
+  chapters?: readonly { startSeconds: number; title: string }[];
+  /** The lesson's length from the API, for streams whose length the browser can't read. */
+  fallbackDuration?: number | null;
+  /** Drawn over the video, inside the player (so it shows in full screen too). */
+  overlay?: ReactNode;
 }) {
   const t = useTranslations('player');
   const media = useMediaState(videoRef, mediaKey);
@@ -166,6 +179,7 @@ export function PlayerControls({
   const [active, setActive] = useState(true);
   const [menu, setMenu] = useState<MenuView | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const [hover, setHover] = useState<{ fraction: number; time: number } | null>(null);
 
   const visible = media.paused || menu !== null || active;
 
@@ -322,8 +336,23 @@ export function PlayerControls({
     }
   };
 
+  const duration = media.duration > 0 ? media.duration : (fallbackDuration ?? 0);
   const percent = (value: number) =>
-    media.duration > 0 ? `${String(Math.min(100, (value / media.duration) * 100))}%` : '0%';
+    duration > 0 ? `${String(Math.min(100, (value / duration) * 100))}%` : '0%';
+  // One part of the seek bar per chapter; a single part without chapters.
+  const starts = chapters
+    .map((chapter) => chapter.startSeconds)
+    .filter((start) => start > 0 && start < duration);
+  const bounds = [0, ...starts, duration];
+  const segments = bounds.slice(0, -1).map((start, i) => ({ start, end: bounds[i + 1] ?? start }));
+  const fill = (value: number, start: number, end: number) =>
+    end > start
+      ? `${String(Math.min(1, Math.max(0, (value - start) / (end - start))) * 100)}%`
+      : '0%';
+  const chapterAt = (seconds: number) => chapters[activeChapterIndex(chapters, seconds)] ?? null;
+  const currentChapter = chapterAt(media.time);
+  const hoverChapter = hover ? chapterAt(hover.time) : null;
+
   const speedLabel = (value: number) => (value === 1 ? t('speedNormal') : `${String(value)}×`);
   const chosenQuality = qualities.find((level) => level.index === quality);
   const qualityLabel = chosenQuality
@@ -368,7 +397,7 @@ export function PlayerControls({
         </div>
       ) : null}
 
-      {media.paused && !media.waiting ? (
+      {media.paused && !media.waiting && !overlay ? (
         <button
           type="button"
           onClick={togglePlay}
@@ -490,34 +519,63 @@ export function PlayerControls({
         )}
       >
         {/* Seek bar: a native range input (keyboard, screen readers) over a drawn track. */}
-        <div className="group/seek relative mx-1 flex h-4 items-center">
-          <div className="relative h-1 w-full rounded-full bg-white/25 transition-[height] duration-150 group-hover/seek:h-1.5">
-            <div
-              className="absolute inset-y-0 left-0 rounded-full bg-white/40"
-              style={{ width: percent(media.buffered) }}
-            />
-            <div
-              className="absolute inset-y-0 left-0 rounded-full bg-primary"
-              style={{ width: percent(media.time) }}
-            />
+        <div
+          className="group/seek relative mx-1 flex h-4 items-center"
+          onPointerMove={(event) => {
+            if (event.pointerType !== 'mouse' || duration <= 0) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+            setHover({ fraction, time: fraction * duration });
+          }}
+          onPointerLeave={() => {
+            setHover(null);
+          }}
+        >
+          <div className="relative flex h-1 w-full gap-[3px] transition-[height] duration-150 group-hover/seek:h-1.5">
+            {segments.map((segment) => (
+              <div
+                key={segment.start}
+                className="relative h-full overflow-hidden rounded-full bg-white/25"
+                style={{ flexGrow: Math.max(1, segment.end - segment.start), flexBasis: 0 }}
+              >
+                <div
+                  className="absolute inset-y-0 left-0 bg-white/35"
+                  style={{ width: fill(media.buffered, segment.start, segment.end) }}
+                />
+                <div
+                  className="absolute inset-y-0 left-0 bg-white"
+                  style={{ width: fill(media.time, segment.start, segment.end) }}
+                />
+              </div>
+            ))}
             <div
               className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.5)] transition-transform duration-150 group-hover/seek:scale-100 group-has-[:focus-visible]/seek:scale-100"
               style={{ left: percent(media.time) }}
             />
           </div>
+          {hover ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-full mb-2 max-w-64 -translate-x-1/2 truncate rounded-control bg-stage/95 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white shadow-[0_4px_12px_rgb(0_0_0/0.4)]"
+              style={{ left: `${String(Math.min(0.92, Math.max(0.08, hover.fraction)) * 100)}%` }}
+            >
+              <span className="tabular-nums">{formatTime(hover.time)}</span>
+              {hoverChapter ? ` · ${hoverChapter.title}` : ''}
+            </span>
+          ) : null}
           <input
             type="range"
             min={0}
-            max={media.duration || 0}
+            max={duration}
             step={1}
-            value={Math.min(media.time, media.duration || 0)}
+            value={Math.min(media.time, duration)}
             onChange={(event) => {
               seekTo(Number(event.target.value));
             }}
             aria-label={t('seek')}
             aria-valuetext={t('timeOf', {
               time: formatTime(media.time),
-              duration: formatTime(media.duration),
+              duration: formatTime(duration),
             })}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
@@ -585,10 +643,19 @@ export function PlayerControls({
           </div>
 
           <span className="ml-2 text-[0.8125rem] whitespace-nowrap text-white/90 tabular-nums">
-            {formatTime(media.time)} / {formatTime(media.duration)}
+            {formatTime(media.time)} / {formatTime(duration)}
           </span>
 
-          <span className="flex-1" />
+          {currentChapter ? (
+            <span className="ml-2 hidden min-w-0 flex-1 truncate text-[0.8125rem] text-white/80 sm:block">
+              <span aria-hidden="true" className="mr-2 text-white/50">
+                ·
+              </span>
+              {currentChapter.title}
+            </span>
+          ) : (
+            <span className="flex-1" />
+          )}
 
           <button
             ref={settingsButtonRef}
@@ -623,6 +690,8 @@ export function PlayerControls({
           </button>
         </div>
       </div>
+
+      {overlay}
     </div>
   );
 }
