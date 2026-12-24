@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { catalogueHref, type CatalogueParams } from '@/lib/catalogue-params';
 import { subjectName } from '@/shared/lib/format';
-import { subjectVisual } from '@/shared/lib/subject-visual';
 
 const chip =
   'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm md:min-h-9 font-medium whitespace-nowrap transition-colors duration-150';
@@ -46,18 +45,12 @@ export function SubjectChips({
                   aria-current={active ? 'true' : undefined}
                   scroll={false}
                   className={cn(
-                    'inline-flex min-h-12 items-center gap-2 px-3 text-[0.9375rem] font-medium whitespace-nowrap transition-colors',
+                    'inline-flex min-h-12 items-center px-3 text-[0.9375rem] font-medium whitespace-nowrap transition-colors',
                     active
                       ? 'text-text shadow-[inset_0_-2px_0_var(--color-primary)]'
                       : 'text-text-muted hover:text-text',
                   )}
                 >
-                  {option.code ? (
-                    <span
-                      aria-hidden="true"
-                      className={cn('size-2 rounded-full', subjectVisual(option.code).className)}
-                    />
-                  ) : null}
                   {option.label}
                 </Link>
               </li>

@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from '@/ui/components/dropdown-menu';
 import { subjectName } from '@/shared/lib/format';
-import { subjectVisual } from '@/shared/lib/subject-visual';
 import { cn } from '@/ui/lib/utils';
 import { ChevronDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -46,15 +45,8 @@ function SubjectsMenu({ subjects }: { subjects: readonly SubjectDto[] }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-60 p-1">
         {subjects.map((subject) => (
-          <DropdownMenuItem key={subject.id} asChild className="gap-2.5 px-3 py-2">
+          <DropdownMenuItem key={subject.id} asChild className="px-3 py-2">
             <Link href={`/courses?subject=${String(subject.id)}`}>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'size-2 shrink-0 rounded-full',
-                  subjectVisual(subject.code).className,
-                )}
-              />
               {subjectName(subject, locale)}
             </Link>
           </DropdownMenuItem>
