@@ -6,11 +6,11 @@ import { useOrdersApi, type OrderDto } from '@/api/orders';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Skeleton } from '@/ui/components/skeleton';
-import { EmptyState, ErrorState } from '@/ui/components/states';
+import { ErrorState } from '@/ui/components/states';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/components/tabs';
 import { cn } from '@/ui/lib/utils';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Clock, Mail } from 'lucide-react';
+import { ChevronRight, Clock, Mail, ReceiptText } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { brand } from '@/config/brand';
@@ -162,15 +162,7 @@ export function OrderList() {
       <>
         {band()}
         <div className={content}>
-          <EmptyState
-            title={t('emptyTitle')}
-            description={t('emptyText')}
-            action={
-              <Button asChild>
-                <Link href={routes.courses}>{t('browse')}</Link>
-              </Button>
-            }
-          />
+          <NoOrders />
         </div>
       </>
     );
@@ -272,5 +264,60 @@ export function OrderList() {
         </p>
       </div>
     </Tabs>
+  );
+}
+
+/** No orders yet: what this page will hold, how buying works, and where to go. */
+function NoOrders() {
+  const t = useTranslations('orders');
+  const steps = [
+    { title: t('emptyStep1'), text: t('emptyStep1Text') },
+    { title: t('emptyStep2'), text: t('emptyStep2Text') },
+    { title: t('emptyStep3'), text: t('emptyStep3Text') },
+  ];
+  return (
+    <div className="overflow-hidden rounded-card border border-border bg-surface shadow-soft">
+      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center md:px-6">
+        <span
+          aria-hidden="true"
+          className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-dark"
+        >
+          <ReceiptText className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="font-semibold">{t('emptyTitle')}</h2>
+          <p className="text-sm text-text-muted">{t('emptyText')}</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href={routes.myCourses}>{t('emptyMyCourses')}</Link>
+          </Button>
+          <Button asChild>
+            <Link href={routes.courses}>{t('browse')}</Link>
+          </Button>
+        </div>
+      </div>
+      <div className="border-t border-border bg-surface-muted/60 px-5 py-5 md:px-6">
+        <h3 className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
+          {t('emptyHowTitle')}
+        </h3>
+        <ol className="mt-3 grid gap-4 sm:grid-cols-3">
+          {steps.map((step, index) => (
+            <li key={step.title} className="flex gap-3">
+              <span
+                aria-hidden="true"
+                className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface text-sm font-semibold"
+              >
+                {index + 1}
+              </span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-sm font-semibold">{step.title}</span>
+                <span className="text-sm text-text-muted">{step.text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }
