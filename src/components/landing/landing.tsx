@@ -65,7 +65,7 @@ export async function Landing() {
   }));
 
   return (
-    // data-landing widens the top bar to this page's column and hides the one-line footer.
+    // data-landing hides the one-line footer: this page has its own.
     <div data-landing>
       <LandingHero subjects={withCourses} freeLessonHref={await findFreeLesson(topCourses)} />
       <div className={cn(column, 'flex flex-col gap-18 pt-6 pb-18 md:gap-26 md:pt-14 md:pb-26')}>
