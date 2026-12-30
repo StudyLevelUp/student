@@ -156,12 +156,13 @@ export function LessonEnd({
     'inline-flex min-h-11 items-center underline underline-offset-4 hover:no-underline focus-visible:outline-white';
 
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-stage/95 p-4 text-white">
-      <div className="flex w-full max-w-lg flex-col gap-3 md:gap-5">
+    <div className="absolute inset-0 z-20 flex overflow-y-auto bg-stage px-4 py-3 text-white md:p-4">
+      {/* m-auto, not centring: when it is too tall it scrolls from its top. */}
+      <div className="m-auto flex w-full max-w-lg flex-col gap-2 md:gap-5">
         <div>
-          <h2 className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.02em] md:text-[1.625rem]">
+          <h2 className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.02em] text-white md:text-[1.625rem]">
             {completed ? (
-              <Check aria-hidden="true" className="size-6 text-highlight" strokeWidth={3} />
+              <Check aria-hidden="true" className="size-6 shrink-0" strokeWidth={3} />
             ) : null}
             {nextHref || !completed
               ? completed
@@ -203,7 +204,7 @@ export function LessonEnd({
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-x-6 text-sm font-medium">
+        <div className="flex flex-wrap items-center gap-x-4 text-xs font-medium md:gap-x-6 md:text-sm">
           {nextHref ? (
             <button type="button" onClick={onStay} className={quietLink}>
               {t('end.stay')}
