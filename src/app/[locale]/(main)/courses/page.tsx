@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { ComingSoonRow } from '@/components/catalogue/coming-soon-row';
-import { SubjectChips } from '@/components/catalogue/catalogue-controls';
+import { SubjectTabs } from '@/components/catalogue/catalogue-controls';
 import { CourseResults } from '@/components/catalogue/course-results';
+import { PageFrame, PageHeader } from '@/components/common/page';
 import { parseCatalogueParams } from '@/lib/catalogue-params';
 import { getComingSoon, getCourses, getQuotes, getSubjects } from '@/lib/server-api';
 import { valueOr } from '@/lib/settle';
@@ -26,41 +27,35 @@ export default async function CoursesPage({ searchParams }: PageProps<'/[locale]
   const t = await getTranslations();
   const subjectList = valueOr(subjects, []);
 
+  // How many courses each tab holds; a count that cannot be read is left out.
+  const counts = Object.fromEntries(
+    (
+      await Promise.all(
+        [undefined, ...subjectList.map((subject) => subject.id)].map(async (subjectId) => {
+          const result = await getCourses({ page: 1, sort: 'newest', subjectId }).catch(() => null);
+          return result ? [[String(subjectId ?? 'all'), result.meta.total] as const] : [];
+        }),
+      )
+    ).flat(),
+  );
+
   return (
-    <div className="-mb-16 pb-16">
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-2 px-4 pt-8 md:px-6 md:pt-11">
-          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] md:text-[2.5rem]">
-            {t('allCourses.title')}
-          </h1>
-          <p className="max-w-2xl text-text-muted md:text-[1.0625rem]">{t('allCourses.lead')}</p>
-          {subjectList.length > 0 ? (
-            <div className="mt-4 md:mt-6">
-              <SubjectChips
-                subjects={subjectList}
-                params={params}
-                pathname="/courses"
-                variant="tabs"
-              />
-            </div>
-          ) : (
-            <div className="h-6" />
-          )}
-        </div>
-      </section>
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-14 px-4 py-6 md:px-6 md:py-8">
+    <PageFrame>
+      <PageHeader title={t('allCourses.title')} description={t('allCourses.lead')} />
+      <div className="flex flex-col gap-5 md:-mt-2">
+        {subjectList.length > 0 ? (
+          <SubjectTabs subjects={subjectList} counts={counts} params={params} pathname="/courses" />
+        ) : null}
         <CourseResults
           page={page}
-          subjects={subjectList}
           params={params}
           pathname="/courses"
           emptyTitle={t('catalogue.emptyTitle')}
           emptyText={t('catalogue.emptyText')}
           emptyQuote={emptyQuotes[0]?.quoteText}
-          hideSubjects
         />
-        <ComingSoonRow items={valueOr(comingSoon, [])} />
       </div>
-    </div>
+      <ComingSoonRow items={valueOr(comingSoon, [])} />
+    </PageFrame>
   );
 }

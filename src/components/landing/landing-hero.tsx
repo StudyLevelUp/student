@@ -24,7 +24,7 @@ function FlightPaths() {
         className="motion-draw"
         style={{ animationDelay: `150ms` }}
         d="M-40 520C300 300 720 230 1480 300"
-        stroke="#1C3AA9"
+        stroke="var(--color-border-strong)"
         strokeOpacity=".08"
         strokeWidth="2"
         fill="none"
@@ -34,7 +34,7 @@ function FlightPaths() {
         className="motion-draw"
         style={{ animationDelay: `400ms` }}
         d="M-40 560C340 360 760 300 1480 360"
-        stroke="#1C3AA9"
+        stroke="var(--color-border-strong)"
         strokeOpacity=".06"
         strokeWidth="2"
         fill="none"
@@ -44,7 +44,7 @@ function FlightPaths() {
         className="motion-draw"
         style={{ animationDelay: `650ms` }}
         d="M-40 600C380 420 800 370 1480 420"
-        stroke="#C99A2E"
+        stroke="var(--color-highlight)"
         strokeOpacity=".12"
         strokeWidth="2"
         fill="none"
@@ -70,7 +70,7 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
     <>
       <section
         aria-labelledby="landing-title"
-        className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#f2f5fe_0%,#f7f9ff_55%,var(--color-surface)_100%)]"
+        className="relative isolate overflow-hidden bg-background"
       >
         <FlightPaths />
         <div className="relative mx-auto flex max-w-[1200px] flex-col items-center px-4 pt-14 pb-14 text-center md:px-6 md:pt-22 md:pb-16">

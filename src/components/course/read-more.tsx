@@ -1,7 +1,6 @@
 'use client';
 
 import { cn } from '@/ui/lib/utils';
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 
@@ -16,7 +15,7 @@ export function ReadMore({ text, threshold = 420 }: { text: string; threshold?: 
     <div className="flex flex-col gap-2">
       <p
         id={id}
-        className={cn('leading-[1.75] whitespace-pre-line', long && !open && 'line-clamp-5')}
+        className={cn('max-w-[70ch] text-ui whitespace-pre-line', long && !open && 'line-clamp-5')}
       >
         {text}
       </p>
@@ -28,13 +27,9 @@ export function ReadMore({ text, threshold = 420 }: { text: string; threshold?: 
           onClick={() => {
             setOpen((value) => !value);
           }}
-          className="inline-flex min-h-11 items-center gap-1 self-start font-semibold text-primary underline-offset-4 hover:underline md:min-h-9"
+          className="inline-flex min-h-11 items-center gap-1 self-start text-sm font-medium underline underline-offset-4 hover:no-underline"
         >
           {open ? t('readLess') : t('readMore')}
-          <ChevronDown
-            aria-hidden="true"
-            className={cn('size-4 transition-transform', open && 'rotate-180')}
-          />
         </button>
       ) : null}
     </div>

@@ -10,9 +10,9 @@ import {
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
   DialogTitle,
 } from '@/ui/components/dialog';
-import { TrophyIllustration } from '@/ui/components/illustrations';
 import { toast } from '@/ui/components/toaster';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -76,6 +76,7 @@ export function EnrolmentProvider({
   children: ReactNode;
 }) {
   const t = useTranslations('course');
+  const tc = useTranslations('common');
   const catalog = useCatalogApi();
   const enrolments = useEnrolmentsApi();
   const orders = useOrdersApi();
@@ -195,19 +196,18 @@ export function EnrolmentProvider({
     <EnrolmentContext value={value}>
       {children}
       <Dialog open={successOpen} onOpenChange={setSuccessOpen}>
-        <DialogContent className="text-center" aria-describedby="enrol-success-text">
-          <TrophyIllustration className="mx-auto h-32 animate-check-pop" />
-          <DialogTitle className="mt-2">{t('successTitle')}</DialogTitle>
-          <DialogDescription id="enrol-success-text" className="mt-2">
-            {t('successText', { title: course.title })}
-          </DialogDescription>
-          <DialogFooter className="sm:justify-center">
+        <DialogContent closeLabel={tc('close')}>
+          <DialogHeader>
+            <DialogTitle>{t('successTitle')}</DialogTitle>
+            <DialogDescription>{t('successText', { title: course.title })}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
             <Button
+              variant="highlight"
               onClick={() => {
                 setSuccessOpen(false);
                 router.push(routes.learn(course.id));
               }}
-              fullWidth="mobile"
             >
               {t('startLearning')}
             </Button>

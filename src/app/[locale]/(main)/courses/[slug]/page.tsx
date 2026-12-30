@@ -1,21 +1,12 @@
 import { brand } from '@/config/brand';
 import { getPathname, Link, permanentRedirect } from '@/i18n/navigation';
-import { Badge } from '@/ui/components/badge';
-import { RatingStars } from '@/ui/components/rating';
-import {
-  BadgeCheck,
-  CalendarDays,
-  Check,
-  ClipboardCheck,
-  Clock,
-  Globe,
-  Layers,
-  PlayCircle,
-  Smartphone,
-} from 'lucide-react';
+import { cn } from '@/ui/lib/utils';
+import { ClipboardCheck, Globe, Layers, Play, Star } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { BackLink } from '@/components/common/page';
+import { StatusMark } from '@/components/common/status-mark';
 import { Duration } from '@/components/common/duration';
 import { CourseOutline } from '@/components/course/course-outline';
 import { EnrolBar, EnrolCard, CoursePrice } from '@/components/course/enrol-panel';
@@ -24,12 +15,10 @@ import { PreviewPlayer } from '@/components/course/preview-player';
 import { Reviews } from '@/components/course/reviews';
 import { ReadMore } from '@/components/course/read-more';
 import { SectionNav } from '@/components/course/section-nav';
+import { sectionTitle } from '@/components/course/section-title';
 import { ShareButton } from '@/components/course/share-button';
 import { TutorSummary } from '@/components/course/tutor-summary';
 import { env } from '@/env';
-import { subjectName } from '@/shared/lib/format';
-import { subjectVisual } from '@/shared/lib/subject-visual';
-import { TutorAvatar } from '@/shared/components/tutor-avatar';
 import { routes } from '@/lib/routes';
 import { getCourse, getPricing, getReviews } from '@/lib/server-api';
 import { valueOr } from '@/lib/settle';
@@ -78,17 +67,15 @@ export default async function CoursePage({ params }: PageProps<'/[locale]/course
   ]);
   const t = await getTranslations();
   const format = await getFormatter();
-  const subject = subjectName(course.subject, locale);
   const average = format.number(course.rating.average, { maximumFractionDigits: 1 });
-  const SubjectIcon = subjectVisual(course.subject.code).icon;
   const followsSyllabus = course.outline.some((unit) => unit.syllabusUnit);
   const includes = [
     {
-      icon: PlayCircle,
+      icon: Play,
       text: (
         <>
           {t('course.lessons', { count: course.lessonCount })}
-          {course.totalDurationSeconds > 0 ? ' · ' : ''}
+          {course.totalDurationSeconds > 0 ? ', ' : ''}
           {course.totalDurationSeconds > 0 ? (
             <Duration seconds={course.totalDurationSeconds} />
           ) : null}
@@ -105,8 +92,18 @@ export default async function CoursePage({ params }: PageProps<'/[locale]/course
       : []),
     ...(followsSyllabus ? [{ icon: Layers, text: t('course.includesSyllabus') }] : []),
     { icon: Globe, text: t(`medium.${course.medium}`) },
-    { icon: Smartphone, text: t('course.includesDevices') },
   ];
+
+  const facts = (bare: boolean) => (
+    <ul className={cn('flex flex-col gap-3', !bare && 'border-t border-border pt-4')}>
+      {includes.map(({ icon: Icon, text }, index) => (
+        <li key={index} className="flex items-center gap-3 text-sm">
+          <Icon aria-hidden="true" className="size-[1.125rem] shrink-0" strokeWidth={1.7} />
+          <span>{text}</span>
+        </li>
+      ))}
+    </ul>
+  );
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -133,196 +130,114 @@ export default async function CoursePage({ params }: PageProps<'/[locale]/course
         // JSON.stringify output with `<` escaped cannot close the script tag.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <div className="overflow-x-clip pb-40 lg:pb-12">
-        <div className="mx-auto grid max-w-[1200px] px-4 md:px-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-12">
-          {/* Preview and enrol: first on phones, a sticky column beside the title band on desktop. */}
-          <aside className="relative z-10 -mx-4 md:mx-0 md:pt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-8">
-            <div className="flex flex-col overflow-hidden bg-surface md:rounded-card md:border md:border-border lg:sticky lg:top-24 lg:shadow-raised">
-              <PreviewPlayer
-                courseSlug={course.slug}
-                initialPlayback={course.previewVideo}
-                thumbnailUrl={course.thumbnailUrl}
-                subject={course.subject}
-              />
-              <div className="hidden px-[22px] pt-5 pb-[22px] lg:block">
-                <EnrolCard
-                  footer={
-                    <div className="flex flex-col gap-2.5 border-t border-border pt-4">
-                      <p className="text-sm font-semibold">{t('course.includesTitle')}</p>
-                      <ul className="flex flex-col gap-2.5">
-                        {includes.map(({ icon: Icon, text }, index) => (
-                          <li
-                            key={index}
-                            className="flex items-center gap-2.5 text-sm text-text-muted"
-                          >
-                            <Icon
-                              aria-hidden="true"
-                              className="size-[17px] shrink-0 text-text"
-                              strokeWidth={1.8}
-                            />
-                            {text}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  }
-                >
-                  <div className="flex flex-col gap-1">
-                    <CoursePrice />
-                    <p className="text-sm text-text-muted">
-                      {t('course.lessons', { count: course.lessonCount })}
-                      {course.totalDurationSeconds > 0 ? ' · ' : ''}
-                      {course.totalDurationSeconds > 0 ? (
-                        <Duration seconds={course.totalDurationSeconds} />
-                      ) : null}
-                    </p>
-                  </div>
-                </EnrolCard>
-              </div>
+      <div className="mx-auto grid w-full max-w-[1152px] gap-x-12 px-4 pb-24 md:px-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:pb-0">
+        {/* Preview and price: first on phones, a sticky column on desktop. */}
+        <aside className="-mx-4 md:mx-0 md:pt-9 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="overflow-hidden bg-surface md:rounded-card md:border md:border-border lg:sticky lg:top-24">
+            <PreviewPlayer
+              courseId={course.id}
+              courseSlug={course.slug}
+              initialPlayback={course.previewVideo}
+              thumbnailUrl={course.thumbnailUrl}
+              subject={course.subject}
+            />
+            <div className="hidden p-5 lg:block">
+              <EnrolCard footer={facts(false)}>
+                <CoursePrice />
+              </EnrolCard>
             </div>
-          </aside>
-
-          <header className="relative isolate flex flex-col gap-4 py-6 before:absolute before:inset-y-0 before:-right-[100vw] before:-left-[100vw] before:-z-10 before:border-b before:border-border before:bg-surface md:py-8 lg:col-start-1 lg:row-start-1 lg:py-10">
-            <nav aria-label={t('course.breadcrumb')} className="text-sm text-text-muted">
-              <ol className="flex flex-wrap items-center gap-1">
-                <li>
-                  <Link
-                    href="/courses"
-                    className="underline-offset-4 hover:text-text hover:underline"
-                  >
-                    {t('course.breadcrumb')}
-                  </Link>
-                </li>
-                <li aria-hidden="true">›</li>
-                <li>
-                  <Link
-                    href={`/courses?subject=${String(course.subject.id)}`}
-                    className="underline-offset-4 hover:text-text hover:underline"
-                  >
-                    {subject}
-                  </Link>
-                </li>
-              </ol>
-            </nav>
-            <div className="flex flex-wrap gap-2">
-              <Badge tone="primary" className="gap-1.5 pl-1">
-                <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-on-primary">
-                  <SubjectIcon aria-hidden="true" className="size-3" strokeWidth={2.25} />
-                </span>
-                {subject}
-              </Badge>
-              <Badge>{t(`medium.${course.medium}`)}</Badge>
-              {course.targetExamYear ? (
-                <Badge>{t('course.examYear', { year: course.targetExamYear })}</Badge>
-              ) : null}
-              <Badge>
-                {t('course.streamBadge', { stream: t(`stream.${course.targetStream}`) })}
-              </Badge>
-            </div>
-            <h1 className="text-[1.625rem] leading-[1.25] font-semibold tracking-[-0.025em] md:text-[2.5rem] md:leading-[1.2]">
-              {course.title}
-            </h1>
-            {course.shortDescription ? (
-              <p className="text-lg text-text-muted">{course.shortDescription}</p>
-            ) : null}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-text-muted">
-              <Link
-                href={routes.tutor(course.tutor.id)}
-                className="inline-flex items-center gap-2 font-semibold text-text underline-offset-4 hover:underline"
-              >
-                <TutorAvatar
-                  name={course.tutor.displayName}
-                  photoUrl={course.tutor.photoUrl}
-                  size="xsm"
-                />
-                {course.tutor.displayName}
-                {course.tutor.isVerified ? (
-                  <BadgeCheck
-                    aria-label={t('common.verified')}
-                    className="size-[18px] text-primary"
-                  />
-                ) : null}
-              </Link>
-              {course.rating.count > 0 ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="font-semibold text-text">{average}</span>
-                  <RatingStars
-                    size="sm"
-                    value={course.rating.average}
-                    label={t('course.averageOutOf', { rating: average })}
-                  />
-                  <span>{t('course.ratingCount', { count: course.rating.count })}</span>
-                </span>
-              ) : null}
-              <span className="inline-flex items-center gap-1.5">
-                <PlayCircle aria-hidden="true" className="size-5" />
-                {t('course.lessons', { count: course.lessonCount })}
-              </span>
-              {course.totalDurationSeconds > 0 ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock aria-hidden="true" className="size-5" />
-                  <Duration seconds={course.totalDurationSeconds} />
-                </span>
-              ) : null}
-              {course.publishedAt ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays aria-hidden="true" className="size-5" />
-                  {t('course.published', {
-                    date: format.dateTime(new Date(course.publishedAt), {
-                      year: 'numeric',
-                      month: 'short',
-                    }),
-                  })}
-                </span>
-              ) : null}
-            </div>
-            <div>
-              <ShareButton title={course.title} />
-            </div>
-          </header>
-
-          <div
-            id="course-overview"
-            className="flex min-w-0 scroll-mt-40 flex-col gap-10 lg:col-start-1 lg:row-start-2"
-          >
-            <SectionNav />
-            {course.learningOutcomes.length > 0 ? (
-              <section aria-labelledby="course-outcomes" className="flex flex-col gap-3">
-                <h2
-                  id="course-outcomes"
-                  className="text-xl font-semibold tracking-[-0.02em] md:text-[1.375rem]"
-                >
-                  {t('course.outcomesTitle')}
-                </h2>
-                <ul className="grid gap-x-7 gap-y-3 rounded-card border border-border bg-surface p-5 sm:grid-cols-2 md:px-6">
-                  {course.learningOutcomes.map((outcome) => (
-                    <li key={outcome} className="flex gap-2.5">
-                      <span className="mt-[3px] inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-success-soft">
-                        <Check aria-hidden="true" className="size-3 text-success" strokeWidth={3} />
-                      </span>
-                      {outcome}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
-            {course.fullDescription ? (
-              <section aria-labelledby="course-about" className="flex flex-col gap-3">
-                <h2
-                  id="course-about"
-                  className="text-xl font-semibold tracking-[-0.02em] md:text-[1.375rem]"
-                >
-                  {t('course.aboutTitle')}
-                </h2>
-                <ReadMore text={course.fullDescription} />
-              </section>
-            ) : null}
-
-            <CourseOutline quizzes={course.quizzes} />
-            <TutorSummary tutor={course.tutor} />
-            <Reviews courseId={course.id} rating={course.rating} initial={valueOr(reviews, null)} />
           </div>
+        </aside>
+
+        <header className="flex flex-col gap-2.5 py-6 md:py-9 lg:col-start-1 lg:row-start-1">
+          <BackLink href={routes.courses} label={t('course.breadcrumb')} />
+          <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] md:text-4xl">
+            {course.title}
+          </h1>
+          {course.shortDescription ? (
+            <p className="max-w-[60ch] text-[1.0625rem]">{course.shortDescription}</p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-x-4.5 gap-y-0.5 text-sm">
+            {course.rating.count > 0 ? (
+              <a
+                href="#course-reviews"
+                className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:underline"
+              >
+                <Star aria-hidden="true" className="size-3.5" fill="currentColor" />
+                <span className="font-semibold" data-numeric>
+                  {average}
+                </span>
+                <span className="text-text-muted">
+                  ({t('course.ratingCount', { count: course.rating.count })})
+                </span>
+              </a>
+            ) : null}
+            <span>
+              {t.rich('course.byTutor', {
+                name: course.tutor.displayName,
+                link: (chunks) => (
+                  <Link
+                    href={routes.tutor(course.tutor.id)}
+                    className="font-medium underline underline-offset-4 hover:no-underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </span>
+            <span className="text-text-muted">
+              {[
+                course.targetExamYear
+                  ? t('courseCard.examYear', { year: course.targetExamYear })
+                  : null,
+                t(`stream.${course.targetStream}`),
+              ]
+                .filter(Boolean)
+                .join(', ')}
+            </span>
+            <ShareButton title={course.title} />
+          </div>
+          <div className="mt-2 border-t border-border pt-4 lg:hidden">
+            <div className="mb-4">
+              <CoursePrice />
+            </div>
+            {facts(true)}
+          </div>
+        </header>
+
+        <div
+          id="course-overview"
+          className="flex min-w-0 scroll-mt-16 flex-col gap-10 lg:col-start-1 lg:row-start-2"
+        >
+          <SectionNav reviewCount={course.rating.count} />
+          {course.learningOutcomes.length > 0 ? (
+            <section aria-labelledby="course-outcomes" className="flex flex-col gap-4">
+              <h2 id="course-outcomes" className={sectionTitle}>
+                {t('course.outcomesTitle')}
+              </h2>
+              <ul className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
+                {course.learningOutcomes.map((outcome) => (
+                  <li key={outcome} className="flex gap-3 text-ui">
+                    <StatusMark state="done" className="mt-0.5" />
+                    {outcome}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {course.fullDescription ? (
+            <section aria-labelledby="course-about" className="flex flex-col gap-3">
+              <h2 id="course-about" className={sectionTitle}>
+                {t('course.aboutTitle')}
+              </h2>
+              <ReadMore text={course.fullDescription} />
+            </section>
+          ) : null}
+
+          <CourseOutline quizzes={course.quizzes} />
+          <TutorSummary tutor={course.tutor} />
+          <Reviews courseId={course.id} rating={course.rating} initial={valueOr(reviews, null)} />
         </div>
       </div>
       <EnrolBar />

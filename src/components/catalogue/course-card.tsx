@@ -1,18 +1,17 @@
 import type { CourseCardDto } from '@/api/catalog';
 import { Link } from '@/i18n/navigation';
-import { Badge } from '@/ui/components/badge';
-import { RatingStars } from '@/ui/components/rating';
 import { Skeleton } from '@/ui/components/skeleton';
-import { Clock, PlayCircle } from 'lucide-react';
+import { cn } from '@/ui/lib/utils';
+import { Star } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Duration } from '@/components/common/duration';
 import { routes } from '@/lib/routes';
 import { CourseThumbnail } from '@/shared/components/course-thumbnail';
-import { TutorAvatar } from '@/shared/components/tutor-avatar';
+import { CardPrice } from './card-price';
 
-const CARD_SIZES = '(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw';
+const CARD_SIZES = '(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw';
 
-/** Catalogue card: the whole card is one link to the course page. */
+/** One course in the catalogue (S-CAT-01). The whole card is the link. */
 export function CourseCard({
   course,
   priority = false,
@@ -26,65 +25,66 @@ export function CourseCard({
   const rating = format.number(course.averageRating, { maximumFractionDigits: 1 });
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-[box-shadow,border-color] duration-200 ease-calm focus-within:shadow-raised hover:border-border-strong hover:shadow-raised">
-      <div className="relative">
-        <CourseThumbnail
-          url={course.thumbnailUrl}
-          subject={course.subject}
-          sizes={CARD_SIZES}
-          priority={priority}
-        />
-        <span className="absolute top-3 right-3 rounded-full bg-text/45 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-sm">
-          {tm(course.medium)}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-4 md:px-[18px]">
-        <h3 className="line-clamp-2 text-base leading-snug font-semibold md:text-[1.0625rem]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-150 hover:border-text">
+      <CourseThumbnail
+        url={course.thumbnailUrl}
+        subject={course.subject}
+        seed={course.id}
+        sizes={CARD_SIZES}
+        priority={priority}
+      />
+      <div className="flex flex-1 flex-col gap-1 px-4 pt-4 pb-3.5">
+        <h3 className="line-clamp-2 text-base leading-snug font-semibold">
           <Link
             href={routes.course(course.slug)}
-            className="group-focus-within:text-primary-hover group-hover:text-primary-hover after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+            className="underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-['']"
           >
             {course.title}
           </Link>
         </h3>
         {course.shortDescription ? (
-          <p className="line-clamp-2 text-sm leading-normal text-text-muted">
-            {course.shortDescription}
-          </p>
+          <p className="line-clamp-2 text-sm text-text-muted">{course.shortDescription}</p>
         ) : null}
-        <p className="flex min-w-0 items-center gap-2 text-sm text-text-muted">
-          <TutorAvatar name={course.tutor.displayName} photoUrl={course.tutor.photoUrl} size="xs" />
-          <span className="truncate font-medium text-text">{course.tutor.displayName}</span>
-          {course.targetExamYear ? (
-            <span className="shrink-0">
-              <span aria-hidden="true">· </span>
-              {t('examYear', { year: course.targetExamYear })}
-            </span>
-          ) : null}
+        <p className="mt-2 text-sm">
+          <span className="block truncate font-medium">{course.tutor.displayName}</span>
+          <span className="block text-text-muted">
+            {[
+              course.targetExamYear ? t('examYear', { year: course.targetExamYear }) : null,
+              tm(course.medium),
+            ]
+              .filter(Boolean)
+              .join(', ')}
+          </span>
         </p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-3.5 gap-y-1 border-t border-border pt-3 text-sm text-text-muted">
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
           {course.ratingCount > 0 ? (
-            <span className="inline-flex items-center gap-1">
-              <span className="font-semibold text-text" data-numeric>
+            <span
+              role="img"
+              aria-label={`${t('rating', { rating })} ${t('ratingCount', { count: course.ratingCount })}`}
+              className="inline-flex items-center gap-1 whitespace-nowrap"
+            >
+              <Star aria-hidden="true" className="size-3.5" fill="currentColor" />
+              <span className="font-semibold" data-numeric>
                 {rating}
               </span>
-              <RatingStars size="sm" value={course.averageRating} label={t('rating', { rating })} />
-              <span>{t('ratingCount', { count: course.ratingCount })}</span>
-            </span>
-          ) : (
-            <Badge tone="accent">{t('noRatings')}</Badge>
-          )}
-          <span className="inline-flex items-center gap-1">
-            <PlayCircle aria-hidden="true" className="size-4" />
-            {t('lessons', { count: course.lessonCount })}
-          </span>
-          {course.totalDurationSeconds > 0 ? (
-            <span className="inline-flex items-center gap-1">
-              <Clock aria-hidden="true" className="size-4" />
-              <Duration seconds={course.totalDurationSeconds} />
+              <span className="text-text-muted">
+                {t('ratingCount', { count: course.ratingCount })}
+              </span>
             </span>
           ) : null}
+          <span className="text-text-muted">
+            {t('lessons', { count: course.lessonCount })}
+            {course.totalDurationSeconds > 0 ? (
+              <>
+                {', '}
+                <Duration seconds={course.totalDurationSeconds} />
+              </>
+            ) : null}
+          </span>
         </div>
+        <CardPrice courseId={course.id} />
       </div>
     </article>
   );
@@ -112,28 +112,10 @@ export function CourseGrid({
   columns?: 2 | 3;
 }) {
   return (
-    <ul
-      className={
-        columns === 2
-          ? 'grid grid-cols-1 gap-5 sm:grid-cols-2'
-          : 'grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'
-      }
-    >
+    <ul className={cn('grid grid-cols-1 gap-5 sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3')}>
       {courses.map((course, index) => (
-        <li key={course.id}>
+        <li key={course.id} className="min-w-0">
           <CourseCard course={course} priority={index < 3} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function CourseGridSkeleton({ count = 6 }: { count?: number }) {
-  return (
-    <ul aria-hidden="true" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: count }, (_, index) => (
-        <li key={index}>
-          <CourseCardSkeleton />
         </li>
       ))}
     </ul>
