@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 import { ComingSoonRow } from '@/components/catalogue/coming-soon-row';
 import { SubjectTabs } from '@/components/catalogue/catalogue-controls';
 import { CourseResults } from '@/components/catalogue/course-results';
 import { PageFrame, PageHeader } from '@/components/common/page';
+import { SearchForm, SearchFormFallback } from '@/components/layout/search-form';
 import { parseCatalogueParams } from '@/lib/catalogue-params';
 import { getComingSoon, getCourses, getQuotes, getSubjects } from '@/lib/server-api';
 import { valueOr } from '@/lib/settle';
@@ -41,7 +43,15 @@ export default async function CoursesPage({ searchParams }: PageProps<'/[locale]
 
   return (
     <PageFrame>
-      <PageHeader title={t('allCourses.title')} description={t('allCourses.lead')} />
+      <div className="flex items-center justify-between gap-8">
+        <PageHeader title={t('allCourses.title')} description={t('allCourses.lead')} />
+        {/* With the side menu there is no top bar, so the search box is here. */}
+        <div className="side:flex hidden min-w-0 flex-1 justify-end">
+          <Suspense fallback={<SearchFormFallback placement="page" />}>
+            <SearchForm placement="page" />
+          </Suspense>
+        </div>
+      </div>
       <div className="flex flex-col gap-5 md:-mt-2">
         {subjectList.length > 0 ? (
           <SubjectTabs subjects={subjectList} counts={counts} params={params} pathname="/courses" />

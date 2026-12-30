@@ -7,8 +7,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-/** The top bar and the side menu are both in the page, one of them hidden: each box has its own id. */
-const SEARCH_ID = { header: 'site-search', side: 'side-search' } as const;
+/** The top bar's box and the page's own can both be there, one of them hidden: each has its own id. */
+const SEARCH_ID = { header: 'site-search', page: 'page-search' } as const;
 type Placement = keyof typeof SEARCH_ID;
 
 /**
@@ -113,7 +113,7 @@ function SearchFormView({
         type="search"
         defaultValue={defaultValue}
         autoFocus={autoFocus}
-        placeholder={t(placement === 'side' ? 'search' : 'searchPlaceholder')}
+        placeholder={t('searchPlaceholder')}
         enterKeyHint="search"
         maxLength={100}
         aria-keyshortcuts="/"

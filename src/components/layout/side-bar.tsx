@@ -8,9 +8,7 @@ import { Logo } from '@/ui/components/logo';
 import { cn } from '@/ui/lib/utils';
 import { BookOpen, CirclePlay, House, Receipt, UserRound, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Suspense } from 'react';
 import { AccountMenu } from './account-controls';
-import { SearchForm, SearchFormFallback } from './search-form';
 
 interface Item {
   href: string;
@@ -26,7 +24,7 @@ const ITEMS: Item[] = [
     href: '/courses',
     label: 'courses',
     icon: BookOpen,
-    match: /^\/(courses|checkout|tutors)(\/|$)/,
+    match: /^\/(courses|checkout|tutors|search)(\/|$)/,
   },
   {
     href: '/my-courses',
@@ -40,8 +38,9 @@ const ITEMS: Item[] = [
 
 /**
  * Side menu for signed-in students on wide screens, the same as the Tutor
- * App's: logo, search, pages, and the account row at its foot. Shown with the
+ * App's: logo, pages, and the account row at its foot. Shown with the
  * `side:` variant (globals.css); everyone else has the top bar.
+ * Search is on the Courses page there.
  */
 export function SideBar() {
   const t = useTranslations('nav');
@@ -59,11 +58,6 @@ export function SideBar() {
         >
           <Logo name={brand.name} className="[&>span]:text-lg [&>svg]:size-8" />
         </Link>
-      </div>
-      <div className="pb-4">
-        <Suspense fallback={<SearchFormFallback placement="side" />}>
-          <SearchForm placement="side" />
-        </Suspense>
       </div>
       <nav aria-label={t('main')} className="flex-1">
         <ul className="flex flex-col gap-0.5">
