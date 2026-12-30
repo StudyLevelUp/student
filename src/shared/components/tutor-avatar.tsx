@@ -37,7 +37,7 @@ export function TutorAvatar({
           src={photoUrl}
           alt=""
           fill
-          sizes={{ xs: '24px', xsm: '32px', sm: '44px', md: '64px', lg: '96px', xl: '112px' }[size]}
+          sizes={{ xs: '24px', xsm: '36px', sm: '44px', md: '64px', lg: '96px', xl: '112px' }[size]}
           preload={priority}
           unoptimized
           className="object-cover"
