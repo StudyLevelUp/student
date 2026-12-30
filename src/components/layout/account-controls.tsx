@@ -67,8 +67,8 @@ const LINKS = [
 
 /**
  * The signed-in account menu. `top` opens from the photo in the top bar;
- * `side` from the name row at the foot of the side menu, without the pages
- * the side menu already lists.
+ * `side` from the name row at the foot of the side menu, without the pages,
+ * language and feedback the side menu already lists.
  */
 export function AccountMenu({ variant = 'top' }: { variant?: 'top' | 'side' }) {
   const t = useTranslations('nav');
@@ -137,23 +137,27 @@ export function AccountMenu({ variant = 'top' }: { variant?: 'top' | 'side' }) {
               </DropdownMenuItem>
             );
           })}
-          <DropdownMenuItem
-            onSelect={() => {
-              language.change(language.next);
-            }}
-          >
-            <Languages aria-hidden="true" />
-            <span lang={language.next}>{language.nextLabel}</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator className="mx-1" />
-          <DropdownMenuItem
-            onSelect={() => {
-              setFeedbackOpen(true);
-            }}
-          >
-            <MessageSquare aria-hidden="true" />
-            {t('feedback')}
-          </DropdownMenuItem>
+          {side ? null : (
+            <>
+              <DropdownMenuItem
+                onSelect={() => {
+                  language.change(language.next);
+                }}
+              >
+                <Languages aria-hidden="true" />
+                <span lang={language.next}>{language.nextLabel}</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator className="mx-1" />
+              <DropdownMenuItem
+                onSelect={() => {
+                  setFeedbackOpen(true);
+                }}
+              >
+                <MessageSquare aria-hidden="true" />
+                {t('feedback')}
+              </DropdownMenuItem>
+            </>
+          )}
           <DropdownMenuItem onSelect={() => void signOut()}>
             <LogOut aria-hidden="true" />
             {t('logOut')}

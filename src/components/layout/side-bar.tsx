@@ -1,12 +1,24 @@
 'use client';
 
 import { useAuth } from '@/api/auth';
+import { markFeedbackSent } from '@/components/feedback/feedback-prompt';
+import { useChangeLanguage } from '@/components/language-switcher';
+import { FeedbackDialog } from '@/shared/components/feedback-dialog';
 import { useMyCourses } from '@/components/catalogue/home-queries';
 import { brand } from '@/config/brand';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Logo } from '@/ui/components/logo';
 import { cn } from '@/ui/lib/utils';
-import { BookOpen, CirclePlay, House, Receipt, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  BookOpen,
+  CirclePlay,
+  House,
+  Languages,
+  MessageSquare,
+  Receipt,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { AccountMenu } from './account-controls';
 
@@ -36,9 +48,45 @@ const ITEMS: Item[] = [
   { href: '/profile', label: 'profile', icon: UserRound, match: /^\/profile(\/|$)/ },
 ];
 
+const row =
+  'relative flex min-h-11 w-full items-center gap-3 overflow-hidden rounded-inner px-3 text-left text-sm transition-colors';
+const rowIdle = 'text-text-muted hover:bg-surface-muted hover:text-text';
+
+/** The other language, and feedback: one press each, above the account row. */
+function SideActions() {
+  const t = useTranslations('nav');
+  const tl = useTranslations('language');
+  const { change, pending, next, nextLabel } = useChangeLanguage();
+  return (
+    <div className="mt-4 flex flex-col gap-0.5">
+      <button
+        type="button"
+        disabled={pending}
+        aria-label={tl('switchTo', { language: nextLabel })}
+        onClick={() => {
+          change(next);
+        }}
+        className={cn(row, rowIdle, 'disabled:opacity-60')}
+      >
+        <Languages aria-hidden="true" className="size-[1.125rem]" />
+        <span lang={next}>{nextLabel}</span>
+      </button>
+      <FeedbackDialog
+        onSent={markFeedbackSent}
+        trigger={(open) => (
+          <button type="button" onClick={open} className={cn(row, rowIdle)}>
+            <MessageSquare aria-hidden="true" className="size-[1.125rem]" />
+            {t('feedback')}
+          </button>
+        )}
+      />
+    </div>
+  );
+}
+
 /**
  * Side menu for signed-in students on wide screens, the same as the Tutor
- * App's: logo, pages, and the account row at its foot. Shown with the
+ * App's: logo, pages, then language, feedback and the account row at its foot. Shown with the
  * `side:` variant (globals.css); everyone else has the top bar.
  * Search is on the Courses page there.
  */
@@ -68,12 +116,7 @@ export function SideBar() {
                 <Link
                   href={href}
                   aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'relative flex min-h-11 items-center gap-3 overflow-hidden rounded-inner px-3 text-sm transition-colors',
-                    active
-                      ? 'bg-surface-muted font-semibold text-text'
-                      : 'text-text-muted hover:bg-surface-muted hover:text-text',
-                  )}
+                  className={cn(row, active ? 'bg-surface-muted font-semibold text-text' : rowIdle)}
                 >
                   {active ? (
                     <span
@@ -92,7 +135,8 @@ export function SideBar() {
           })}
         </ul>
       </nav>
-      <div className="mt-4 min-h-[3.8125rem] border-t border-border pt-2">
+      {status === 'authenticated' ? <SideActions /> : null}
+      <div className="mt-2 min-h-[3.8125rem] border-t border-border pt-2">
         {status === 'authenticated' ? <AccountMenu variant="side" /> : null}
       </div>
     </aside>
