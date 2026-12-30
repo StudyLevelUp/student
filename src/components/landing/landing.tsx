@@ -11,7 +11,7 @@ import { ExamPicks } from './exam-picks';
 import { Faq } from './faq';
 import { FeatureRows } from './feature-rows';
 import { JoinSteps } from './join-steps';
-import { ClosingBand, LandingFooter } from './landing-footer';
+import { ClosingBand } from './closing-band';
 import { LandingHero } from './landing-hero';
 import { column } from './parts';
 import { RailCard } from './rail-card';
@@ -65,7 +65,7 @@ export async function Landing() {
   }));
 
   return (
-    // data-landing hides the one-line footer: this page has its own.
+    // data-landing: the closing band sits right on the footer.
     <div data-landing>
       <LandingHero subjects={withCourses} freeLessonHref={await findFreeLesson(topCourses)} />
       <div className={cn(column, 'flex flex-col gap-18 pt-6 pb-18 md:gap-26 md:pt-14 md:pb-26')}>
@@ -89,7 +89,6 @@ export async function Landing() {
         <Faq subjects={withCourses.map((subject) => subjectName(subject, locale))} />
       </div>
       <ClosingBand />
-      <LandingFooter subjects={withCourses} />
     </div>
   );
 }

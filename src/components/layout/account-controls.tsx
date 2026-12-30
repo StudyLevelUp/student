@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuth } from '@/api/auth';
+import { brand } from '@/config/brand';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import {
@@ -65,6 +66,14 @@ const LINKS = [
   { href: '/profile', label: 'profile', icon: UserRound },
 ] as const;
 
+const ABOUT_LINKS = [
+  { href: '/about', label: 'about' },
+  { href: `mailto:${brand.supportEmail}`, label: 'contact' },
+  { href: '/privacy', label: 'privacy' },
+  { href: '/terms', label: 'terms' },
+] as const;
+const aboutLink = 'min-h-9 whitespace-nowrap px-1.5 text-xs text-text-muted md:min-h-8 md:text-xs';
+
 /**
  * The signed-in account menu. `top` opens from the photo in the top bar;
  * `side` from the name row at the foot of the side menu, without the pages,
@@ -72,6 +81,7 @@ const LINKS = [
  */
 export function AccountMenu({ variant = 'top' }: { variant?: 'top' | 'side' }) {
   const t = useTranslations('nav');
+  const tf = useTranslations('footer');
   const { user } = useAuth();
   const pathname = usePathname();
   const signOut = useSignOut();
@@ -162,6 +172,19 @@ export function AccountMenu({ variant = 'top' }: { variant?: 'top' | 'side' }) {
             <LogOut aria-hidden="true" />
             {t('logOut')}
           </DropdownMenuItem>
+          <DropdownMenuSeparator className="mx-1" />
+          {/* Students have no page footer: its links are here. */}
+          <div className="grid grid-cols-[auto_auto] justify-between px-1">
+            {ABOUT_LINKS.map(({ href, label }) => (
+              <DropdownMenuItem key={href} asChild className={aboutLink}>
+                {href.startsWith('mailto:') ? (
+                  <a href={href}>{tf(label)}</a>
+                ) : (
+                  <Link href={href}>{tf(label)}</Link>
+                )}
+              </DropdownMenuItem>
+            ))}
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
       <FeedbackDialog

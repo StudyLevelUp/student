@@ -8,6 +8,13 @@
   --container-page: 1408px;
 }
 
+/* A student is signed in (see StudentFlag). */
+@custom-variant signed-in {
+  html[data-student] & {
+    @slot;
+  }
+}
+
 /* Wide screens with a signed-in student: the side menu replaces the top bar. */
 @custom-variant side {
   @media (width >= 80rem) {

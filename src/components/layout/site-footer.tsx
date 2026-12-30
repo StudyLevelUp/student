@@ -1,31 +1,103 @@
+import type { SubjectDto } from '@/api/catalog';
 import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
+import { catalogueHref } from '@/lib/catalogue-params';
+import { routes } from '@/lib/routes';
+import { getCourses, getSubjects } from '@/lib/server-api';
+import { subjectName } from '@/shared/lib/format';
+import { Logo } from '@/ui/components/logo';
+import { getLocale, getTranslations } from 'next-intl/server';
 
-const linkClass =
-  'inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-text hover:underline';
+interface FooterLink {
+  href: string;
+  label: string;
+}
 
-/** One quiet line at the end of every page. The visitors' front page has its own, fuller footer. */
-export function SiteFooter() {
-  const t = useTranslations('footer');
+function LinkColumn({ title, links }: { title: string; links: readonly FooterLink[] }) {
+  const style =
+    'inline-flex min-h-9 items-center text-text-muted underline-offset-4 hover:text-text hover:underline';
   return (
-    <footer className="mt-14 border-t border-border pb-[calc(4rem+env(safe-area-inset-bottom))] text-sm text-text-muted group-has-[[data-landing]]/site:hidden md:pb-0">
-      <div className="max-w-page mx-auto flex flex-col gap-x-6 gap-y-1 px-4 py-5 md:flex-row md:flex-wrap md:items-center md:justify-between md:px-8">
-        <p>{t('copyright', { year: new Date().getFullYear(), name: brand.name })}</p>
-        <nav aria-label={t('label')} className="flex flex-wrap gap-x-6">
-          <Link href="/about" className={linkClass}>
-            {t('about')}
-          </Link>
-          <a href={`mailto:${brand.supportEmail}`} className={linkClass}>
-            {t('contact')}
-          </a>
-          <Link href="/privacy" className={linkClass}>
-            {t('privacy')}
-          </Link>
-          <Link href="/terms" className={linkClass}>
-            {t('terms')}
-          </Link>
-        </nav>
+    <nav aria-label={title}>
+      <h2 className="text-base font-semibold">{title}</h2>
+      <ul className="mt-2">
+        {links.map(({ href, label }) => (
+          <li key={href}>
+            {href.startsWith('mailto:') ? (
+              <a href={href} className={style}>
+                {label}
+              </a>
+            ) : (
+              <Link href={href} className={style}>
+                {label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Subjects that have courses; none when the API cannot say. */
+async function subjectsWithCourses(): Promise<SubjectDto[]> {
+  const subjects = await getSubjects().catch(() => []);
+  const totals = await Promise.all(
+    subjects.map((subject) =>
+      getCourses({ page: 1, sort: 'rating', subjectId: subject.id })
+        .then((page) => page.meta.total)
+        .catch(() => 0),
+    ),
+  );
+  return subjects.filter((_, index) => (totals[index] ?? 0) > 0);
+}
+
+/**
+ * The footer of every page for visitors. Signed-in students are in an app with
+ * its own menu: they have no footer, and find About, Privacy and Terms in the
+ * account menu.
+ */
+export async function SiteFooter() {
+  const subjects = await subjectsWithCourses();
+  const t = await getTranslations();
+  const locale = await getLocale();
+  return (
+    <footer className="signed-in:hidden mt-14 border-t border-border bg-surface-muted pb-[calc(4rem+env(safe-area-inset-bottom))] text-sm group-has-[[data-landing]]/site:mt-0 md:pb-0">
+      <div className="max-w-page mx-auto flex w-full flex-col gap-8 px-4 pt-12 pb-6 md:px-8">
+        <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+          <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
+            <Logo name={brand.name} />
+            <p className="max-w-[34ch] text-text-muted">{t('landing.footer.about')}</p>
+          </div>
+          <LinkColumn
+            title={t('landing.footer.subjects')}
+            links={[
+              ...subjects.map((subject) => ({
+                href: catalogueHref(routes.courses, { subjectId: subject.id }),
+                label: subjectName(subject, locale),
+              })),
+              { href: routes.courses, label: t('landing.footer.allCourses') },
+            ]}
+          />
+          <LinkColumn
+            title={t('landing.footer.start')}
+            links={[
+              { href: '/register', label: t('landing.closing.register') },
+              { href: '/login', label: t('nav.logIn') },
+            ]}
+          />
+          <LinkColumn
+            title={brand.name}
+            links={[
+              { href: '/about', label: t('footer.about') },
+              { href: `mailto:${brand.supportEmail}`, label: t('footer.contact') },
+              { href: '/privacy', label: t('footer.privacy') },
+              { href: '/terms', label: t('footer.terms') },
+            ]}
+          />
+        </div>
+        <p className="border-t border-border-strong pt-5 text-text-muted">
+          {t('footer.copyright', { year: new Date().getFullYear(), name: brand.name })}
+        </p>
       </div>
     </footer>
   );
