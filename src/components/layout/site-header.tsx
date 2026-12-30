@@ -17,7 +17,7 @@ export function SiteHeader() {
   const t = useTranslations('nav');
   return (
     <header className="side:hidden sticky top-0 z-40 border-b border-border bg-surface">
-      <div className="mx-auto flex h-16 max-w-[1152px] items-center gap-2 px-4 md:gap-7 md:px-8">
+      <div className="max-w-page mx-auto flex h-16 items-center gap-2 px-4 md:gap-7 md:px-8">
         <Link
           href="/"
           className="inline-flex shrink-0 items-center rounded-control"

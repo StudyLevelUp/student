@@ -3,6 +3,11 @@
 /* Scan this app's own components too. */
 @source '../';
 
+/* max-w-page: the one width of every page, the top bar and the footer. */
+@theme {
+  --container-page: 1408px;
+}
+
 /* Wide screens with a signed-in student: the side menu replaces the top bar. */
 @custom-variant side {
   @media (width >= 80rem) {

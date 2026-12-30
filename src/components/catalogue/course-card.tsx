@@ -106,18 +106,32 @@ export function CourseCardSkeleton() {
 export function CourseGrid({
   courses,
   columns = 3,
+  oneRow = false,
 }: {
   courses: readonly CourseCardDto[];
   /** 2: beside a side column (tutor page). */
   columns?: 2 | 3;
+  /** Hide the 4th course where a row holds fewer. */
+  oneRow?: boolean;
 }) {
   return (
-    <ul className={cn('grid grid-cols-1 gap-5 sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3')}>
-      {courses.map((course, index) => (
-        <li key={course.id} className="min-w-0">
-          <CourseCard course={course} priority={index < 3} />
-        </li>
-      ))}
-    </ul>
+    // Four in a row depends on the room beside the side menu, not on the screen.
+    <div className="@container">
+      <ul
+        className={cn(
+          'grid grid-cols-1 gap-5 sm:grid-cols-2',
+          columns === 3 && 'lg:grid-cols-3 @min-[78rem]:grid-cols-4',
+        )}
+      >
+        {courses.map((course, index) => (
+          <li
+            key={course.id}
+            className={cn('min-w-0', oneRow && index > 2 && 'hidden @min-[78rem]:block')}
+          >
+            <CourseCard course={course} priority={index < 3} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -7,7 +7,7 @@ export function PageFrame({ className, children }: { className?: string; childre
   return (
     <div
       className={cn(
-        'mx-auto flex w-full max-w-[1152px] flex-col gap-8 px-4 pt-7 md:gap-10 md:px-8 md:pt-9',
+        'max-w-page mx-auto flex w-full flex-col gap-8 px-4 pt-7 md:gap-10 md:px-8 md:pt-9',
         className,
       )}
     >

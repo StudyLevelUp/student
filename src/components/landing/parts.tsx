@@ -1,7 +1,7 @@
 import { cn } from '@/ui/lib/utils';
 
 /** The column of the front page, as wide as every other page (see PageFrame). */
-export const column = 'mx-auto w-full max-w-[1152px] px-4 md:px-8';
+export const column = 'mx-auto w-full max-w-page px-4 md:px-8';
 
 /** The title of a front page section. */
 export const heading =

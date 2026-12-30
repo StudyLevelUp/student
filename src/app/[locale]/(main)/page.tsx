@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: t('metaTitle') }, description: t('metaDescription') };
 }
 
-const NEW_COURSES = 3;
+const NEW_COURSES = 4;
 
 /**
  * Home. Guests get the landing page; signed-in students (per the session hint
@@ -66,7 +66,7 @@ export default async function HomePage() {
             </Link>
           }
         >
-          <CourseGrid courses={newest} />
+          <CourseGrid courses={newest} oneRow />
         </Section>
       ) : null}
       <ComingSoonRow items={valueOr(comingSoon, [])} />

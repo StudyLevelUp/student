@@ -54,7 +54,7 @@ export function TutorProfileView({
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1152px] flex-col gap-9 px-4 pt-7 md:px-8 md:pt-9">
+    <div className="mx-auto flex w-full max-w-[1408px] flex-col gap-9 px-4 pt-7 md:px-8 md:pt-9">
       <header className="flex flex-col gap-x-6 gap-y-4 sm:flex-row sm:items-start">
         <TutorAvatar name={tutor.displayName} photoUrl={tutor.photoUrl} size="xl" priority />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
