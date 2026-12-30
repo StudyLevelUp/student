@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: t('metaTitle') }, description: t('metaDescription') };
 }
 
-/** Guests: what Uniwings is, a working search and real courses, then sign-up. */
+/** Guests: what eLearner is, a working search and real courses, then sign-up. */
 async function Landing() {
   const [subjects, courses] = await Promise.allSettled([
     getSubjects(),

@@ -1,5 +1,5 @@
 /*
- * Uniwings design system, "Ceylon Sapphire" (shared by the Student App and
+ * eLearner design system, "Ceylon Sapphire" (shared by the Student App and
  * the Tutor App). White work surfaces, deep ink text, one sapphire blue for
  * actions and progress, and a little gold for ratings and exam highlights. The content (video, text,
  * questions) leads; the interface recedes. Every text colour passes WCAG AA on
@@ -260,21 +260,7 @@
   }
 }
 
-/* The small gold wing above the hero title's "wings": rises in and settles.
- * Its timing lives here (not in utilities), after the title's own fade-in. */
-@keyframes motion-wing {
-  from {
-    opacity: 0;
-    transform: translate(-0.12em, 0.3em) rotate(-14deg);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .motion-wing {
-    transform-origin: 0% 100%;
-    animation: motion-wing 800ms var(--ease-calm) 650ms both;
-  }
-
   .motion-rise {
     animation: motion-rise 700ms var(--ease-calm) both;
   }

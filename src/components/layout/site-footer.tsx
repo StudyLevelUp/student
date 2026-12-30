@@ -20,7 +20,7 @@ function LinkGroup({ title, children }: { title: string; children: ReactNode }) 
 }
 
 /**
- * The site's closing frame: who Uniwings is and how to reach it, the subjects,
+ * The site's closing frame: who eLearner is and how to reach it, the subjects,
  * the ways in, and the small print. Quiet and light, below a hairline.
  */
 export async function SiteFooter() {

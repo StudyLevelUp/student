@@ -4,7 +4,9 @@
  */
 export const brand = {
   /** Short product name, used in titles, headers and the web app manifest. */
-  name: 'Uniwings',
+  name: 'eLearner',
+  /** The web address, shown with the name where space allows (eLearner.lk). */
+  domain: 'elearner.lk',
   /** Shown under the logo and in page descriptions, per interface language. */
   tagline: {
     si: 'තහවුරු කළ ලාංකික ගුරුවරුන්ගෙන් A/L වීඩියෝ පාඩම්, හැම පාඩමකම පසුගිය ප්‍රශ්න පුහුණුව සමඟ. සිංහල සහ ඉංග්‍රීසි මාධ්‍යයෙන්.',
@@ -12,14 +14,14 @@ export const brand = {
   },
   /** App names in the browser tab and the installed app. */
   apps: {
-    student: 'Uniwings',
-    tutor: 'Uniwings Tutor',
-    admin: 'Uniwings Admin',
+    student: 'eLearner',
+    tutor: 'eLearner Tutor',
+    admin: 'eLearner Admin',
   },
   /** Theme colour of the browser UI on mobile (matches --color-primary). */
   themeColor: '#1C3AA9',
   /** Contact for the pilot (feedback, privacy questions). */
-  supportEmail: 'info@uwings.lk',
+  supportEmail: 'info@elearner.lk',
 } as const;
 
 export type Brand = typeof brand;

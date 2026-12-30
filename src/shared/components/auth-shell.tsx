@@ -2,9 +2,7 @@ import { brand } from '@/config/brand';
 import { Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-
-const WING =
-  'M38 33C40 20 48 9 59 4c1 0 1.6.6 1.3 1.6C59 10 56 14 52.5 16.5 55.5 16 58 16.3 59.6 17c.9.4.8 1.6 0 2C57 21 54 23 50.6 24.5c2.2.2 4 .9 5.3 2 .7.6.4 1.7-.5 1.9C50 30 44 32.5 38 33Z';
+import { LETTER_E, LogoMark } from '@/ui/components/logo';
 
 /**
  * The sapphire side of the log in / register / password pages (desktop only):
@@ -49,11 +47,9 @@ function BrandPanel() {
       </svg>
 
       <div className="flex flex-col gap-8">
-        <svg aria-hidden="true" viewBox="37 3 25 31" className="h-9 w-auto self-start">
-          <path d={WING} fill="#C99A2E" />
-        </svg>
+        <LogoMark tone="inverted" className="size-11 self-start" />
         <p className="max-w-[16ch] text-4xl leading-[1.12] font-semibold tracking-[-0.03em] text-on-primary">
-          {t.rich('landing.hero.title', { em: (chunks) => chunks, wings: (chunks) => chunks })}
+          {t.rich('landing.hero.title', { em: (chunks) => chunks })}
         </p>
         <ul className="flex flex-col gap-3.5">
           {(['point1', 'point2', 'point3'] as const).map((key) => (
@@ -69,10 +65,17 @@ function BrandPanel() {
 
       <svg
         aria-hidden="true"
-        viewBox="37 3 25 31"
-        className="pointer-events-none absolute -right-10 -bottom-12 -z-10 h-[22rem] w-auto opacity-[0.07]"
+        viewBox="10 10 28 28"
+        className="pointer-events-none absolute -right-16 -bottom-16 -z-10 h-[22rem] w-auto opacity-[0.07]"
       >
-        <path d={WING} fill="#FFFFFF" />
+        <path
+          d={LETTER_E}
+          stroke="#FFFFFF"
+          strokeWidth="5.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
       </svg>
 
       <div className="mt-10 flex items-center justify-between gap-4 border-t border-white/15 pt-6 text-sm">

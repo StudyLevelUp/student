@@ -1,8 +1,8 @@
 {
-  "name": "sisu-student",
+  "name": "elearner-student",
   "version": "0.0.0",
   "private": true,
-  "description": "Sisu Student App (standalone Next.js app)",
+  "description": "eLearner Student App (standalone Next.js app)",
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "engines": {

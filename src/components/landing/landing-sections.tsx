@@ -136,7 +136,7 @@ function teachersOf(courses: readonly CourseCardDto[]): CourseCardDto[] {
 }
 
 /**
- * What makes Uniwings different, one idea per row: past-paper questions in the
+ * What makes eLearner different, one idea per row: past-paper questions in the
  * lesson, the syllabus, and the teachers. The teachers are real ones, from the
  * top-rated courses.
  */

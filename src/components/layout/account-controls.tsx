@@ -49,7 +49,11 @@ export function AccountControls() {
         </Button>
         {pathname === '/register' ? null : (
           <Button asChild size="sm" className="md:min-h-10 md:px-4 md:text-ui">
-            <Link href="/register">{t('register')}</Link>
+            <Link href="/register">
+              {/* Phones get a shorter word so the header row fits. */}
+              <span className="md:hidden">{t('registerShort')}</span>
+              <span className="hidden md:inline">{t('register')}</span>
+            </Link>
           </Button>
         )}
       </div>

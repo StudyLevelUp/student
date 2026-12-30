@@ -32,6 +32,7 @@
     "courses": "Courses",
     "logIn": "Log in",
     "register": "Register",
+    "registerShort": "Register",
     "logOut": "Log out",
     "main": "Main",
     "search": "Search",
@@ -455,7 +456,7 @@
       "number": "A number"
     },
     "panel": {
-      "label": "Why students choose Uniwings",
+      "label": "Why students choose eLearner",
       "point1": "Lessons from verified Sri Lankan teachers",
       "point2": "Real past-paper questions inside every lesson",
       "point3": "Sinhala and English medium, on any phone"
@@ -2144,10 +2145,10 @@
     "lead": "Video courses for the A/L, from verified Sri Lankan teachers."
   },
   "landing": {
-    "metaTitle": "Uniwings: A/L video lessons and past-paper practice",
+    "metaTitle": "eLearner: A/L video lessons and past-paper practice",
     "metaDescription": "Learn A/L from verified Sri Lankan teachers through clear video lessons. Practise with past-paper questions after every lesson and track your progress through the syllabus.",
     "hero": {
-      "title": "Your <wings>wings</wings> to <em>university</em> start here.",
+      "title": "Your path to <em>university</em> starts here.",
       "lead": "Learn from verified Sri Lankan teachers through clear video lessons. Practise with past-paper questions after every lesson and track your progress through the syllabus.",
       "searchLabel": "Find a course",
       "searchPlaceholder": "Try “Newton's laws” or “differentiation”",
@@ -2158,19 +2159,19 @@
       "popular": "Popular:",
       "subjectLabel": "Subject",
       "allSubjects": "All subjects",
-      "newHere": "New to Uniwings?",
+      "newHere": "New to eLearner?",
       "tryTopic": "Try “{topic}”",
       "clear": "Clear search"
     },
     "stats": {
-      "label": "Uniwings in numbers",
+      "label": "eLearner in numbers",
       "students": "students learning",
       "lessons": "video lessons",
       "questions": "past-paper questions",
       "teachers": "verified teachers"
     },
     "how": {
-      "title": "How Uniwings works",
+      "title": "How eLearner works",
       "lead": "Three steps for every lesson: the same rhythm a good teacher follows in class.",
       "sample": "Sample",
       "stepsLabel": "Steps",
@@ -2225,7 +2226,7 @@
     "trust": {
       "title": "Made for the Sri Lankan A/L",
       "verifiedTitle": "Verified teachers",
-      "verifiedText": "Every teacher's degrees and teaching experience are checked by the Uniwings team before their course goes live.",
+      "verifiedText": "Every teacher's degrees and teaching experience are checked by the eLearner team before their course goes live.",
       "syllabusTitle": "Follows the syllabus",
       "syllabusText": "Units and topics are mapped to the A/L syllabus, so you always know where a lesson fits.",
       "languageTitle": "Sinhala first",
@@ -2235,7 +2236,7 @@
     },
     "faq": {
       "title": "Questions students ask",
-      "freeQ": "Is Uniwings free?",
+      "freeQ": "Is eLearner free?",
       "freeA": "Yes. Every course is free during the pilot. No card or payment details are needed.",
       "accountQ": "Do I need an account?",
       "accountA": "You can browse courses and watch free preview lessons without one. Create a free account to enrol, track your progress and take quizzes.",
@@ -2244,7 +2245,7 @@
       "teachersQ": "Who are the teachers?",
       "teachersA": "Experienced Sri Lankan A/L teachers. You can read each teacher's profile and checked qualifications before you enrol.",
       "deviceQ": "Can I study on my phone?",
-      "deviceA": "Yes. Uniwings works in the browser on phones, tablets and computers. There is nothing to install."
+      "deviceA": "Yes. eLearner works in the browser on phones, tablets and computers. There is nothing to install."
     },
     "cta": {
       "title": "Your next lesson is free.",
@@ -2253,7 +2254,7 @@
       "browse": "Browse courses"
     },
     "preview": {
-      "label": "A lesson on Uniwings",
+      "label": "A lesson on eLearner",
       "course": "Mechanics",
       "focus": "Focus mode",
       "complete": "Mark complete",
@@ -2280,7 +2281,7 @@
     "reviews": {
       "title": "What students say",
       "average": "Average from {count, plural, one {# review} other {# reviews}}",
-      "text": "Written by students on Uniwings courses. Only students who joined a course can review it.",
+      "text": "Written by students on eLearner courses. Only students who joined a course can review it.",
       "stars": "{rating} out of 5 stars"
     }
   },
@@ -2305,7 +2306,7 @@
     "login": {
       "metaTitle": "Sign in",
       "title": "Sign in to {app}",
-      "subtitle": "For the Uniwings team only.",
+      "subtitle": "For the eLearner team only.",
       "footer": "Admin accounts are created by the team. Ask a team member if you need access.",
       "rememberMe": "Stay signed in on this device"
     },
@@ -2697,12 +2698,12 @@
     }
   },
   "feedbackPrompt": {
-    "title": "How is Uniwings going for you?",
+    "title": "How is eLearner going for you?",
     "text": "Tap a star, then tell us in a few words what helps and what gets in the way.",
     "send": "Or just write to us",
     "later": "Not now",
     "eyebrow": "Help us improve",
-    "rateLabel": "Rate Uniwings"
+    "rateLabel": "Rate eLearner"
   },
   "checkout": {
     "title": "Checkout",
