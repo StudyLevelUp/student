@@ -1,7 +1,7 @@
 import type { SubjectDto } from '@/api/catalog';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/ui/lib/utils';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { catalogueHref, type CatalogueParams } from '@/lib/catalogue-params';
 import { subjectName } from '@/shared/lib/format';
@@ -59,6 +59,49 @@ export function SubjectTabs({
         })}
       </ul>
     </nav>
+  );
+}
+
+/** The exam year and medium in use (from the front page's boxes), each with a way to drop it. */
+export function ActiveFilters({ params, pathname }: { params: CatalogueParams; pathname: string }) {
+  const t = useTranslations();
+  const filters = [
+    ...(params.examYear
+      ? [
+          {
+            key: 'year',
+            label: t('courseCard.examYear', { year: String(params.examYear) }),
+            without: { ...params, examYear: undefined, page: 1 },
+          },
+        ]
+      : []),
+    ...(params.medium
+      ? [
+          {
+            key: 'medium',
+            label: t(`medium.${params.medium}`),
+            without: { ...params, medium: undefined, page: 1 },
+          },
+        ]
+      : []),
+  ];
+  if (filters.length === 0) return null;
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {filters.map((filter) => (
+        <li key={filter.key}>
+          <Link
+            href={catalogueHref(pathname, filter.without)}
+            scroll={false}
+            aria-label={t('catalogue.removeFilter', { filter: filter.label })}
+            className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border-strong bg-surface px-3.5 text-sm font-medium hover:bg-surface-muted"
+          >
+            {filter.label}
+            <X aria-hidden="true" className="size-4" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

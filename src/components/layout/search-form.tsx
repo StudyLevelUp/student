@@ -1,11 +1,10 @@
 'use client';
 
-import { getPathname, usePathname } from '@/i18n/navigation';
-import { cn } from '@/ui/lib/utils';
+import { getPathname } from '@/i18n/navigation';
 import { Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 /** The top bar's box and the page's own can both be there, one of them hidden: each has its own id. */
 const SEARCH_ID = { header: 'site-search', page: 'page-search' } as const;
@@ -14,10 +13,6 @@ type Placement = keyof typeof SEARCH_ID;
 /**
  * Search box. A plain GET form to /search, so it works before JavaScript
  * loads; on the search page it shows the current query.
- *
- * Where the page has its own big search (the landing page's hero), this box
- * steps aside while that one is on screen and comes back once it scrolls away,
- * so there are never two search boxes in view.
  */
 export function SearchForm({
   autoFocus = false,
@@ -43,29 +38,6 @@ function SearchFormView({
   const t = useTranslations('nav');
   const locale = useLocale();
   const action = getPathname({ href: '/search', locale });
-  const pathname = usePathname();
-  // Start hidden on Home, where the visitors' landing page has the hero search.
-  const [heroInView, setHeroInView] = useState(placement === 'header' && pathname === '/');
-
-  useEffect(() => {
-    const hero = document.getElementById('landing-search')?.closest('form');
-    // Below the 64 px sticky header counts as out of view.
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setHeroInView(entry?.isIntersecting ?? false);
-      },
-      { rootMargin: '-64px 0px 0px 0px' },
-    );
-    if (hero) observer.observe(hero);
-    else
-      queueMicrotask(() => {
-        setHeroInView(false);
-      });
-    return () => {
-      observer.disconnect();
-    };
-  }, [pathname]);
-
   // "/" anywhere (outside a text field) jumps to the search box in view.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -76,7 +48,7 @@ function SearchFormView({
         element instanceof HTMLInputElement &&
         element.offsetParent !== null &&
         getComputedStyle(element).visibility !== 'hidden';
-      const box = [...Object.values(SEARCH_ID), 'landing-search']
+      const box = Object.values(SEARCH_ID)
         .map((boxId) => document.getElementById(boxId))
         .find(visible);
       if (!box) return;
@@ -90,15 +62,7 @@ function SearchFormView({
   }, []);
 
   return (
-    <form
-      action={action}
-      method="get"
-      role="search"
-      className={cn(
-        'relative w-full transition-[opacity,visibility] duration-200 ease-calm md:max-w-[22.5rem]',
-        heroInView && 'invisible opacity-0',
-      )}
-    >
+    <form action={action} method="get" role="search" className="relative w-full md:max-w-[22.5rem]">
       <label htmlFor={id} className="sr-only">
         {t('search')}
       </label>

@@ -57,7 +57,7 @@ export function CourseResults({
           </>
         }
         action={
-          params.subjectId !== undefined || params.q ? (
+          params.subjectId !== undefined || params.examYear || params.medium || params.q ? (
             <Button asChild>
               <Link href={routes.courses}>{t('catalogue.showAll')}</Link>
             </Button>

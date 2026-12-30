@@ -1,11 +1,10 @@
 import type { CourseCardDto } from '@/api/catalog';
 import { Link } from '@/i18n/navigation';
+import { routes } from '@/lib/routes';
 import { getRecentReviews } from '@/lib/server-api';
-import { cn } from '@/ui/lib/utils';
 import { initial } from '@/shared/lib/user';
-import { RatingStars } from '@/ui/components/rating';
-import { ArrowRight } from 'lucide-react';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
+import { heading } from './parts';
 
 /** Shortest comment worth showing on the front page. */
 const MIN_COMMENT = 20;
@@ -53,98 +52,45 @@ async function pickReviews(courses: readonly CourseCardDto[]): Promise<Pick[]> {
   return [...first, ...rest].slice(0, SHOWN);
 }
 
-/**
- * Real reviews from students, with the average rating across the listed
- * courses. Hidden when there is no review worth showing yet.
- */
+/** Real reviews from students. Hidden when there is no review worth showing yet. */
 export async function StudentReviews({ courses }: { courses: readonly CourseCardDto[] }) {
   const reviews = await pickReviews(courses);
   if (reviews.length === 0) return null;
-  const t = await getTranslations('landing');
-  const format = await getFormatter();
-
-  const rated = courses.filter((course) => course.ratingCount > 0);
-  const count = rated.reduce((sum, course) => sum + course.ratingCount, 0);
-  const average =
-    rated.reduce((sum, course) => sum + course.averageRating * course.ratingCount, 0) / count;
-  const averageText = format.number(average, {
-    maximumFractionDigits: 1,
-    minimumFractionDigits: 1,
-  });
-
+  const t = await getTranslations('landing.reviews');
   return (
-    <section aria-labelledby="reviews-title" className="border-t border-border bg-surface">
-      <div className="mx-auto grid max-w-[1200px] items-start gap-10 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16">
-        <div className="flex flex-col gap-4">
-          <h2
-            id="reviews-title"
-            className="text-3xl font-semibold tracking-[-0.025em] md:text-[2.125rem]"
-          >
-            {t('reviews.title')}
-          </h2>
-          <div className="flex items-center gap-3.5">
-            <span className="text-5xl leading-none font-semibold tracking-[-0.03em]" data-numeric>
-              {averageText}
-            </span>
-            <span className="flex flex-col gap-1">
-              <RatingStars value={average} label={t('reviews.stars', { rating: averageText })} />
-              <span className="text-sm text-text-muted">{t('reviews.average', { count })}</span>
-            </span>
-          </div>
-          <p className="max-w-[32ch] text-text-muted">{t('reviews.text')}</p>
-          <Link
-            href="/courses"
-            className="group inline-flex items-center gap-1.5 self-start font-semibold text-primary hover:text-primary-hover"
-          >
-            {t('courses.browseAll')}
-            <ArrowRight
-              aria-hidden="true"
-              className="size-4 transition-transform group-hover:translate-x-0.5"
-            />
-          </Link>
-        </div>
-
-        <ul
-          className={cn(
-            'grid gap-4',
-            reviews.length === 3 && 'md:grid-cols-3',
-            reviews.length === 2 && 'md:grid-cols-2',
-            reviews.length === 1 && 'max-w-xl',
-          )}
-        >
-          {reviews.map((review) => (
-            <li key={review.id}>
-              <figure className="motion-reveal m-0 flex h-full flex-col gap-3.5 rounded-[14px] border border-border bg-surface p-5 md:p-6">
-                <RatingStars
-                  value={review.rating}
-                  size="sm"
-                  label={t('reviews.stars', { rating: review.rating })}
-                />
-                <blockquote className="flex-1 text-[1.03rem] leading-relaxed text-text">
-                  “{review.comment}”
-                </blockquote>
-                <figcaption className="flex items-center gap-2.5 border-t border-border pt-3.5">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold text-primary-hover"
-                  >
-                    {initial(review.reviewerName)}
-                  </span>
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-sm font-semibold">{review.reviewerName}</span>
-                    <Link
-                      href={`/courses/${review.course.slug}`}
-                      className="truncate text-[13px] text-text-muted hover:text-primary hover:underline"
-                    >
-                      {review.course.title}
-                    </Link>
-                  </span>
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
+    <section aria-labelledby="reviews-title" className="flex flex-col gap-6">
+      <div>
+        <h2 id="reviews-title" className={heading}>
+          {t('title')}
+        </h2>
+        <p className="mt-1 text-ui text-text-muted">{t('text')}</p>
       </div>
+      <ul className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+        {reviews.map((review) => (
+          <li key={review.id}>
+            <figure className="m-0 flex h-full flex-col gap-4 rounded-card border border-border bg-surface p-5">
+              <figcaption className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-on-primary"
+                >
+                  {initial(review.reviewerName)}
+                </span>
+                <span className="flex min-w-0 flex-col text-sm">
+                  <span className="font-semibold">{review.reviewerName}</span>
+                  <Link
+                    href={routes.course(review.course.slug)}
+                    className="truncate text-text-muted underline-offset-4 hover:text-text hover:underline"
+                  >
+                    {review.course.title}
+                  </Link>
+                </span>
+              </figcaption>
+              <blockquote className="text-ui leading-relaxed">{review.comment}</blockquote>
+            </figure>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

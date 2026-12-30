@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { createCatalogApi } from '@/api/catalog/catalog.api';
 import type {
+  CourseCardDto,
   CourseDetailDto,
   PublicCoursePricingDto,
   TutorPublicProfileDto,
@@ -27,6 +28,7 @@ const catalog = createCatalogApi(
 export const PAGE_SIZE = 12;
 
 export type CourseSort = 'newest' | 'rating';
+export type CourseMedium = CourseCardDto['medium'];
 
 /** Null for a page that does not exist (404) or a malformed reference (400). */
 async function orNull<T>(read: Promise<T>): Promise<T | null> {
@@ -39,8 +41,14 @@ async function orNull<T>(read: Promise<T>): Promise<T | null> {
 }
 
 export const getCourses = cache(
-  async (query: { page: number; q?: string; subjectId?: number; sort: CourseSort }) =>
-    catalog.courses({ ...query, pageSize: PAGE_SIZE }),
+  async (query: {
+    page: number;
+    q?: string;
+    subjectId?: number;
+    examYear?: number;
+    medium?: CourseMedium;
+    sort: CourseSort;
+  }) => catalog.courses({ ...query, pageSize: PAGE_SIZE }),
 );
 
 /** The public course page, or null when it does not exist or is not published. */

@@ -1,228 +1,93 @@
 import type { SubjectDto } from '@/api/catalog';
-import { subjectVisual } from '@/shared/lib/subject-visual';
+import { Link } from '@/i18n/navigation';
+import { catalogueHref } from '@/lib/catalogue-params';
+import { routes } from '@/lib/routes';
+import { SubjectThumbnail } from '@/shared/components/subject-thumbnail';
 import { subjectName } from '@/shared/lib/format';
-import { getPathname, Link } from '@/i18n/navigation';
-import { ArrowRight, Search } from 'lucide-react';
-import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
-import { LANDING_STATS } from '@/content/landing-stats';
-import { POPULAR_SEARCHES } from '@/content/popular-searches';
-import { ProductPreview } from './product-preview';
-import { RotatingSearchInput } from './rotating-search-input';
-import { SubjectPicker } from './subject-picker';
+import { Button } from '@/ui/components/button';
+import { cn } from '@/ui/lib/utils';
+import { Play } from 'lucide-react';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { column, PathDrawing } from './parts';
 
-/** Three faint flight paths behind the hero: decoration only. */
-function FlightPaths() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1440 560"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-0 size-full"
-    >
-      <path
-        pathLength={1}
-        className="motion-draw"
-        style={{ animationDelay: `150ms` }}
-        d="M-40 520C300 300 720 230 1480 300"
-        stroke="var(--color-border-strong)"
-        strokeOpacity=".08"
-        strokeWidth="2"
-        fill="none"
-      />
-      <path
-        pathLength={1}
-        className="motion-draw"
-        style={{ animationDelay: `400ms` }}
-        d="M-40 560C340 360 760 300 1480 360"
-        stroke="var(--color-border-strong)"
-        strokeOpacity=".06"
-        strokeWidth="2"
-        fill="none"
-      />
-      <path
-        pathLength={1}
-        className="motion-draw"
-        style={{ animationDelay: `650ms` }}
-        d="M-40 600C380 420 800 370 1480 420"
-        stroke="var(--color-highlight)"
-        strokeOpacity=".12"
-        strokeWidth="2"
-        fill="none"
-      />
-    </svg>
-  );
-}
+/** Which of a subject's drawings reads best in a small circle. */
+const CIRCLE_SEED: Record<string, number> = { COMBINED_MATHS: 1 };
+const CIRCLES = 3;
 
-/**
- * First viewport of the landing page, centred on a soft sapphire tint: the
- * promise, a search that can be narrowed to one subject, popular searches,
- * the subjects, the two ways in, and the numbers. A picture of a real lesson
- * follows below.
- */
-export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[] }) {
-  const t = await getTranslations('landing');
+/** The yellow top: what eLearner is, join, and a lesson to watch now. */
+export async function LandingHero({
+  subjects,
+  freeLessonHref,
+}: {
+  subjects: readonly SubjectDto[];
+  /** A course with a lesson anyone can watch; null when there is none yet. */
+  freeLessonHref: string | null;
+}) {
+  const t = await getTranslations('landing.hero');
   const locale = await getLocale();
-  const format = await getFormatter();
-  const searchAction = getPathname({ href: '/search', locale });
-  const lang = locale === 'en' ? 'en' : 'si';
-
   return (
-    <>
-      <section
-        aria-labelledby="landing-title"
-        className="relative isolate overflow-hidden bg-background"
+    <section className="bg-highlight">
+      <div
+        className={cn(
+          column,
+          'grid items-center gap-x-14 gap-y-4 pt-8 pb-7 md:grid-cols-[1.3fr_1fr] md:py-12',
+        )}
       >
-        <FlightPaths />
-        <div className="relative mx-auto flex max-w-[1200px] flex-col items-center px-4 pt-14 pb-14 text-center md:px-6 md:pt-22 md:pb-16">
+        <div className="flex flex-col gap-4">
           <h1
-            id="landing-title"
-            className={
-              lang === 'si'
-                ? 'motion-rise max-w-[24ch] text-[2.125rem] leading-[1.3] font-semibold tracking-[-0.01em] md:text-5xl lg:text-[3.25rem]'
-                : 'motion-rise max-w-[20ch] text-[2.5rem] leading-[1.06] font-semibold tracking-[-0.04em] md:text-6xl lg:text-[4.125rem]'
-            }
+            className={cn(
+              'font-semibold tracking-[-0.045em]',
+              // Sinhala letters are wider and need room above and below the line.
+              locale === 'en'
+                ? 'text-[2.4375rem] leading-[1.04] md:text-[3.25rem] xl:text-[3.875rem]'
+                : 'text-[2rem] leading-[1.3] tracking-[-0.02em] md:text-[2.75rem] xl:text-[3.25rem]',
+            )}
           >
-            {t.rich('hero.title', {
-              em: (chunks) => <span className="text-primary">{chunks}</span>,
-            })}
+            {t('title')}
           </h1>
-          <p className="motion-rise mt-5 max-w-[58ch] text-lg leading-relaxed text-text-muted [animation-delay:90ms] md:text-[1.1875rem]">
-            {t('hero.lead')}
-          </p>
-
-          <form
-            action={searchAction}
-            method="get"
-            role="search"
-            className="motion-rise mt-8 flex h-15 w-full max-w-[720px] items-center rounded-card border border-border-strong bg-surface p-1.5 shadow-[0_1px_2px_rgb(11_18_32/0.06),0_12px_32px_-16px_rgb(28_58_169/0.28)] transition-[border-color,box-shadow] [animation-delay:180ms] focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/10"
-          >
-            {subjects.length > 0 ? (
-              <div className="hidden h-full shrink-0 border-r border-border sm:block">
-                <SubjectPicker
-                  subjects={subjects}
-                  label={t('hero.subjectLabel')}
-                  allLabel={t('hero.allSubjects')}
-                />
-              </div>
-            ) : null}
-            <label htmlFor="landing-search" className="sr-only">
-              {t('hero.searchLabel')}
-            </label>
-            <Search aria-hidden="true" className="mx-3 size-5 shrink-0 text-text-muted" />
-            <RotatingSearchInput
-              id="landing-search"
-              name="q"
-              type="search"
-              required
-              maxLength={100}
-              enterKeyHint="search"
-              placeholder={t('hero.searchPlaceholder')}
-              clearLabel={t('hero.clear')}
-              examples={POPULAR_SEARCHES.map((item) =>
-                t('hero.tryTopic', { topic: item.label[lang] }),
-              )}
-              className="h-full min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="ml-1.5 inline-flex h-full shrink-0 items-center rounded-control bg-primary px-5 font-semibold text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-offset-2 md:px-6"
-            >
-              {t('hero.searchButton')}
-            </button>
-          </form>
-
-          <p className="motion-rise mt-4 flex flex-wrap justify-center gap-x-1.5 gap-y-1 text-sm text-text-muted [animation-delay:260ms]">
-            <span>{t('hero.popular')}</span>
-            {POPULAR_SEARCHES.map((item, index) => (
-              <span key={item.q}>
-                <Link
-                  href={{ pathname: '/search', query: { q: item.q } }}
-                  className="font-medium text-primary underline-offset-4 hover:text-primary-hover hover:underline"
-                >
-                  {item.label[lang]}
-                </Link>
-                {index < POPULAR_SEARCHES.length - 1 ? (
-                  <span aria-hidden="true" className="ml-1.5">
-                    ·
-                  </span>
-                ) : null}
-              </span>
-            ))}
-          </p>
-
-          {subjects.length > 0 ? (
-            <nav
-              aria-label={t('hero.subjects')}
-              className="motion-rise mt-6 [animation-delay:320ms]"
-            >
-              <ul className="flex flex-wrap justify-center gap-2">
-                {subjects.map((subject) => {
-                  const { icon: Icon } = subjectVisual(subject.code);
-                  return (
-                    <li key={subject.id}>
-                      <Link
-                        href={`/courses?subject=${String(subject.id)}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-medium text-text transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary-hover"
-                      >
-                        <Icon aria-hidden="true" className="size-4 text-primary" />
-                        {subjectName(subject, locale)}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
-          ) : null}
-
-          <p className="motion-rise mt-7 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[0.9375rem] text-text-muted [animation-delay:380ms]">
-            <span>{t('hero.newHere')}</span>
+          <p className="max-w-[42ch] text-base leading-relaxed md:text-[1.1875rem]">{t('lead')}</p>
+          <PathDrawing className="mx-auto w-52 md:hidden" />
+          <div className="flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:items-center md:mt-3">
+            <Button asChild size="lg" className="min-h-13 px-7 md:min-h-13">
+              <Link href="/register">{t('join')}</Link>
+            </Button>
             <Link
-              href="/register"
-              className="group inline-flex items-center gap-1 font-semibold text-primary hover:text-primary-hover"
+              href={freeLessonHref ?? routes.courses}
+              className="inline-flex min-h-11 items-center justify-center gap-2 font-medium underline underline-offset-4 hover:no-underline"
             >
-              {t('hero.register')}
-              <ArrowRight
-                aria-hidden="true"
-                className="size-4 transition-transform group-hover:translate-x-0.5"
-              />
+              {freeLessonHref ? <Play aria-hidden="true" className="size-4 fill-current" /> : null}
+              {freeLessonHref ? t('watchFree') : t('browse')}
             </Link>
-            <span aria-hidden="true" className="text-border-strong">
-              ·
-            </span>
-            <Link href="/courses" className="font-semibold text-primary hover:text-primary-hover">
-              {t('courses.browseAll')}
-            </Link>
-          </p>
-
-          <dl
-            aria-label={t('stats.label')}
-            className="motion-rise mt-12 grid w-full max-w-[760px] grid-cols-2 gap-y-4 rounded-[14px] border border-border bg-surface/70 py-4 [animation-delay:460ms] md:mt-14 md:grid-cols-4"
-          >
-            {LANDING_STATS.map((stat, index) => (
-              <div
-                key={stat.key}
-                className={
-                  index % 2 === 1
-                    ? 'flex flex-col-reverse items-center gap-0.5 border-l border-primary-soft px-4'
-                    : 'flex flex-col-reverse items-center gap-0.5 px-4 md:border-l md:border-primary-soft md:first:border-l-0'
-                }
-              >
-                <dt className="text-[13px] text-text-muted">{t(`stats.${stat.key}`)}</dt>
-                <dd className="text-2xl font-semibold tracking-[-0.02em] text-text" data-numeric>
-                  {format.number(stat.value)}
-                  {stat.plus ? '+' : ''}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          </div>
         </div>
-      </section>
-
-      <div className="bg-surface">
-        <div className="mx-auto max-w-[1200px] px-4 pt-4 pb-16 md:px-6 md:pb-24">
-          <ProductPreview />
+        <div className="hidden items-center justify-end gap-5 md:flex">
+          <PathDrawing className="w-full max-w-[25rem] min-w-0" />
+          {subjects.length > 0 ? (
+            <ul className="hidden shrink-0 flex-col gap-3 lg:flex">
+              {subjects.slice(0, CIRCLES).map((subject) => {
+                const name = subjectName(subject, locale);
+                return (
+                  <li key={subject.id}>
+                    <Link
+                      href={catalogueHref(routes.courses, { subjectId: subject.id })}
+                      aria-label={name}
+                      title={name}
+                      className="flex size-24 items-center justify-center overflow-hidden rounded-full bg-stage transition-transform duration-150 hover:scale-[1.04]"
+                    >
+                      {/* Small, so its lines are drawn thicker. */}
+                      <SubjectThumbnail
+                        subject={subject}
+                        seed={CIRCLE_SEED[subject.code] ?? 0}
+                        className="h-[5.625rem] w-40 max-w-none shrink-0 scale-[0.72] [&_*]:[stroke-width:6]"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
         </div>
       </div>
-    </>
+    </section>
   );
 }

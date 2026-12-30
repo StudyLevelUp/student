@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { ComingSoonRow } from '@/components/catalogue/coming-soon-row';
-import { SubjectTabs } from '@/components/catalogue/catalogue-controls';
+import { ActiveFilters, SubjectTabs } from '@/components/catalogue/catalogue-controls';
 import { CourseResults } from '@/components/catalogue/course-results';
 import { PageFrame, PageHeader } from '@/components/common/page';
 import { SearchForm, SearchFormFallback } from '@/components/layout/search-form';
@@ -34,7 +34,13 @@ export default async function CoursesPage({ searchParams }: PageProps<'/[locale]
     (
       await Promise.all(
         [undefined, ...subjectList.map((subject) => subject.id)].map(async (subjectId) => {
-          const result = await getCourses({ page: 1, sort: 'newest', subjectId }).catch(() => null);
+          const result = await getCourses({
+            page: 1,
+            sort: 'newest',
+            subjectId,
+            examYear: params.examYear,
+            medium: params.medium,
+          }).catch(() => null);
           return result ? [[String(subjectId ?? 'all'), result.meta.total] as const] : [];
         }),
       )
@@ -56,6 +62,7 @@ export default async function CoursesPage({ searchParams }: PageProps<'/[locale]
         {subjectList.length > 0 ? (
           <SubjectTabs subjects={subjectList} counts={counts} params={params} pathname="/courses" />
         ) : null}
+        <ActiveFilters params={params} pathname="/courses" />
         <CourseResults
           page={page}
           params={params}

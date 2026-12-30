@@ -8,17 +8,7 @@ import { HomeGreeting } from '@/components/catalogue/home-greeting';
 import { QuoteBanner } from '@/components/catalogue/quote-banner';
 import { PageFrame, sectionLink } from '@/components/common/page';
 import { Section } from '@/components/common/section';
-import { HowItWorks } from '@/components/landing/how-it-works';
-import { LandingHero } from '@/components/landing/landing-hero';
-import { StudentReviews } from '@/components/landing/student-reviews';
-import {
-  ClosingCta,
-  FaqSection,
-  FeatureRows,
-  SubjectsSection,
-  TopCoursesSection,
-  TrustSection,
-} from '@/components/landing/landing-sections';
+import { Landing } from '@/components/landing/landing';
 import { Link } from '@/i18n/navigation';
 import { routes } from '@/lib/routes';
 import { getComingSoon, getCourses, getQuotes, getSubjects } from '@/lib/server-api';
@@ -36,30 +26,6 @@ export async function generateMetadata(): Promise<Metadata> {
   }
   const t = await getTranslations('landing');
   return { title: { absolute: t('metaTitle') }, description: t('metaDescription') };
-}
-
-/** Guests: what eLearner is, a working search and real courses, then sign-up. */
-async function Landing() {
-  const [subjects, courses] = await Promise.allSettled([
-    getSubjects(),
-    getCourses({ page: 1, sort: 'rating' }),
-  ]);
-  const subjectList = valueOr(subjects, []);
-  const topCourses = valueOr(courses, null)?.items ?? [];
-  return (
-    // The closing band meets the footer, without the gap other pages keep above it.
-    <div className="-mb-14 bg-surface">
-      <LandingHero subjects={subjectList} />
-      <SubjectsSection subjects={subjectList} />
-      <FeatureRows courses={topCourses} />
-      <HowItWorks />
-      <TopCoursesSection courses={topCourses} />
-      <StudentReviews courses={topCourses} />
-      <TrustSection />
-      <FaqSection />
-      <ClosingCta />
-    </div>
-  );
 }
 
 const NEW_COURSES = 3;

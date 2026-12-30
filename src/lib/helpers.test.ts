@@ -18,6 +18,15 @@ describe('catalogue params', () => {
       page: 1,
     });
   });
+  it('reads and writes the exam year and medium', () => {
+    const params = parseCatalogueParams({ year: '2027', medium: 'sinhala' });
+    expect(params).toMatchObject({ examYear: 2027, medium: 'SINHALA' });
+    expect(catalogueHref('/courses', params)).toBe('/courses?year=2027&medium=sinhala');
+    expect(parseCatalogueParams({ year: '1999', medium: 'french' })).toMatchObject({
+      examYear: undefined,
+      medium: undefined,
+    });
+  });
   it('leaves defaults out of links', () => {
     expect(catalogueHref('/', { sort: 'newest', page: 1 })).toBe('/');
     expect(catalogueHref('/search', { q: 'චලිතය', subjectId: 1, sort: 'rating', page: 2 })).toBe(

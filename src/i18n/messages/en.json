@@ -215,7 +215,8 @@
     "previousPage": "Previous",
     "nextPage": "Next",
     "pageOf": "Page {page} of {total}",
-    "loadError": "We couldn't load the courses."
+    "loadError": "We couldn't load the courses.",
+    "removeFilter": "Remove filter: {filter}"
   },
   "search": {
     "metaTitle": "Search",
@@ -2090,141 +2091,85 @@
     "metaTitle": "eLearner: A/L video lessons and past-paper practice",
     "metaDescription": "Learn A/L from verified Sri Lankan teachers through clear video lessons. Practise with past-paper questions after every lesson and track your progress through the syllabus.",
     "hero": {
-      "title": "Your path to <em>university</em> starts here.",
-      "lead": "Learn from verified Sri Lankan teachers through clear video lessons. Practise with past-paper questions after every lesson and track your progress through the syllabus.",
-      "searchLabel": "Find a course",
-      "searchPlaceholder": "Try “Newton's laws” or “differentiation”",
-      "searchButton": "Search",
-      "subjects": "Browse by subject",
-      "register": "Create a free account",
-      "or": "or",
-      "popular": "Popular:",
-      "subjectLabel": "Subject",
-      "allSubjects": "All subjects",
-      "newHere": "New to eLearner?",
-      "tryTopic": "Try “{topic}”",
-      "clear": "Clear search"
+      "title": "Your path to university starts here.",
+      "lead": "A/L video lessons from checked Sri Lankan teachers, with real past-paper questions in every lesson.",
+      "join": "Join for free",
+      "watchFree": "Watch a free lesson",
+      "browse": "Browse courses"
     },
-    "stats": {
-      "label": "eLearner in numbers",
-      "students": "students learning",
-      "lessons": "video lessons",
-      "questions": "past-paper questions",
-      "teachers": "verified teachers"
-    },
-    "how": {
-      "title": "How eLearner works",
-      "lead": "Three steps for every lesson: the same rhythm a good teacher follows in class.",
-      "sample": "Sample",
-      "stepsLabel": "Steps",
-      "watch": {
-        "title": "Watch the lesson",
-        "text": "Short, focused videos that follow the syllabus. Pause, slow down, rewatch, or jump to the part you need."
-      },
-      "practise": {
-        "title": "Practise with past-paper questions",
-        "text": "Answer exam-style questions right after the lesson and see the worked answer straight away."
-      },
-      "track": {
-        "title": "See your progress",
-        "text": "Know what you have finished, what you passed and which areas to revise before the exam."
-      },
-      "demo": {
-        "course": "Mechanics · A/L Physics",
-        "lesson1": "Lesson 1: Displacement, velocity and acceleration",
-        "lesson2": "Lesson 2: Equations of motion",
-        "lesson3": "Lesson 3: Force and acceleration",
-        "lesson4": "Lesson 4: Momentum",
-        "nowPlaying": "Now playing",
-        "time": "12:40 / 28:00",
-        "question": "A 2 kg block accelerates at 3 m s⁻². What is the resultant force on it?",
-        "questionOf": "Question 2 of 10",
-        "pick": "Pick an answer to check it.",
-        "correct": "Correct.",
-        "wrong": "Not quite. The answer is C.",
-        "explanation": "F = ma = 2 kg × 3 m s⁻² = 6 N",
-        "tryAgain": "Try again",
-        "progressTitle": "Your progress",
-        "courseProgress": "Course progress",
-        "unit1": "Kinematics",
-        "unit2": "Newton's laws",
-        "unit3": "Momentum",
-        "quiz": "Required quiz",
-        "quizPassed": "Passed · 85%",
-        "revise": "Revise next",
-        "reviseTopic": "Projectile motion"
-      }
-    },
-    "subjects": {
-      "title": "Choose your subject",
-      "lead": "Courses for the A/L, taught in Sinhala and English medium.",
-      "view": "View courses",
-      "strip": "Courses for the Sri Lankan A/L syllabus"
+    "exam": {
+      "title": "Find courses for your exam"
     },
     "courses": {
-      "title": "Start with a top-rated course",
-      "browseAll": "Browse all courses"
+      "title": "Courses",
+      "seeAll": "See all courses",
+      "earlier": "Earlier courses",
+      "more": "More courses"
     },
-    "trust": {
-      "title": "Made for the Sri Lankan A/L",
-      "verifiedTitle": "Verified teachers",
-      "verifiedText": "Every teacher's degrees and teaching experience are checked by the eLearner team before their course goes live.",
-      "syllabusTitle": "Follows the syllabus",
-      "syllabusText": "Units and topics are mapped to the A/L syllabus, so you always know where a lesson fits.",
-      "languageTitle": "Sinhala first",
-      "languageText": "Learn in Sinhala or English medium, with the whole site in your language.",
-      "phoneTitle": "Works on your phone",
-      "phoneText": "Video adapts to your connection, and you pick up exactly where you stopped."
+    "features": {
+      "questionTitle": "The exam question, inside the lesson",
+      "questionText": "The teacher explains an idea. Then the past-paper question on it appears beside the video. Answer it, and see why. Try this one.",
+      "frame": "Lesson frame: a 2 kilogram block pushed to the right, with an acceleration of 3 metres per second squared",
+      "progressTitle": "Always know what to do next",
+      "progressText": "See what you finished in every unit, how you did in each quiz, and which topics to revise before the exam.",
+      "sampleCourse": "Combined Maths: Mechanics",
+      "unit1": "Linear motion",
+      "unit2": "Motion in a plane",
+      "unit3": "Newton's laws",
+      "lessonsDone": "{done} of {total} lessons",
+      "quizPassed": "Quiz passed",
+      "revise": "Revise next",
+      "reviseTopic": "Projectile motion",
+      "reviseWhy": "2 questions wrong",
+      "languageTitle": "In your language, on your phone",
+      "languageText": "The whole site works in Sinhala and English. Stop on your phone, and carry on from the same place on a computer."
+    },
+    "question": {
+      "text": "A 2 kg block accelerates at 3 m s⁻². What is the resultant force on it?",
+      "answers": "Answers",
+      "pick": "Pick an answer to check it.",
+      "correct": "Correct.",
+      "wrong": "Not quite, it is C.",
+      "tryAgain": "Try again"
+    },
+    "reviews": {
+      "title": "What students say",
+      "text": "Only students who joined a course can review it."
+    },
+    "join": {
+      "title": "How to join a course",
+      "browse": "Browse courses",
+      "chooseTitle": "Choose a course",
+      "chooseText": "Pick your subject and exam year. You see every lesson and the price before you join.",
+      "watchTitle": "Watch a free lesson",
+      "watchText": "See how the teacher explains. You don't need an account for this.",
+      "joinTitle": "Join the course",
+      "joinText": "Free courses open at once. For a paid course, place an order and email us its number. You pay once, not every month.",
+      "learnTitle": "Start learning",
+      "learnText": "Your course is in My courses, with your progress and the topics to revise."
     },
     "faq": {
       "title": "Questions students ask",
       "freeQ": "Is eLearner free?",
-      "freeA": "Yes. Every course is free during the pilot. No card or payment details are needed.",
+      "freeA": "Some courses are free and some have a price. You see the price before you join, and you pay once.",
       "accountQ": "Do I need an account?",
-      "accountA": "You can browse courses and watch free preview lessons without one. Create a free account to enrol, track your progress and take quizzes.",
+      "accountA": "You can look at courses and watch free lessons without one. Create an account to join a course and take quizzes.",
       "subjectsQ": "Which subjects are there?",
-      "subjectsA": "Courses are listed by subject on the courses page. New courses are added as verified teachers publish them.",
+      "subjectsA": "{subjects} now. New courses are added as teachers finish them.",
       "teachersQ": "Who are the teachers?",
-      "teachersA": "Experienced Sri Lankan A/L teachers. You can read each teacher's profile and checked qualifications before you enrol.",
+      "teachersA": "Experienced A/L teachers from Sri Lanka. Each has a page with checked qualifications.",
       "deviceQ": "Can I study on my phone?",
-      "deviceA": "Yes. eLearner works in the browser on phones, tablets and computers. There is nothing to install."
+      "deviceA": "Yes. It works in the browser on phones, tablets and computers. There is nothing to install."
     },
-    "cta": {
-      "title": "Your next lesson is free.",
-      "text": "Create an account in a minute and start from where your class is.",
-      "register": "Create a free account",
-      "browse": "Browse courses"
+    "closing": {
+      "title": "Your next lesson is waiting.",
+      "register": "Create a free account"
     },
-    "preview": {
-      "label": "A lesson on eLearner",
-      "course": "Mechanics",
-      "focus": "Focus mode",
-      "complete": "Mark complete",
-      "tag": "Past-paper question",
-      "appears": "Shows at 12:00",
-      "content": "Course content",
-      "progress": "2 of 4 done",
-      "quiz": "Course quiz · 10 questions"
-    },
-    "features": {
-      "pastPaperTitle": "Past-paper questions, right where they’re taught",
-      "pastPaperText": "As the lesson plays, the real exam question on that idea appears beside the video, with a button that jumps to the teacher’s explanation.",
-      "pastPaperLink": "See how a lesson works",
-      "syllabusTitle": "Always know where you stand in the syllabus",
-      "syllabusLink": "Browse courses by subject",
-      "teachersTitle": "Taught by teachers we’ve checked",
-      "teachersLink": "See top-rated courses",
-      "done": "Done",
-      "inProgress": "In progress",
-      "notStarted": "Not started",
-      "rating": "{rating} from {count, plural, one {# review} other {# reviews}}",
-      "noRating": "New teacher"
-    },
-    "reviews": {
-      "title": "What students say",
-      "average": "Average from {count, plural, one {# review} other {# reviews}}",
-      "text": "Written by students on eLearner courses. Only students who joined a course can review it.",
-      "stars": "{rating} out of 5 stars"
+    "footer": {
+      "about": "A/L video lessons from checked Sri Lankan teachers, in Sinhala and English medium.",
+      "subjects": "Subjects",
+      "allCourses": "All courses",
+      "start": "Get started"
     }
   },
   "admin": {
