@@ -40,8 +40,7 @@
     "account": "Account menu",
     "signedInAs": "Signed in as {name}",
     "feedback": "Send feedback",
-    "orders": "My orders",
-    "searchShortcut": "Press / to search"
+    "orders": "My orders"
   },
   "system": {
     "title": "System check",

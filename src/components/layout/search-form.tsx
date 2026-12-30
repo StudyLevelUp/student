@@ -104,15 +104,8 @@ function SearchFormView({
         enterKeyHint="search"
         maxLength={100}
         aria-keyshortcuts="/"
-        className="peer min-h-11 w-full rounded-control border border-border-strong bg-background pr-10 pl-10 text-base text-text transition-colors placeholder:text-text-muted hover:border-text-muted focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-primary/25 md:text-sm"
+        className="min-h-11 w-full rounded-control border border-border-strong bg-background pr-3 pl-10 text-base text-text transition-colors placeholder:text-text-muted hover:border-text-muted focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-primary/25 md:text-sm"
       />
-      <kbd
-        aria-hidden="true"
-        title={t('searchShortcut')}
-        className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-inner border border-border bg-surface px-1.5 font-sans text-xs leading-5 text-text-muted peer-focus-visible:hidden lg:block"
-      >
-        /
-      </kbd>
     </form>
   );
 }
