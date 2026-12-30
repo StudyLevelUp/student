@@ -6,7 +6,7 @@ import type { LessonDetailDto, LessonProgressDto } from '@/api/lessons';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Dialog, DialogContent, DialogTitle } from '@/ui/components/dialog';
-import { Spinner } from '@/ui/components/spinner';
+import { LoadingState } from '@/ui/components/spinner';
 import { EmptyState, ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
@@ -129,9 +129,8 @@ export function LessonPlayer({ courseId, lessonId }: { courseId: string; lessonI
 
   if (!outline.data || !lesson.data) {
     return (
-      <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24">
-        <Spinner className="size-8" />
-        <span className="text-text-muted">{tc('loading')}</span>
+      <div className="flex flex-1 items-center justify-center py-24">
+        <LoadingState label={tc('loading')} />
       </div>
     );
   }

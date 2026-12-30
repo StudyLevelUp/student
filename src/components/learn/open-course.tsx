@@ -3,7 +3,7 @@
 import { isApiError } from '@/api/core';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
-import { Spinner } from '@/ui/components/spinner';
+import { LoadingState } from '@/ui/components/spinner';
 import { EmptyState, ErrorState } from '@/ui/components/states';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -79,9 +79,8 @@ export function OpenCourse({ courseId }: { courseId: string }) {
   }
 
   return (
-    <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24">
-      <Spinner className="size-8" />
-      <span className="text-text-muted">{tc('loading')}</span>
+    <div className="flex flex-1 items-center justify-center py-24">
+      <LoadingState label={tc('loading')} />
     </div>
   );
 }

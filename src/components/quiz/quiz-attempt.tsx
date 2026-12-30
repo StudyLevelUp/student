@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/ui/components/dialog';
-import { Spinner } from '@/ui/components/spinner';
+import { LoadingState } from '@/ui/components/spinner';
 import { ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
@@ -66,9 +66,8 @@ export function QuizAttempt({ attemptId }: { attemptId: string }) {
     );
   }
   return (
-    <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24">
-      <Spinner className="size-8" />
-      <span className="text-text-muted">{tc('loading')}</span>
+    <div className="flex flex-1 items-center justify-center py-24">
+      <LoadingState label={tc('loading')} />
     </div>
   );
 }
@@ -512,12 +511,8 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
       </Dialog>
 
       {submitting ? (
-        <div
-          role="status"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-background/80"
-        >
-          <Spinner className="size-8" />
-          {t('submitting')}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/90">
+          <LoadingState label={t('submitting')} />
         </div>
       ) : null}
     </div>

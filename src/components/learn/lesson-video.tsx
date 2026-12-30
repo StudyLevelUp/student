@@ -3,7 +3,7 @@
 import { isApiError } from '@/api/core';
 import { Button } from '@/ui/components/button';
 import { HlsVideo, type HlsControls } from '@/ui/components/hls-video';
-import { Spinner } from '@/ui/components/spinner';
+import { LoadingState, Spinner } from '@/ui/components/spinner';
 import { useQuery } from '@tanstack/react-query';
 import { VideoOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -94,9 +94,8 @@ export function LessonVideo({
 
   if (playback.isPending || (playback.isFetching && renewals > 0 && !failed)) {
     return (
-      <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-stage text-on-primary">
-        <Spinner className="size-8" />
-        {renewals > 0 ? <span role="status">{t('reconnecting')}</span> : null}
+      <div className="flex aspect-video w-full items-center justify-center bg-stage text-on-primary">
+        {renewals > 0 ? <LoadingState label={t('reconnecting')} /> : <Spinner className="size-8" />}
       </div>
     );
   }
