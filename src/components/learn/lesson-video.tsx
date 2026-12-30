@@ -103,7 +103,7 @@ export function LessonVideo({
 
   if (playback.isError && isApiError(playback.error, 'VIDEO_NOT_READY')) {
     return (
-      <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-surface-muted px-6 text-center text-text-muted">
+      <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-stage px-6 text-center text-on-primary">
         <VideoOff aria-hidden="true" className="size-10" />
         {t('noVideo')}
       </div>

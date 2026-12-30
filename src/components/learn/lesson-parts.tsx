@@ -3,17 +3,21 @@
 import type { LessonDetailDto } from '@/api/lessons';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/components/dialog';
-import { cn } from '@/ui/lib/utils';
-import { Check, CircleCheck, ClipboardCheck, Play, RotateCcw } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/ui/components/dialog';
+import { Check, Play } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { rowsBox } from '@/components/common/page';
 import { routes } from '@/lib/routes';
 
-const card = 'rounded-card border border-border bg-surface';
-
 /** The quizzes attached to this lesson. */
-export function CheckYourselfCard({
+export function LessonQuizzes({
   courseId,
   quizzes,
 }: {
@@ -23,24 +27,21 @@ export function CheckYourselfCard({
   const t = useTranslations('player');
   if (quizzes.length === 0) return null;
   return (
-    <section className={cn(card, 'flex flex-col gap-3 px-4 py-4')}>
-      <h2 className="flex items-center gap-2.5 text-sm font-semibold">
-        <span className="flex size-8 items-center justify-center rounded-control bg-accent-soft text-accent-dark">
-          <ClipboardCheck aria-hidden="true" className="size-4" />
-        </span>
+    <section aria-labelledby="lesson-quizzes" className="flex flex-col gap-3">
+      <h2 id="lesson-quizzes" className="text-[1.0625rem] font-semibold">
         {t('checkYourself')}
       </h2>
-      <ul className="flex flex-col gap-3">
+      <ul className={rowsBox}>
         {quizzes.map((quiz) => (
-          <li key={quiz.id} className="flex flex-col gap-2">
-            <div className="flex flex-col">
-              <span className="text-sm leading-snug">{quiz.title}</span>
-              <span className="text-xs text-text-muted">
+          <li key={quiz.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3.5">
+            <span className="flex min-w-0 flex-1 basis-48 flex-col">
+              <span className="text-ui font-semibold">{quiz.title}</span>
+              <span className="text-sm text-text-muted">
                 {t('quizQuestions', { count: quiz.questionCount })}
-                {quiz.isRequired ? ` · ${t('quizRequired')}` : ''}
+                {quiz.isRequired ? `, ${t('quizRequired')}` : ''}
               </span>
-            </div>
-            <Button asChild variant="outline" size="sm" className="self-start">
+            </span>
+            <Button asChild variant="outline">
               <Link href={routes.quiz(courseId, quiz.id)}>{t('startQuiz')}</Link>
             </Button>
           </li>
@@ -52,7 +53,7 @@ export function CheckYourselfCard({
 
 function Key({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-b-2 border-border-strong bg-surface px-1.5 font-sans text-xs font-medium text-text">
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-inner border border-border-strong bg-surface px-1.5 font-mono text-xs text-text">
       {children}
     </kbd>
   );
@@ -82,8 +83,10 @@ export function ShortcutsDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent closeLabel={tc('close')} className="sm:max-w-md">
-        <DialogTitle className="pr-10">{t('shortcuts')}</DialogTitle>
-        <DialogDescription className="mt-1">{t('shortcutsHint')}</DialogDescription>
+        <DialogHeader>
+          <DialogTitle>{t('shortcuts')}</DialogTitle>
+          <DialogDescription>{t('shortcutsHint')}</DialogDescription>
+        </DialogHeader>
         <dl className="mt-4 flex flex-col divide-y divide-border">
           {SHORTCUTS.map(([name, keys]) => (
             <div key={name} className="flex items-center justify-between gap-4 py-2.5">
@@ -149,82 +152,49 @@ export function LessonEnd({
     if (nextHref && left === 0) router.push(nextHref);
   }, [left, nextHref, router]);
 
-  const radius = 19;
-  const circumference = 2 * Math.PI * radius;
+  const quietLink =
+    'inline-flex min-h-11 items-center underline underline-offset-4 hover:no-underline focus-visible:outline-white';
 
   return (
-    <div className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-stage/85 p-4 text-white backdrop-blur-[2px]">
-      <div className="flex w-full max-w-lg flex-col items-center gap-2 text-center md:gap-3">
-        <span
-          className={cn(
-            'hidden size-14 items-center justify-center rounded-full sm:flex',
-            completed ? 'bg-success' : 'bg-white/15',
-          )}
-        >
-          <Check aria-hidden="true" className="size-7" strokeWidth={3} />
-        </span>
-        <h2 className="text-lg font-semibold text-white md:text-2xl">
-          {nextHref || !completed
-            ? completed
-              ? t('end.completeTitle')
-              : t('end.endTitle')
-            : t('end.courseEndTitle')}
-        </h2>
-        <p className="text-sm text-white/75 md:text-[0.9375rem]">
-          {completed
-            ? t('end.savedText', { completed: lessonsCompleted, total: lessonsTotal })
-            : t('end.notSavedText')}
-        </p>
+    <div className="absolute inset-0 z-20 flex items-center justify-center overflow-y-auto bg-stage/95 p-4 text-white">
+      <div className="flex w-full max-w-lg flex-col gap-3 md:gap-5">
+        <div>
+          <h2 className="flex items-center gap-2.5 text-lg font-semibold tracking-[-0.02em] md:text-[1.625rem]">
+            {completed ? (
+              <Check aria-hidden="true" className="size-6 text-highlight" strokeWidth={3} />
+            ) : null}
+            {nextHref || !completed
+              ? completed
+                ? t('end.completeTitle')
+                : t('end.endTitle')
+              : t('end.courseEndTitle')}
+          </h2>
+          <p className="text-sm text-white/75 md:text-ui">
+            {completed
+              ? t('end.savedText', { completed: lessonsCompleted, total: lessonsTotal })
+              : t('end.notSavedText')}
+          </p>
+        </div>
         {!completed ? (
-          <Button size="sm" variant="secondary" onClick={onMarkComplete}>
-            <CircleCheck aria-hidden="true" className="size-4" />
+          <Button
+            variant="outline"
+            className="self-start border-white/50 bg-transparent text-white hover:bg-white/10"
+            onClick={onMarkComplete}
+          >
+            <Check aria-hidden="true" className="size-4" />
             {t('markComplete')}
           </Button>
         ) : null}
 
         {nextHref && nextTitle ? (
-          <div className="mt-1 flex w-full items-center gap-3 rounded-card border border-white/15 bg-white/[0.08] px-3 py-3 text-left md:px-4">
-            <span className="relative hidden size-11 shrink-0 sm:block" aria-hidden="true">
-              <svg viewBox="0 0 44 44" className="size-11 -rotate-90">
-                <circle
-                  cx="22"
-                  cy="22"
-                  r={radius}
-                  fill="none"
-                  stroke="rgb(255 255 255 / 0.2)"
-                  strokeWidth="3"
-                />
-                <circle
-                  cx="22"
-                  cy="22"
-                  r={radius}
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={circumference * (left / COUNTDOWN_SECONDS)}
-                  className="transition-[stroke-dashoffset] duration-1000 ease-linear"
-                />
-              </svg>
-              <b className="absolute inset-0 flex items-center justify-center text-sm tabular-nums">
-                {left}
-              </b>
-            </span>
+          <div className="flex items-center gap-4 border-y border-white/20 py-3 md:py-4">
             <span className="flex min-w-0 flex-1 flex-col">
-              <span aria-live="polite" className="text-xs text-white/65">
+              <span aria-live="polite" className="text-sm text-white/75">
                 {t('end.upNextIn', { seconds: left })}
               </span>
-              <span className="truncate text-sm font-semibold md:text-[0.9375rem]">
-                {nextTitle}
-              </span>
+              <span className="truncate font-semibold">{nextTitle}</span>
             </span>
-            <Button
-              asChild
-              size="sm"
-              variant="outline"
-              className="border-white bg-white text-text hover:bg-white/90"
-            >
+            <Button asChild variant="highlight">
               <Link href={nextHref}>
                 <Play aria-hidden="true" className="size-4" fill="currentColor" />
                 {t('end.playNow')}
@@ -233,32 +203,24 @@ export function LessonEnd({
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm font-semibold">
+        <div className="flex flex-wrap items-center gap-x-6 text-sm font-medium">
           {nextHref ? (
-            <button type="button" onClick={onStay} className="min-h-9 hover:underline">
+            <button type="button" onClick={onStay} className={quietLink}>
               {t('end.stay')}
             </button>
           ) : (
-            <button
-              type="button"
-              onClick={onReplay}
-              className="inline-flex min-h-9 items-center gap-1.5 hover:underline"
-            >
-              <RotateCcw aria-hidden="true" className="size-4" />
+            <button type="button" onClick={onReplay} className={quietLink}>
               {t('end.watchAgain')}
             </button>
           )}
           {quiz ? (
-            <Link
-              href={routes.quiz(courseId, quiz.id)}
-              className="min-h-9 content-center text-[#f4d27a] hover:underline"
-            >
+            <Link href={routes.quiz(courseId, quiz.id)} className={quietLink}>
               {t('end.checkFirst', { count: quiz.questionCount })}
             </Link>
           ) : null}
           {!nextHref ? (
-            <Link href={routes.myCourses} className="min-h-9 content-center hover:underline">
-              {t('backToCourses')}
+            <Link href={routes.courseProgress(courseId)} className={quietLink}>
+              {t('seeProgress')}
             </Link>
           ) : null}
         </div>

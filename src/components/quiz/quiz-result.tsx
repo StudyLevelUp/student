@@ -3,44 +3,23 @@
 import { isApiError } from '@/api/core';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
-import { ProgressRing } from '@/ui/components/progress-ring';
 import { Skeleton } from '@/ui/components/skeleton';
 import { ErrorState } from '@/ui/components/states';
 import { cn } from '@/ui/lib/utils';
-import {
-  ChevronLeft,
-  ChevronRight,
-  ListChecks,
-  PartyPopper,
-  PlayCircle,
-  RotateCcw,
-} from 'lucide-react';
+import { Play } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
+import { PageHeader, rowsBox } from '@/components/common/page';
+import { Section } from '@/components/common/section';
 import { ReviewPrompt } from '@/components/review/review-dialog';
 import { routes } from '@/lib/routes';
 import {
   useAttemptReview,
+  useCourseOutline,
   useQuizAttempts,
   useQuizOverview,
   useStartAttempt,
 } from './quiz-queries';
-
-function Stat({ value, label, tone }: { value: string; label: string; tone?: 'success' }) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-control bg-surface-muted px-4 py-3">
-      <span
-        className={cn(
-          'text-lg font-semibold tabular-nums',
-          tone === 'success' ? 'text-success' : 'text-text',
-        )}
-      >
-        {value}
-      </span>
-      <span className="text-sm text-text-muted">{label}</span>
-    </div>
-  );
-}
 
 /** Quiz result (S-QZ-04..08): calm celebration, or encouragement with lessons to revise. */
 export function QuizResult({ attemptId }: { attemptId: string }) {
@@ -51,6 +30,7 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
   const review = useAttemptReview(attemptId);
   const result = review.data?.result;
   const overview = useQuizOverview(result?.quizId);
+  const outline = useCourseOutline(overview.data?.courseId ?? '');
   const attempts = useQuizAttempts(result?.quizId ?? '');
   const retry = useStartAttempt(result?.quizId ?? '');
   const notSubmitted = isApiError(review.error, 'QUIZ_ATTEMPT_NOT_SUBMITTED');
@@ -69,9 +49,9 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
   }
   if (!result || !review.data) {
     return (
-      <div className="flex flex-col gap-4" role="status" aria-label={tc('loading')}>
-        <Skeleton className="h-5 w-48" />
-        <Skeleton className="h-72 w-full rounded-card" />
+      <div className="flex flex-col gap-8" role="status" aria-label={tc('loading')}>
+        <Skeleton className="h-16 w-1/2" />
+        <Skeleton className="h-46 w-full rounded-card" />
       </div>
     );
   }
@@ -87,201 +67,202 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
         !item.isOpen && item.scorePercent !== null && item.attemptNumber < result.attemptNumber,
     )
     .sort((a, b) => b.attemptNumber - a.attemptNumber)[0];
-  const change = previous ? percent - Math.round(previous.scorePercent ?? 0) : null;
+  const last = previous ? Math.round(previous.scorePercent ?? 0) : null;
 
-  // Wrong answers per suggested lesson, from the answers.
+  // Wrong answers per lesson, from the answers.
   const wrongByLesson = new Map<string, number>();
+  const wrongLessons = new Map<string, { id: string; title: string }>();
   for (const question of review.data.questions) {
     if (!question.isCorrect && question.reviewLesson) {
       const id = question.reviewLesson.id;
       wrongByLesson.set(id, (wrongByLesson.get(id) ?? 0) + 1);
+      wrongLessons.set(id, question.reviewLesson);
     }
   }
 
+  // The API suggests lessons only when the quiz was not passed.
+  const revise =
+    result.suggestedLessons.length > 0 ? result.suggestedLessons : [...wrongLessons.values()];
+  const wrongTotal = result.questionCount - result.correctCount;
   const seeAnswers = (
-    <Button asChild size="lg" variant="outline">
-      <Link href={routes.attemptReview(attemptId)}>
-        <ListChecks aria-hidden="true" className="size-5" />
-        {t('seeAnswers')}
-      </Link>
+    <Button asChild variant={passed ? 'primary' : 'outline'}>
+      <Link href={routes.attemptReview(attemptId)}>{t('seeAnswers')}</Link>
     </Button>
   );
+  const tryAgain = (
+    <Button
+      variant={passed ? 'outline' : 'primary'}
+      className={cn(passed && 'border-text bg-transparent hover:bg-highlight-hover')}
+      loading={retry.isPending}
+      disabled={!result.quizId}
+      onClick={() => {
+        retry.mutate();
+      }}
+    >
+      {t('retry')}
+    </Button>
+  );
+  const finished = passed && result.courseCompleted && courseId !== null;
 
   return (
-    <div className="flex flex-col gap-6">
-      {courseId ? (
-        <Link
-          href={routes.quiz(courseId, result.quizId)}
-          className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-text hover:text-primary"
-        >
-          <ChevronLeft aria-hidden="true" className="size-4" />
-          {overview.data?.title}
-        </Link>
-      ) : null}
+    <>
+      <PageHeader
+        back={
+          courseId
+            ? {
+                href: routes.courseProgress(courseId),
+                label: outline.data?.title ?? t('backToCourse'),
+              }
+            : undefined
+        }
+        title={overview.data?.title ?? t('resultTitle')}
+        description={
+          <>
+            {t('attemptRow', { number: result.attemptNumber })},{' '}
+            <time dateTime={result.submittedAt}>
+              {format.dateTime(new Date(result.submittedAt), { dateStyle: 'long' })}
+            </time>
+          </>
+        }
+      />
 
-      <section className="overflow-hidden rounded-card border border-border bg-surface shadow-soft">
-        <h1 className="sr-only">{t('resultTitle')}</h1>
-        <div
-          className={cn(
-            'grid items-center gap-6 p-6 text-center md:grid-cols-[auto_minmax(0,1fr)] md:gap-9 md:p-8 md:text-left',
-            passed && 'bg-gradient-to-b from-accent-soft/60 to-surface to-60%',
-          )}
+      <section
+        className={cn(
+          'grid items-center gap-x-12 gap-y-5 rounded-card p-5 md:grid-cols-[auto_minmax(0,1fr)] md:p-9 lg:grid-cols-[auto_minmax(0,1fr)_auto]',
+          passed ? 'bg-highlight' : 'border border-border bg-surface',
+        )}
+      >
+        <p
+          aria-label={t('scoreLabel', { percent })}
+          className="text-[4.5rem] leading-none font-semibold tracking-[-0.055em] md:text-[7rem]"
+          data-numeric
         >
-          <ProgressRing
-            value={percent}
-            size={176}
-            tone={passed ? 'accent' : 'primary'}
-            label={t('scoreLabel', { percent })}
-            className="mx-auto"
-          >
-            <span className="text-4xl font-bold tabular-nums">{percent}%</span>
-            <span className="text-sm text-text-muted">
-              {t('correctOf', { correct: result.correctCount, total: result.questionCount })}
-            </span>
-          </ProgressRing>
-
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <p className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
-                {t('attemptRow', { number: result.attemptNumber })} ·{' '}
-                <time dateTime={result.submittedAt}>
-                  {format.dateTime(new Date(result.submittedAt), { dateStyle: 'medium' })}
-                </time>
-              </p>
-              <p className="text-2xl font-bold md:text-3xl">
-                {passed ? t('youPassed') : t('almostThere')}
-              </p>
-              <p className="text-text-muted">
-                {passed
-                  ? t('passedResultText', { pass: result.passMarkPercent })
-                  : t('notPassedResultText', { percent, pass: result.passMarkPercent })}
-              </p>
+          {percent}%
+        </p>
+        <div className="flex max-w-lg flex-col gap-1">
+          <h2 className="text-2xl leading-tight font-semibold tracking-[-0.025em] md:text-[1.75rem]">
+            {passed ? t('youPassed') : t('almostThere')}
+          </h2>
+          <p className="text-ui">
+            {t('correctOf', { correct: result.correctCount, total: result.questionCount })}.
+            {last === null ? null : ` ${t('lastScore', { score: last })}`}
+          </p>
+          <div className="mt-3">
+            <div
+              aria-hidden="true"
+              className={cn('relative h-2.5 rounded-full', passed ? 'bg-text/20' : 'bg-track')}
+            >
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-primary"
+                style={{ width: `${String(Math.min(100, percent))}%` }}
+              />
+              <span
+                className={cn(
+                  'absolute -inset-y-1.5 w-1.5 -translate-x-1/2 border-x-2 bg-text',
+                  passed ? 'border-highlight' : 'border-surface',
+                )}
+                style={{ left: `${String(result.passMarkPercent)}%` }}
+              />
             </div>
-            <div className="grid grid-cols-3 gap-2 text-left md:gap-3">
-              <Stat value={`${String(percent)}%`} label={t('statScore')} />
-              <Stat value={`${String(result.passMarkPercent)}%`} label={t('statPass')} />
-              {change === null ? (
-                <Stat
-                  value={`${String(result.correctCount)} / ${String(result.questionCount)}`}
-                  label={t('statCorrect')}
-                />
-              ) : change > 0 ? (
-                <Stat value={`+${String(change)}%`} label={t('statBetter')} tone="success" />
-              ) : change === 0 ? (
-                <Stat value="=" label={t('statSame')} />
-              ) : (
-                <Stat value={`${String(change)}%`} label={t('statLower')} />
-              )}
+            {/* Under its mark, but never past the end of the bar. */}
+            <div className="mt-2.5 flex text-sm">
+              <span
+                aria-hidden="true"
+                style={{ flexGrow: result.passMarkPercent, flexBasis: 0 }}
+                className="min-w-0"
+              />
+              <span className="-ml-12 whitespace-nowrap">
+                {t('passMarkShort', { percent: result.passMarkPercent })}
+              </span>
+              <span
+                aria-hidden="true"
+                style={{ flexGrow: 100 - result.passMarkPercent, flexBasis: 0 }}
+                className="min-w-0"
+              />
             </div>
           </div>
+          {!passed ? (
+            <p className="mt-1 text-ui text-text-muted">{t('notPassedResultText')}</p>
+          ) : null}
         </div>
-
-        {passed && result.courseCompleted && courseId ? (
-          <div className="mx-6 mb-6 flex flex-col gap-3 rounded-card bg-success-soft px-5 py-4 md:mx-8 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-col gap-0.5">
-              <p className="inline-flex items-center gap-2 font-semibold text-success">
-                <PartyPopper aria-hidden="true" className="size-5" />
-                {t('courseCompleted')}
-              </p>
-              <p className="text-sm">{t('courseCompletedText')}</p>
-            </div>
-            <ReviewPrompt courseId={courseId} />
-          </div>
-        ) : null}
-
-        <div className="flex flex-col gap-3 border-t border-border bg-background px-6 py-4 sm:flex-row sm:items-center md:px-8">
-          {passed ? (
-            <>
-              {courseId ? (
-                <Button asChild size="lg">
-                  <Link href={routes.courseProgress(courseId)}>{t('backToCourse')}</Link>
-                </Button>
-              ) : null}
-              {seeAnswers}
-            </>
-          ) : (
-            <>
-              <Button
-                size="lg"
-                loading={retry.isPending}
-                disabled={!result.quizId}
-                onClick={() => {
-                  retry.mutate();
-                }}
-              >
-                {retry.isPending ? null : <RotateCcw aria-hidden="true" className="size-5" />}
-                {t('retry')}
-              </Button>
-              {seeAnswers}
-              {courseId ? (
-                <Button asChild variant="ghost" className="sm:ml-auto">
-                  <Link href={routes.courseProgress(courseId)}>{t('backToCourse')}</Link>
-                </Button>
-              ) : null}
-            </>
-          )}
+        <div className="flex flex-wrap gap-2 *:flex-1 md:col-span-2 md:*:flex-none lg:col-span-1 lg:flex-col lg:*:w-full">
+          {passed ? seeAnswers : tryAgain}
+          {passed ? tryAgain : seeAnswers}
         </div>
       </section>
 
-      {!passed ? (
-        <section
-          id="suggested"
-          aria-labelledby="suggested-title"
-          className="flex scroll-mt-4 flex-col gap-3"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="suggested-title" className="text-lg font-semibold">
-              {t('suggestedTitle')}
-            </h2>
-            {result.suggestedLessons.length > 0 ? (
-              <p className="text-sm text-text-muted">{t('suggestedHint')}</p>
-            ) : null}
-          </div>
-          {result.suggestedLessons.length > 0 && courseId ? (
-            <ul className="flex flex-col gap-2">
-              {result.suggestedLessons.map((lesson) => {
-                const wrong = wrongByLesson.get(lesson.id) ?? 0;
-                return (
-                  <li key={lesson.id}>
-                    <Link
-                      href={routes.lesson(courseId, lesson.id)}
-                      className="group flex min-h-16 items-center gap-4 rounded-card border border-border bg-surface p-3 pr-4 transition-colors duration-150 ease-calm hover:border-border-strong"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="flex h-10 w-14 shrink-0 items-center justify-center rounded-control bg-stage text-white"
-                      >
-                        <PlayCircle className="size-5" />
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="font-semibold">{lesson.title}</span>
+      <div
+        className={cn(
+          'grid items-start gap-8',
+          finished && 'lg:grid-cols-[minmax(0,1fr)_25.25rem]',
+        )}
+      >
+        {revise.length > 0 || !passed ? (
+          <Section
+            id="suggested-title"
+            title={t('suggestedTitle', { count: revise.length })}
+            description={revise.length > 0 ? t('suggestedHint', { count: wrongTotal }) : undefined}
+            className="gap-4"
+          >
+            {revise.length > 0 && courseId ? (
+              <ul className={rowsBox}>
+                {revise.map((lesson) => {
+                  const wrong = wrongByLesson.get(lesson.id) ?? 0;
+                  return (
+                    <li key={lesson.id} className="flex items-center gap-4 px-5 py-3.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-ui font-semibold">{lesson.title}</p>
                         {wrong > 0 ? (
-                          <span className="text-sm text-text-muted">
+                          <p className="text-sm text-text-muted">
                             {t('wrongInLesson', { count: wrong })}
-                          </span>
+                          </p>
                         ) : null}
-                      </span>
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="size-5 shrink-0 text-text-muted transition-transform duration-150 ease-calm group-hover:translate-x-0.5"
-                      />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="rounded-card border border-border bg-surface px-4 py-3 text-text-muted">
-              {t('noSuggestions')}{' '}
-              {courseId ? (
-                <Link href={routes.learn(courseId)} className="font-medium text-primary underline">
-                  {t('openLessons')}
-                </Link>
-              ) : null}
-            </p>
-          )}
-        </section>
-      ) : null}
-    </div>
+                      </div>
+                      <Button asChild variant="outline">
+                        <Link href={routes.lesson(courseId, lesson.id)}>
+                          <Play aria-hidden="true" className="size-4" />
+                          {t('watch')}
+                          <span className="sr-only">: {lesson.title}</span>
+                        </Link>
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-ui text-text-muted">
+                {t('noSuggestions')}{' '}
+                {courseId ? (
+                  <Link
+                    href={routes.courseProgress(courseId)}
+                    className="text-text underline underline-offset-4 hover:no-underline"
+                  >
+                    {t('openLessons')}
+                  </Link>
+                ) : null}
+              </p>
+            )}
+          </Section>
+        ) : null}
+
+        {finished ? (
+          <section
+            aria-labelledby="finished-title"
+            className="flex flex-col gap-1 rounded-card border border-border bg-surface p-6"
+          >
+            <h2 id="finished-title" className="text-[1.0625rem] font-semibold">
+              {t('courseCompleted')}
+            </h2>
+            <p className="text-ui text-text-muted">{t('courseCompletedText')}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <ReviewPrompt courseId={courseId} />
+              <Button asChild variant="ghost">
+                <Link href={routes.courses}>{t('findNext')}</Link>
+              </Button>
+            </div>
+          </section>
+        ) : null}
+      </div>
+    </>
   );
 }
