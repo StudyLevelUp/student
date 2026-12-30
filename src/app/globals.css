@@ -2,3 +2,12 @@
 
 /* Scan this app's own components too. */
 @source '../';
+
+/* Wide screens with a signed-in student: the side menu replaces the top bar. */
+@custom-variant side {
+  @media (width >= 80rem) {
+    html[data-student] & {
+      @slot;
+    }
+  }
+}

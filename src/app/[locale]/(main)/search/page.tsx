@@ -34,12 +34,14 @@ export default async function SearchPage({ searchParams }: PageProps<'/[locale]/
 
   return (
     <PageFrame className="gap-6 md:gap-7">
-      <PageHeader title={params.q ? t('resultsFor', { query: params.q }) : t('title')} />
-      {/* The header search box is hidden on phones; this one is always here. */}
-      <div className="md:hidden">
-        <Suspense fallback={<SearchFormFallback />}>
-          <SearchForm autoFocus={!params.q} />
-        </Suspense>
+      <div className="side:flex-row side:items-center side:justify-between side:gap-8 flex flex-col gap-6">
+        <PageHeader title={params.q ? t('resultsFor', { query: params.q }) : t('title')} />
+        {/* For phones and the side menu, where the top bar has no search box. */}
+        <div className="side:flex side:min-w-0 side:flex-1 side:justify-end md:hidden">
+          <Suspense fallback={<SearchFormFallback placement="page" />}>
+            <SearchForm placement="page" autoFocus={!params.q} />
+          </Suspense>
+        </div>
       </div>
 
       {params.q ? (

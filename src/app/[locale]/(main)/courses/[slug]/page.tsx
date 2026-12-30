@@ -133,7 +133,7 @@ export default async function CoursePage({ params }: PageProps<'/[locale]/course
       <div className="mx-auto grid w-full max-w-[1152px] gap-x-12 px-4 pb-24 md:px-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:pb-0">
         {/* Preview and price: first on phones, a sticky column on desktop. */}
         <aside className="-mx-4 md:mx-0 md:pt-9 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="overflow-hidden bg-surface md:rounded-card md:border md:border-border lg:sticky lg:top-24">
+          <div className="side:top-9 overflow-hidden bg-surface md:rounded-card md:border md:border-border lg:sticky lg:top-24">
             <PreviewPlayer
               courseId={course.id}
               courseSlug={course.slug}
