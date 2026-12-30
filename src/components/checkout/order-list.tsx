@@ -6,18 +6,19 @@ import { useOrdersApi, type OrderDto } from '@/api/orders';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Skeleton } from '@/ui/components/skeleton';
-import { ErrorState } from '@/ui/components/states';
+import { EmptyState, ErrorState } from '@/ui/components/states';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/components/tabs';
 import { cn } from '@/ui/lib/utils';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, Clock, Mail, ReceiptText } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { brand } from '@/config/brand';
 import { useMoney } from '@/lib/money';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
-import { OrderStatusBadge } from './order-status';
+import { PageHeader } from '@/components/common/page';
+import { ActionBanner } from '@/components/common/section';
+import { OrderStatus } from './order-status';
 
 type Tab = 'all' | 'waiting' | 'paid' | 'closed';
 const TABS: readonly Tab[] = ['all', 'waiting', 'paid', 'closed'];
@@ -27,21 +28,23 @@ const IN_TAB: Record<Tab, (order: OrderDto) => boolean> = {
   paid: (order) => order.status === 'PAID',
   closed: (order) => !['PENDING', 'PAID'].includes(order.status),
 };
-/** Order | course | placed | total | status | arrow, on laptops. */
-const COLUMNS = 'md:grid md:grid-cols-[4rem_minmax(0,1fr)_7.5rem_6.5rem_16rem_1.25rem] md:gap-4';
+/** Order | course | placed | total | status | link, on laptops. */
+const COLUMNS =
+  'md:grid md:grid-cols-[4.75rem_minmax(0,1fr)_10rem_6.5rem_12rem_5.5rem] md:items-center md:gap-5';
 
 /** What else to know about an order, under its course name. */
 function useOrderNote() {
   const t = useTranslations('orders');
   const format = useFormatter();
-  const day = (at: string) => format.dateTime(new Date(at), { day: 'numeric', month: 'short' });
+  const day = (at: string) => format.dateTime(new Date(at), { day: 'numeric', month: 'long' });
   return (order: OrderDto) => {
     if (order.status === 'PENDING') return t('payBy', { date: day(order.expiresAt) });
     if (order.status === 'PAID') {
-      if (order.promoCode && order.total === 0) return t('promoUsed', { code: order.promoCode });
-      return t('paidOn', { date: day(order.paidAt ?? order.createdAt) });
+      return order.promoCode && order.total === 0
+        ? t('promoUsed', { code: order.promoCode })
+        : null;
     }
-    return order.closedAt ? t('closedOn', { date: day(order.closedAt) }) : '';
+    return order.closedAt ? t('closedOn', { date: day(order.closedAt) }) : null;
   };
 }
 
@@ -50,53 +53,36 @@ function OrderRow({ order }: { order: OrderDto }) {
   const format = useFormatter();
   const money = useMoney();
   const note = useOrderNote()(order);
-  const waiting = order.status === 'PENDING';
-  const title = order.items.map((item) => item.title).join(', ');
-  const placed = format.dateTime(new Date(order.createdAt), { dateStyle: 'medium' });
+  const placed = format.dateTime(new Date(order.createdAt), { dateStyle: 'long' });
 
   return (
     <li
       className={cn(
-        'relative flex flex-col gap-2 border-t border-border px-4 py-3.5 first:border-t-0 md:items-center md:px-5 md:py-4',
+        'relative flex flex-col gap-1 px-4 py-3.5 text-ui hover:bg-surface-muted md:min-h-13 md:px-5 md:py-3',
         COLUMNS,
-        waiting ? 'bg-warning-soft/40' : 'hover:bg-background',
       )}
     >
-      <div className="flex items-center justify-between gap-3 md:contents">
-        <span
-          className="text-sm text-text-muted md:text-base md:font-semibold md:text-text"
-          data-numeric
-        >
-          <span className="font-semibold text-text">#{order.id}</span>
-          <span className="md:hidden"> · {placed}</span>
-        </span>
-        <span className="md:hidden">
-          <OrderStatusBadge status={order.status} />
-        </span>
-      </div>
-      <div className="flex min-w-0 flex-col">
-        <Link
-          href={routes.order(order.id)}
-          className="leading-snug font-medium after:absolute after:inset-0 after:content-[''] hover:text-primary-hover md:truncate"
-        >
-          <span className="sr-only">{t('orderNumber', { id: order.id })}: </span>
-          {title}
-        </Link>
-        {note ? <span className="text-[0.8125rem] text-text-muted">{note}</span> : null}
-      </div>
-      <span className="hidden text-sm text-text-muted md:block">{placed}</span>
-      <span className="text-[0.9375rem] font-semibold md:text-right" data-numeric>
-        {money(order.total, order.currency)}
+      <span className="flex justify-between gap-3 text-sm md:contents">
+        <span className="font-mono">#{order.id}</span>
+        <span className="text-text-muted md:hidden">{placed}</span>
       </span>
-      <span className="hidden items-center justify-end gap-3 md:flex">
-        <OrderStatusBadge status={order.status} />
-        {waiting ? (
-          <span className="text-sm font-semibold whitespace-nowrap text-primary">
-            {t('howToPay')}
-          </span>
-        ) : null}
+      <span className="flex min-w-0 flex-col">
+        <span className="font-medium">{order.items.map((item) => item.title).join(', ')}</span>
+        {note ? <span className="text-sm text-text-muted">{note}</span> : null}
       </span>
-      <ChevronRight aria-hidden="true" className="hidden size-4 text-text-muted md:block" />
+      <span className="hidden text-text-muted md:block">{placed}</span>
+      <span className="flex items-center justify-between gap-3 md:contents">
+        <span className="md:text-right">{money(order.total, order.currency)}</span>
+        <OrderStatus status={order.status} />
+      </span>
+      {/* The link covers the whole row. */}
+      <Link
+        href={routes.order(order.id)}
+        className="text-sm underline underline-offset-4 after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-text max-md:sr-only md:text-right"
+      >
+        {t('viewOrder')}
+        <span className="sr-only"> #{order.id}</span>
+      </Link>
     </li>
   );
 }
@@ -108,6 +94,7 @@ export function OrderList() {
   const format = useFormatter();
   const orders = useOrdersApi();
   const errorMessage = useErrorMessage();
+  const money = useMoney();
   const { user } = useAuth();
   const [tab, setTab] = useState<Tab>('all');
   const list = useQuery({
@@ -115,44 +102,24 @@ export function OrderList() {
     queryFn: () => orders.list(),
   });
 
-  const band = (aside?: ReactNode, tabs?: ReactNode) => (
-    <section className="border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-[1200px] flex-col px-4 pt-7 md:px-6 md:pt-11">
-        <div className="flex flex-col gap-4 pb-5 sm:flex-row sm:items-end sm:justify-between sm:gap-8 md:pb-7">
-          <div className="flex flex-col gap-1.5">
-            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] md:text-[2.5rem]">
-              {t('title')}
-            </h1>
-            <p className="max-w-xl text-text-muted md:text-[1.0625rem]">{t('lead')}</p>
-          </div>
-          {aside}
-        </div>
-        {tabs}
-      </div>
-    </section>
-  );
-  const content = 'mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 md:px-6 md:py-8';
+  const header = <PageHeader title={t('title')} description={t('lead')} />;
 
   if (list.isError) {
     return (
       <>
-        {band()}
-        <div className={content}>
-          <ErrorState
-            title={errorMessage(list.error)}
-            action={<Button onClick={() => void list.refetch()}>{tc('retry')}</Button>}
-          />
-        </div>
+        {header}
+        <ErrorState
+          title={errorMessage(list.error)}
+          action={<Button onClick={() => void list.refetch()}>{tc('retry')}</Button>}
+        />
       </>
     );
   }
   if (!list.data) {
     return (
       <>
-        {band()}
-        <div className={content}>
-          <Skeleton className="h-64 w-full rounded-card" />
-        </div>
+        {header}
+        <Skeleton className="h-64 w-full rounded-card" />
       </>
     );
   }
@@ -160,10 +127,17 @@ export function OrderList() {
   if (items.length === 0) {
     return (
       <>
-        {band()}
-        <div className={content}>
-          <NoOrders />
-        </div>
+        {header}
+        <EmptyState
+          drawing="order"
+          title={t('emptyTitle')}
+          description={t('emptyText')}
+          action={
+            <Button asChild>
+              <Link href={routes.courses}>{t('browse')}</Link>
+            </Button>
+          }
+        />
       </>
     );
   }
@@ -178,65 +152,52 @@ export function OrderList() {
   };
 
   return (
-    <Tabs
-      value={tab}
-      onValueChange={(value) => {
-        setTab(value as Tab);
-      }}
-    >
-      {band(
-        undefined,
-        <TabsList aria-label={t('tabs')} className="-mx-4 px-4 shadow-none sm:mx-0 sm:px-0">
+    <>
+      {header}
+      {firstWaiting ? (
+        <ActionBanner
+          title={t('waitingBanner', { id: firstWaiting.id })}
+          text={t('waitingBannerText', {
+            course: firstWaiting.items.map((item) => item.title).join(', '),
+            total: money(firstWaiting.total, firstWaiting.currency),
+            date: format.dateTime(new Date(firstWaiting.expiresAt), { dateStyle: 'long' }),
+          })}
+          action={
+            <Button asChild>
+              <Link href={routes.order(firstWaiting.id)}>{t('howToPay')}</Link>
+            </Button>
+          }
+        />
+      ) : null}
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          setTab(value as Tab);
+        }}
+        className="flex flex-col gap-5"
+      >
+        <TabsList aria-label={t('tabs')}>
           {TABS.map((name) => (
-            <TabsTrigger key={name} value={name} className="group/tab min-h-12 px-3.5">
+            <TabsTrigger key={name} value={name} className="px-3.5">
               {labels[name]}
-              <span
-                className="inline-flex h-5 min-w-[1.375rem] items-center justify-center rounded-full bg-surface-muted px-1.5 text-xs font-semibold text-text-muted group-data-[state=active]/tab:bg-primary-soft group-data-[state=active]/tab:text-primary"
-                data-numeric
-              >
+              <span className="text-xs font-normal text-text-muted">
                 {items.filter(IN_TAB[name]).length}
               </span>
             </TabsTrigger>
           ))}
-        </TabsList>,
-      )}
-      <div className={content}>
-        {firstWaiting ? (
-          <section className="flex flex-col gap-3 rounded-card border border-warning/40 bg-warning-soft px-4 py-3.5 sm:flex-row sm:items-center sm:gap-4 md:px-5">
-            <Clock aria-hidden="true" className="hidden size-5 shrink-0 text-warning sm:block" />
-            <p className="flex-1">
-              <strong className="font-semibold">
-                {t('waitingBanner', { id: firstWaiting.id })}
-              </strong>{' '}
-              <span className="text-sm text-text-muted">
-                {t('waitingBannerText', {
-                  date: format.dateTime(new Date(firstWaiting.expiresAt), {
-                    day: 'numeric',
-                    month: 'long',
-                  }),
-                })}
-              </span>
-            </p>
-            <Button asChild className="self-start sm:self-center">
-              <Link href={routes.order(firstWaiting.id)}>{t('howToPay')}</Link>
-            </Button>
-          </section>
-        ) : null}
-
+        </TabsList>
         {TABS.map((name) => {
           const shown = items.filter(IN_TAB[name]);
           return (
             <TabsContent key={name} value={name} className="pt-0">
               {shown.length === 0 ? (
-                <p className="rounded-card border border-dashed border-border-strong bg-surface px-5 py-10 text-center text-text-muted">
-                  {t('emptyTab')}
-                </p>
+                <p className="py-6 text-ui text-text-muted">{t('emptyTab')}</p>
               ) : (
                 <div className="overflow-hidden rounded-card border border-border bg-surface">
                   <div
                     aria-hidden="true"
                     className={cn(
-                      'hidden bg-background px-5 py-3 text-[0.8125rem] font-semibold text-text-muted',
+                      'hidden border-b border-border bg-surface-muted px-5 py-2.5 text-[0.8125rem] text-text-muted',
                       COLUMNS,
                     )}
                   >
@@ -244,10 +205,10 @@ export function OrderList() {
                     <span>{t('colCourse')}</span>
                     <span>{t('colPlaced')}</span>
                     <span className="text-right">{t('colTotal')}</span>
-                    <span className="text-right">{t('colStatus')}</span>
+                    <span>{t('colStatus')}</span>
                     <span />
                   </div>
-                  <ul>
+                  <ul className="divide-y divide-border">
                     {shown.map((order) => (
                       <OrderRow key={order.id} order={order} />
                     ))}
@@ -257,67 +218,20 @@ export function OrderList() {
             </TabsContent>
           );
         })}
-
-        <p className="flex items-start gap-2 text-sm text-text-muted">
-          <Mail aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {t('helpLine', { email: brand.supportEmail })}
-        </p>
-      </div>
-    </Tabs>
-  );
-}
-
-/** No orders yet: what this page will hold, how buying works, and where to go. */
-function NoOrders() {
-  const t = useTranslations('orders');
-  const steps = [
-    { title: t('emptyStep1'), text: t('emptyStep1Text') },
-    { title: t('emptyStep2'), text: t('emptyStep2Text') },
-    { title: t('emptyStep3'), text: t('emptyStep3Text') },
-  ];
-  return (
-    <div className="overflow-hidden rounded-card border border-border bg-surface shadow-soft">
-      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center md:px-6">
-        <span
-          aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-dark"
-        >
-          <ReceiptText className="size-5" />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="font-semibold">{t('emptyTitle')}</h2>
-          <p className="text-sm text-text-muted">{t('emptyText')}</p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button asChild variant="outline">
-            <Link href={routes.myCourses}>{t('emptyMyCourses')}</Link>
-          </Button>
-          <Button asChild>
-            <Link href={routes.courses}>{t('browse')}</Link>
-          </Button>
-        </div>
-      </div>
-      <div className="border-t border-border bg-surface-muted/60 px-5 py-5 md:px-6">
-        <h3 className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
-          {t('emptyHowTitle')}
-        </h3>
-        <ol className="mt-3 grid gap-4 sm:grid-cols-3">
-          {steps.map((step, index) => (
-            <li key={step.title} className="flex gap-3">
-              <span
-                aria-hidden="true"
-                className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface text-sm font-semibold"
+        <p className="text-sm text-text-muted">
+          {t.rich('helpLine', {
+            email: brand.supportEmail,
+            link: (chunks) => (
+              <a
+                href={`mailto:${brand.supportEmail}`}
+                className="text-text underline underline-offset-4 hover:no-underline"
               >
-                {index + 1}
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-sm font-semibold">{step.title}</span>
-                <span className="text-sm text-text-muted">{step.text}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
+                {chunks}
+              </a>
+            ),
+          })}
+        </p>
+      </Tabs>
+    </>
   );
 }
