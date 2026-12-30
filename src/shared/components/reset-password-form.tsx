@@ -5,9 +5,7 @@ import { useAuth, useAuthApi } from '@/api/auth';
 import { ApiError } from '@/api/core';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
-import { Input } from '@/ui/components/form-controls';
 import { PasswordInput } from '@/ui/components/password-input';
-import { CircleCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -16,6 +14,7 @@ import { FormAlert, FormField } from './form-field';
 import { formatMobile, meetsPasswordRule } from '../lib/contact';
 import { useErrorMessage } from '../lib/use-error-message';
 import { AuthShell } from './auth-shell';
+import { CodeInput } from './code-input';
 import { PasswordChecklist } from './password-checklist';
 
 /**
@@ -62,6 +61,7 @@ export function ResetPasswordForm({
     defaultValues: { code: '', newPassword: '', confirmPassword: '' },
   });
   const { errors, isSubmitting } = form.formState;
+  const code = useWatch({ control: form.control, name: 'code' });
   const newPassword = useWatch({ control: form.control, name: 'newPassword' });
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -92,7 +92,7 @@ export function ResetPasswordForm({
   if (!token && !identifier) {
     return (
       <AuthShell title={t('reset.missingTitle')} subtitle={t('reset.missingText')}>
-        <Button asChild size="lg" fullWidth>
+        <Button asChild variant="highlight" size="lg" fullWidth>
           <Link href="/forgot-password">{t('reset.requestNew')}</Link>
         </Button>
       </AuthShell>
@@ -101,12 +101,11 @@ export function ResetPasswordForm({
 
   if (done) {
     return (
-      <AuthShell title={t('reset.successTitle')}>
-        <div role="status" className="flex flex-col items-center gap-3 text-center">
-          <CircleCheck aria-hidden="true" className="size-12 animate-check-pop text-success" />
-          <p>{t('reset.successText')}</p>
-        </div>
-        <Button asChild size="lg" fullWidth>
+      <AuthShell
+        title={t('reset.successTitle')}
+        subtitle={<span role="status">{t('reset.successText')}</span>}
+      >
+        <Button asChild variant="highlight" size="lg" fullWidth>
           <Link href="/login">{t('reset.goToLogin')}</Link>
         </Button>
       </AuthShell>
@@ -132,16 +131,7 @@ export function ResetPasswordForm({
         <FormAlert message={formError} />
         {usesCode ? (
           <FormField id="code" label={t('reset.code')} error={errors.code?.message}>
-            {(field) => (
-              <Input
-                {...field}
-                {...form.register('code')}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                className="tracking-[0.4em]"
-              />
-            )}
+            {(field) => <CodeInput {...field} {...form.register('code')} value={code} />}
           </FormField>
         ) : null}
         <FormField
@@ -177,7 +167,7 @@ export function ResetPasswordForm({
             />
           )}
         </FormField>
-        <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
+        <Button type="submit" variant="highlight" size="lg" fullWidth loading={isSubmitting}>
           {t('reset.submit')}
         </Button>
       </form>

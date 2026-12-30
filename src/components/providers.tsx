@@ -12,6 +12,7 @@ import { SessionHint } from './session-hint';
 /** Client-side providers: API client + session + TanStack Query, and toasts. */
 export function Providers({ children }: { children: ReactNode }) {
   const t = useTranslations('errors');
+  const tc = useTranslations('common');
   const router = useRouter();
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
@@ -30,7 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <ApiProvider apiUrl={env.NEXT_PUBLIC_API_URL} app="student" onSessionLost={onSessionLost}>
       <SessionHint />
       {children}
-      <Toaster />
+      <Toaster closeLabel={tc('close')} />
     </ApiProvider>
   );
 }

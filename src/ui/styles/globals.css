@@ -1,8 +1,8 @@
 /*
- * eLearner design system, "Ceylon Sapphire" (shared by the Student App and
- * the Tutor App). White work surfaces, deep ink text, one sapphire blue for
- * actions and progress, and a little gold for ratings and exam highlights. The content (video, text,
- * questions) leads; the interface recedes. Every text colour passes WCAG AA on
+ * eLearner design system, "Highlighter". Off-white pages, black text and
+ * buttons, and one highlighter yellow. Yellow marks where you are or what to do
+ * next, the way a student marks a textbook, so use it sparingly. The content
+ * (video, text, questions) leads; the interface recedes. Every text colour passes WCAG AA on
  * the background and on white.
  *
  * Apps import this file from their own globals.css. Tailwind scans the
@@ -16,38 +16,44 @@
 
 @theme {
   /* ---- Neutrals ------------------------------------------------------------ */
-  --color-background: #f6f7f9; /* page background (cool, quiet) */
+  --color-background: #f8f8f5; /* page background (off-white) */
   --color-surface: #ffffff; /* cards, sheets, dialogs, the reading column */
-  --color-surface-muted: #eef0f4; /* side panels, hovers, inactive tabs, skeletons */
-  --color-border: #e6e8ec; /* dividers, card and input borders */
-  --color-border-strong: #d0d5de; /* input borders on hover, emphasised rules */
-  --color-text: #0b1220; /* main text (ink) */
-  --color-text-muted: #545e6f; /* secondary text, captions (5.9:1 on background) */
+  --color-surface-muted: #f0f0eb; /* side panels, hovers, inactive tabs, skeletons */
+  --color-border: #e2e2db; /* dividers, card and input borders */
+  --color-border-strong: #cfcfc6; /* input borders on hover, emphasised rules */
+  --color-text: #151513; /* main text (ink) */
+  --color-text-muted: #5f5f58; /* secondary text, captions (6:1 on background) */
 
-  /* ---- Action / progress (sapphire) ----------------------------------------- */
-  --color-primary: #1c3aa9; /* buttons, links, active states, progress */
-  --color-primary-hover: #162f8c;
-  --color-primary-soft: #eef2fd; /* selected rows, progress track, info boxes */
-  --color-chart: #3d56d6; /* the one data colour of single-series charts (validated) */
+  /* ---- Action / progress (black) -------------------------------------------- */
+  --color-primary: #151513; /* buttons, links, active states, progress */
+  --color-primary-hover: #33332e;
+  --color-primary-soft: #ebebe5; /* selected rows, info boxes */
+  --color-track: #ddddd5; /* the empty part of a progress bar */
+  --color-chart: #151513; /* the one data colour of single-series charts */
+  --color-chart-muted: #a3a39a; /* the second state, e.g. attempts that did not pass */
   --color-on-primary: #ffffff;
-  --color-stage: #0b1220; /* the dark field around the lesson video */
+  --color-stage: #1d1d1a; /* the dark field around the lesson video */
 
-  /* Gold: ratings and small highlights (past-paper tags) only. Never text on
-   * light backgrounds: use accent-dark for gold text. */
-  --color-accent: #c99a2e;
-  --color-accent-dark: #7a5a12; /* accent-coloured text (6.6:1 on accent-soft) */
-  --color-accent-soft: #faf3e2;
+  /* Highlighter: "you are here" or "do this next". One thing per screen, as a
+   * background with black text on it. Never as a text colour. */
+  --color-highlight: #ffd21f;
+  --color-highlight-hover: #f5c600;
+
+  /* Ratings and small tags (past-paper questions). */
+  --color-accent: #151513;
+  --color-accent-dark: #4d4100; /* text on accent-soft */
+  --color-accent-soft: #fff3b8;
 
   /* ---- Status (always with an icon or a label, never colour alone) ---------- */
-  --color-success: #13774a;
-  --color-success-soft: #e6f4ec;
-  --color-warning: #8a4a05;
-  --color-warning-soft: #fdf3e1;
+  --color-success: #1f7a4c;
+  --color-success-soft: #e8f3ec;
+  --color-warning: #b5390f;
+  --color-warning-soft: #fbece5;
   --color-danger: #b3261e;
   --color-danger-soft: #fcebea;
 
   /* ---- Subject covers (each cover also shows the subject name and icon) ---- */
-  --color-subject-maths: #1c3aa9;
+  --color-subject-maths: #26324f;
   --color-subject-physics: #0b6584;
   --color-subject-chemistry: #8a3270;
   --color-subject-biology: #2a6a3b;
@@ -55,7 +61,7 @@
 
   /* ---- shadcn/ui aliases (components added with the shadcn CLI) ----------
    * shadcn's own `accent` (subtle hover) is NOT aliased: here `accent` is the
-   * brand amber. Use `surface-muted` for hover backgrounds instead. */
+   * brand accent. Use `surface-muted` for hover backgrounds instead. */
   --color-foreground: var(--color-text);
   --color-card: var(--color-surface);
   --color-card-foreground: var(--color-text);
@@ -77,6 +83,8 @@
   --font-sans:
     var(--font-geist), var(--font-noto-sinhala), 'Noto Sans Sinhala', 'Iskoola Pota', ui-sans-serif,
     system-ui, sans-serif;
+  /* Time codes and order numbers. */
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Interface text (buttons, menus, tabs, inputs, navigation) on desktop: one
    * step below body text, as in most professional apps. Phones keep 16 px. */
@@ -84,12 +92,15 @@
   --text-ui--line-height: 1.5;
 
   /* ---- Shape -------------------------------------------------------------- */
-  --radius-control: 8px; /* buttons, inputs */
-  --radius-card: 12px; /* cards, dialogs */
-  --radius-chip: 6px; /* badges, tags */
+  /* One corner size for every box. Only small things inside a box (a menu row, a checkbox) use
+   * the inner size, so both corners look even. Circles (photos, dots, bars) stay round. */
+  --radius-control: 6px; /* buttons, inputs */
+  --radius-card: 6px; /* cards, dialogs, menus */
+  --radius-chip: 6px; /* badges, tags, thumbnails */
+  --radius-inner: 4px;
   /* Cards sit on a border, not a cloud: shadows are for things that float. */
-  --shadow-soft: 0 1px 2px rgb(21 28 43 / 0.05);
-  --shadow-raised: 0 2px 6px rgb(21 28 43 / 0.06), 0 12px 28px rgb(21 28 43 / 0.1);
+  --shadow-soft: 0 0 0 0 transparent;
+  --shadow-raised: 0 2px 6px rgb(21 21 19 / 0.06), 0 12px 28px rgb(21 21 19 / 0.12);
 
   /* ---- Motion: subtle, 150-200 ms ----------------------------------------- */
   --ease-calm: cubic-bezier(0.2, 0, 0, 1);
@@ -138,7 +149,6 @@
   }
 
   h1 {
-    @apply font-bold;
     letter-spacing: -0.02em;
   }
 
@@ -153,7 +163,7 @@
   }
 
   ::selection {
-    @apply bg-primary/20 text-text;
+    @apply bg-highlight text-text;
   }
 
   ::placeholder {
@@ -310,7 +320,7 @@
   }
 }
 
-/* Checkbox in the brand style: soft border when off, sapphire with a white tick when on.
+/* Checkbox in the brand style: soft border when off, black with a white tick when on.
  * Still a native input, so forms, labels and keyboards work as before. */
 @layer components {
   .ui-checkbox {
@@ -319,8 +329,8 @@
     width: 1.25rem;
     height: 1.25rem;
     margin: 0;
-    border: 1.5px solid var(--color-border-strong);
-    border-radius: 6px;
+    border: 1.5px solid var(--color-text-muted);
+    border-radius: var(--radius-inner);
     background-color: var(--color-surface);
     background-position: center;
     background-repeat: no-repeat;
@@ -349,12 +359,16 @@
   }
 }
 
-/* Select list in the brand style on computers (Chrome and Edge 135+): a white card with soft
- * rows, like the app's menus. Still a native select, so forms and keyboards work as before.
+/* Select list in the brand style on computers (Chrome and Edge 135+): a white card with a
+ * thin border and plain rows; only a small tick shows the chosen one. Still a native select, so forms and keyboards work as before.
  * Phones and other browsers keep their own picker, which is easier to use there. */
 @layer components {
   .ui-select {
     appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23151513' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
   }
   @supports (appearance: base-select) {
     @media (pointer: fine) {
@@ -362,26 +376,30 @@
       .ui-select::picker(select) {
         appearance: base-select;
       }
+      .ui-select {
+        display: inline-flex;
+        align-items: center;
+      }
       .ui-select::picker-icon {
         display: none;
       }
       .ui-select::picker(select) {
         margin-block: 4px;
-        padding: 4px;
+        padding: 4px 0;
         max-height: min(20rem, 60vh);
         border: 1px solid var(--color-border);
-        border-radius: var(--radius-control);
+        border-radius: var(--radius-card);
         background: var(--color-surface);
         color: var(--color-text);
-        box-shadow: var(--shadow-raised);
+        max-width: min(32rem, 92vw);
+        box-shadow: none;
       }
       .ui-select option {
         display: flex;
         align-items: center;
         gap: 0.5rem;
         min-height: 2.25rem;
-        padding: 0.375rem 0.625rem;
-        border-radius: 6px;
+        padding: 0.375rem 0.75rem;
         font-size: 0.875rem;
         cursor: pointer;
       }
@@ -394,18 +412,40 @@
         color: var(--color-text-muted);
       }
       .ui-select option:checked {
-        background: var(--color-primary-soft);
-        color: var(--color-primary);
+        color: var(--color-text);
+      }
+      .ui-select optgroup {
+        text-indent: 5px;
+        color: var(--color-text-muted);
+        font-size: 0.8125rem;
         font-weight: 500;
+      }
+      .ui-select optgroup option {
+        text-indent: 0;
+        color: var(--color-text);
+        font-weight: 400;
       }
       .ui-select option::checkmark {
         order: 1;
         margin-inline-start: auto;
-        color: var(--color-primary);
+        font-size: 0.75rem;
+        color: var(--color-text);
       }
       .ui-select option:not(:checked)::checkmark {
         visibility: hidden;
       }
     }
+  }
+}
+
+/* Radio button in the brand style: a black dot. Native, like .ui-checkbox. */
+@layer components {
+  .ui-radio {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--color-primary);
+    cursor: pointer;
   }
 }

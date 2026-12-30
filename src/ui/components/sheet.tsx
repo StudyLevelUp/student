@@ -36,7 +36,7 @@ export function SheetContent({
       <DialogPrimitive.Content
         aria-describedby={undefined}
         className={cn(
-          'fixed z-50 flex flex-col overflow-y-auto bg-surface shadow-raised duration-200 focus:outline-none data-[state=closed]:animate-out data-[state=open]:animate-in',
+          'fixed z-50 flex flex-col overflow-y-auto bg-background shadow-raised duration-200 focus:outline-none data-[state=closed]:animate-out data-[state=open]:animate-in',
           SIDES[side],
           className,
         )}
@@ -45,7 +45,7 @@ export function SheetContent({
         {children}
         <DialogPrimitive.Close
           aria-label={closeLabel}
-          className="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
+          className="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-control text-text-muted transition-colors hover:bg-surface-muted hover:text-text"
         >
           <X aria-hidden="true" className="size-5" />
         </DialogPrimitive.Close>

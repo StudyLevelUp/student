@@ -5,7 +5,6 @@ import { useAuthApi } from '@/api/auth';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Input } from '@/ui/components/form-controls';
-import { MailCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -53,18 +52,23 @@ export function ForgotPasswordForm() {
   });
 
   const backToLogin = (
-    <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+    <Link
+      href="/login"
+      className="font-medium text-text underline underline-offset-4 hover:no-underline"
+    >
       {t('forgot.backToLogin')}
     </Link>
   );
 
   if (sentTo) {
     return (
-      <AuthShell title={t('forgot.emailSentTitle')} footer={backToLogin}>
-        <div role="status" className="flex flex-col items-center gap-3 text-center">
-          <MailCheck aria-hidden="true" className="size-12 text-primary" />
-          <p>{t('forgot.emailSentText', { email: sentTo })}</p>
-        </div>
+      <AuthShell
+        title={t('forgot.emailSentTitle')}
+        subtitle={<span role="status">{t('forgot.emailSentText', { email: sentTo })}</span>}
+      >
+        <Button asChild variant="outline" size="lg" fullWidth>
+          <Link href="/login">{t('forgot.backToLogin')}</Link>
+        </Button>
       </AuthShell>
     );
   }
@@ -85,7 +89,7 @@ export function ForgotPasswordForm() {
             />
           )}
         </FormField>
-        <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
+        <Button type="submit" variant="highlight" size="lg" fullWidth loading={isSubmitting}>
           {t('forgot.submit')}
         </Button>
       </form>

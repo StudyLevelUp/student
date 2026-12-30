@@ -1,9 +1,9 @@
 import { cn } from '@/ui/lib/utils';
 import Image from 'next/image';
-import { initial } from '../lib/user';
+import { initials } from '../lib/user';
 
 /**
- * A person's photo (signed URL), or their initial on the brand colour. Used for
+ * A person's photo (signed URL), or their initials on black. Used for
  * tutors on their profiles and for the signed-in person in the account menus.
  */
 export function TutorAvatar({
@@ -14,20 +14,21 @@ export function TutorAvatar({
 }: {
   name: string | null;
   photoUrl: string | null;
-  size?: 'xs' | 'xsm' | 'sm' | 'md' | 'lg';
+  size?: 'xs' | 'xsm' | 'sm' | 'md' | 'lg' | 'xl';
   priority?: boolean;
 }) {
   const box = {
-    xs: 'size-6 text-[11px]',
-    xsm: 'size-8 text-sm',
-    sm: 'size-11 text-base',
-    md: 'size-16 text-xl',
-    lg: 'size-24 text-3xl',
+    xs: 'size-6 text-[10px]',
+    xsm: 'size-9 text-[0.8125rem]',
+    sm: 'size-11 text-sm',
+    md: 'size-14 text-base',
+    lg: 'size-20 text-2xl',
+    xl: 'size-28 text-4xl',
   }[size];
   return (
     <span
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-soft font-semibold text-primary-hover',
+        'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-semibold tracking-tight text-on-primary',
         box,
       )}
     >
@@ -36,13 +37,13 @@ export function TutorAvatar({
           src={photoUrl}
           alt=""
           fill
-          sizes={{ xs: '24px', xsm: '32px', sm: '44px', md: '64px', lg: '96px' }[size]}
+          sizes={{ xs: '24px', xsm: '32px', sm: '44px', md: '64px', lg: '96px', xl: '112px' }[size]}
           preload={priority}
           unoptimized
           className="object-cover"
         />
       ) : (
-        <span aria-hidden="true">{initial(name)}</span>
+        <span aria-hidden="true">{initials(name)}</span>
       )}
     </span>
   );
