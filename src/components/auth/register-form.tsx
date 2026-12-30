@@ -133,10 +133,10 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
         form.clearErrors(['email', 'mobile']);
       }}
       className={cn(
-        'min-h-10 flex-1 rounded-[6px] px-3 text-sm font-medium transition-[background-color,color,box-shadow]',
+        'min-h-[2.625rem] flex-1 px-3 text-sm font-medium transition-colors focus-visible:-outline-offset-2',
         method === value
-          ? 'bg-surface text-text shadow-[0_1px_2px_rgb(11_18_32/0.08),0_0_0_1px_rgb(11_18_32/0.04)]'
-          : 'text-text-muted hover:text-text',
+          ? 'bg-primary text-on-primary focus-visible:outline-on-primary'
+          : 'hover:bg-surface-muted',
       )}
     >
       {label}
@@ -152,7 +152,7 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
           {t('register.haveAccount')}{' '}
           <Link
             href={loginHref}
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className="font-medium underline underline-offset-4 hover:no-underline"
           >
             {t('register.logIn')}
           </Link>
@@ -172,7 +172,7 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
           <div
             role="radiogroup"
             aria-labelledby="method-label"
-            className="flex rounded-control bg-surface-muted p-1"
+            className="flex overflow-hidden rounded-control border border-border-strong bg-surface"
           >
             {methodButton('email', t('register.useEmail'))}
             {methodButton('mobile', t('register.useMobile'))}
@@ -228,7 +228,7 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
           />
         </div>
 
-        <div className="rounded-control border border-border">
+        <div className="rounded-control border border-border-strong bg-surface">
           <button
             type="button"
             aria-expanded={showOptional}
@@ -236,7 +236,7 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
             onClick={() => {
               setShowOptional((value) => !value);
             }}
-            className="flex min-h-12 w-full items-center justify-between gap-2 px-4 text-left font-medium"
+            className="flex min-h-12 w-full items-center justify-between gap-2 px-3.5 text-left text-ui font-medium"
           >
             {t('register.optionalTitle')}
             <ChevronDown
@@ -301,18 +301,18 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
           ) : null}
         </div>
 
-        <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
+        <Button type="submit" variant="highlight" size="lg" fullWidth loading={isSubmitting}>
           {t('register.submit')}
         </Button>
         <p className="text-sm text-text-muted">
           {t.rich('register.privacyNote', {
             terms: (chunks) => (
-              <Link href="/terms" className="text-primary underline underline-offset-4">
+              <Link href="/terms" className="text-text underline underline-offset-4">
                 {chunks}
               </Link>
             ),
             privacy: (chunks) => (
-              <Link href="/privacy" className="text-primary underline underline-offset-4">
+              <Link href="/privacy" className="text-text underline underline-offset-4">
                 {chunks}
               </Link>
             ),

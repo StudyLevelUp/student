@@ -12,12 +12,13 @@ import {
   DropdownMenuTrigger,
 } from '@/ui/components/dropdown-menu';
 import { Skeleton } from '@/ui/components/skeleton';
-import { BookOpen, LogOut, MessageSquareHeart, Receipt, UserRound } from 'lucide-react';
+import { Languages, LogOut, MessageSquare, Receipt, UserRound } from 'lucide-react';
 import { cn } from '@/ui/lib/utils';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FeedbackDialog } from '@/shared/components/feedback-dialog';
 import { markFeedbackSent } from '@/components/feedback/feedback-prompt';
+import { LanguageSwitcher, useChangeLanguage } from '@/components/language-switcher';
 import { useSignOut } from '@/components/auth/use-sign-out';
 import { loginHref } from '@/shared/lib/return-to';
 import { TutorAvatar } from '@/shared/components/tutor-avatar';
@@ -30,13 +31,14 @@ export function AccountControls() {
   const { status, user } = useAuth();
   const pathname = usePathname();
   const signOut = useSignOut();
+  const language = useChangeLanguage();
   // The query profile settings updates, so a new photo shows here at once.
   const profile = useStudentProfile();
   // Outside the menu: the menu's content unmounts as it closes.
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   if (status === 'restoring') {
-    return <Skeleton className="hidden size-11 rounded-full md:block" />;
+    return <Skeleton className="size-11 rounded-full" />;
   }
 
   if (status === 'anonymous') {
@@ -44,11 +46,12 @@ export function AccountControls() {
     return (
       // Phones show Register here; Log in is in the bottom bar.
       <div className="flex items-center gap-1 md:gap-2">
+        <LanguageSwitcher variant="toggle" />
         <Button asChild variant="ghost" className="hidden md:inline-flex">
           <Link href={onAuthPage ? '/login' : loginHref(pathname)}>{t('logIn')}</Link>
         </Button>
         {pathname === '/register' ? null : (
-          <Button asChild size="sm" className="md:min-h-10 md:px-4 md:text-ui">
+          <Button asChild className="px-3 text-sm md:px-4">
             <Link href="/register">
               {/* Phones get a shorter word so the header row fits. */}
               <span className="md:hidden">{t('registerShort')}</span>
@@ -63,7 +66,6 @@ export function AccountControls() {
   const name = displayName(user);
   const contact = user?.phone ?? user?.email ?? null;
   const links = [
-    { href: '/my-courses', label: t('myCourses'), icon: BookOpen },
     { href: '/orders', label: t('orders'), icon: Receipt },
     { href: '/profile', label: t('profile'), icon: UserRound },
   ] as const;
@@ -72,7 +74,7 @@ export function AccountControls() {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={t('account')}
-          className="hidden shrink-0 rounded-full ring-offset-2 transition-shadow hover:ring-2 hover:ring-primary-soft md:inline-flex"
+          className="inline-flex shrink-0 rounded-full"
         >
           <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="sm" />
         </DropdownMenuTrigger>
@@ -106,13 +108,21 @@ export function AccountControls() {
               </DropdownMenuItem>
             );
           })}
+          <DropdownMenuItem
+            onSelect={() => {
+              language.change(language.next);
+            }}
+          >
+            <Languages aria-hidden="true" />
+            <span lang={language.next}>{language.nextLabel}</span>
+          </DropdownMenuItem>
           <DropdownMenuSeparator className="mx-1" />
           <DropdownMenuItem
             onSelect={() => {
               setFeedbackOpen(true);
             }}
           >
-            <MessageSquareHeart aria-hidden="true" />
+            <MessageSquare aria-hidden="true" />
             {t('feedback')}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void signOut()}>

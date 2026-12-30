@@ -71,7 +71,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           {t('login.noAccount', { app: brand.name })}{' '}
           <Link
             href={registerHref}
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className="font-medium underline underline-offset-4 hover:no-underline"
           >
             {t('login.createAccount')}
           </Link>
@@ -79,7 +79,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
       }
     >
       {returnTo.includes('enrol=1') ? (
-        <p className="rounded-control bg-primary-soft px-4 py-3 text-primary-hover">
+        <p className="rounded-control bg-primary-soft px-4 py-3 text-ui">
           {t('login.enrolNotice')}
         </p>
       ) : null}
@@ -109,18 +109,18 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           )}
         </FormField>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-ui">
             <Checkbox {...form.register('rememberMe')} />
             {t('login.rememberMe')}
           </label>
           <Link
             href="/forgot-password"
-            className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 hover:no-underline"
           >
             {t('login.forgot')}
           </Link>
         </div>
-        <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
+        <Button type="submit" variant="highlight" size="lg" fullWidth loading={isSubmitting}>
           {t('login.submit')}
         </Button>
       </form>
