@@ -1,39 +1,33 @@
 'use client';
 
 import type { QuoteDto } from '@/api/catalog';
-import { RotateCw } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useNow, useTranslations } from 'next-intl';
+import { HOME_TIME_ZONE } from './home-greeting';
 
-/** One motivational line under the greeting (S-CAT-06), with a button for the next one. */
+/** Days since 1970 on the Sri Lankan calendar, so the quote changes at midnight there. */
+function dayNumber(now: Date): number {
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: HOME_TIME_ZONE }).format(now);
+  return Math.floor(Date.parse(date) / 86_400_000);
+}
+
+/** One motivational line under the greeting (S-CAT-06): the same all day, the next one tomorrow. */
 export function QuoteBanner({ quotes }: { quotes: readonly QuoteDto[] }) {
   const t = useTranslations('home');
+  const now = useNow({ updateInterval: 5 * 60_000 });
   const usable = quotes.filter((quote) => quote.quoteText);
-  const [index, setIndex] = useState(0);
-  const quote = usable[index % Math.max(usable.length, 1)];
+  const quote = usable[dayNumber(now) % Math.max(usable.length, 1)];
   if (!quote) return null;
 
   return (
-    <section aria-label={t('quotesLabel')} className="mt-0.5 flex items-start gap-1">
-      <figure key={quote.id} aria-live="polite" className="animate-in py-2 duration-200 fade-in-0">
-        <blockquote className="text-ui">{quote.quoteText}</blockquote>
-        {quote.attribution ? (
-          <figcaption className="text-sm text-text-muted">{quote.attribution}</figcaption>
-        ) : null}
-      </figure>
-      {usable.length > 1 ? (
-        <button
-          type="button"
-          aria-label={t('nextQuote')}
-          title={t('nextQuote')}
-          onClick={() => {
-            setIndex((value) => (value + 1) % usable.length);
-          }}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-control hover:bg-surface-muted"
-        >
-          <RotateCw aria-hidden="true" className="size-4" />
-        </button>
+    <figure aria-label={t('quotesLabel')} className="mt-3">
+      <blockquote className="text-ui" suppressHydrationWarning>
+        {quote.quoteText}
+      </blockquote>
+      {quote.attribution ? (
+        <figcaption className="text-sm text-text-muted" suppressHydrationWarning>
+          {quote.attribution}
+        </figcaption>
       ) : null}
-    </section>
+    </figure>
   );
 }
