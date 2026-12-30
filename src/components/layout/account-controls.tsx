@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/ui/components/dropdown-menu';
 import { Skeleton } from '@/ui/components/skeleton';
-import { Languages, LogOut, MessageSquare, Receipt, UserRound } from 'lucide-react';
+import { ChevronsUpDown, Languages, LogOut, MessageSquare, Receipt, UserRound } from 'lucide-react';
 import { cn } from '@/ui/lib/utils';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -28,14 +28,8 @@ import { useStudentProfile } from '@/api/profile';
 /** Avatar menu when signed in (desktop); Log in / Register otherwise. */
 export function AccountControls() {
   const t = useTranslations('nav');
-  const { status, user } = useAuth();
+  const { status } = useAuth();
   const pathname = usePathname();
-  const signOut = useSignOut();
-  const language = useChangeLanguage();
-  // The query profile settings updates, so a new photo shows here at once.
-  const profile = useStudentProfile();
-  // Outside the menu: the menu's content unmounts as it closes.
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   if (status === 'restoring') {
     return <Skeleton className="size-11 rounded-full" />;
@@ -63,37 +57,72 @@ export function AccountControls() {
     );
   }
 
+  return <AccountMenu />;
+}
+
+const LINKS = [
+  { href: '/orders', label: 'orders', icon: Receipt },
+  { href: '/profile', label: 'profile', icon: UserRound },
+] as const;
+
+/**
+ * The signed-in account menu. `top` opens from the photo in the top bar;
+ * `side` from the name row at the foot of the side menu, without the pages
+ * the side menu already lists.
+ */
+export function AccountMenu({ variant = 'top' }: { variant?: 'top' | 'side' }) {
+  const t = useTranslations('nav');
+  const { user } = useAuth();
+  const pathname = usePathname();
+  const signOut = useSignOut();
+  const language = useChangeLanguage();
+  // The query profile settings updates, so a new photo shows here at once.
+  const profile = useStudentProfile();
+  // Outside the menu: the menu's content unmounts as it closes.
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const side = variant === 'side';
   const name = displayName(user);
   const contact = user?.phone ?? user?.email ?? null;
-  const links = [
-    { href: '/orders', label: t('orders'), icon: Receipt },
-    { href: '/profile', label: t('profile'), icon: UserRound },
-  ] as const;
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={t('account')}
-          className="inline-flex shrink-0 rounded-full"
-        >
-          <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="sm" />
-        </DropdownMenuTrigger>
+        {side ? (
+          <DropdownMenuTrigger
+            aria-label={t('account')}
+            className="flex min-h-12 w-full items-center gap-2.5 rounded-inner px-2 text-left transition-colors hover:bg-surface-muted data-[state=open]:bg-surface-muted"
+          >
+            <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="xs" />
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">{name}</span>
+            <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-text-muted" />
+          </DropdownMenuTrigger>
+        ) : (
+          <DropdownMenuTrigger
+            aria-label={t('account')}
+            className="inline-flex shrink-0 rounded-full"
+          >
+            <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="sm" />
+          </DropdownMenuTrigger>
+        )}
         <DropdownMenuContent
-          className="w-64 p-1.5"
+          side={side ? 'top' : 'bottom'}
+          align={side ? 'start' : 'end'}
+          className={cn('p-1.5', side ? 'w-(--radix-dropdown-menu-trigger-width)' : 'w-64')}
           onCloseAutoFocus={(event) => {
             // Let the feedback dialog keep focus instead of the avatar button.
             if (feedbackOpen) event.preventDefault();
           }}
         >
           <DropdownMenuLabel className="flex items-center gap-3 px-2.5 pt-2 pb-3">
-            <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="xsm" />
+            {side ? null : (
+              <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="xsm" />
+            )}
             <span className="flex min-w-0 flex-col leading-tight">
               <span className="truncate font-semibold text-text">{name ?? t('account')}</span>
               {contact ? <span className="truncate text-xs text-text-muted">{contact}</span> : null}
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator className="mx-1 mt-0" />
-          {links.map(({ href, label, icon: Icon }) => {
+          {(side ? [] : LINKS).map(({ href, label, icon: Icon }) => {
             const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <DropdownMenuItem key={href} asChild>
@@ -103,7 +132,7 @@ export function AccountControls() {
                   className={cn(active && 'font-semibold')}
                 >
                   <Icon aria-hidden="true" />
-                  {label}
+                  {t(label)}
                 </Link>
               </DropdownMenuItem>
             );

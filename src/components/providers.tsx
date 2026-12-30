@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { env } from '@/env';
 import { loginHref } from '@/shared/lib/return-to';
 import { SessionHint } from './session-hint';
+import { StudentFlag } from './student-flag';
 
 /** Client-side providers: API client + session + TanStack Query, and toasts. */
 export function Providers({ children }: { children: ReactNode }) {
@@ -30,6 +31,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <ApiProvider apiUrl={env.NEXT_PUBLIC_API_URL} app="student" onSessionLost={onSessionLost}>
       <SessionHint />
+      <StudentFlag />
       {children}
       <Toaster closeLabel={tc('close')} />
     </ApiProvider>

@@ -7,6 +7,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+/** The top bar and the side menu are both in the page, one of them hidden: each box has its own id. */
+const SEARCH_ID = { header: 'site-search', side: 'side-search' } as const;
+type Placement = keyof typeof SEARCH_ID;
+
 /**
  * Search box. A plain GET form to /search, so it works before JavaScript
  * loads; on the search page it shows the current query.
@@ -15,24 +19,33 @@ import { useEffect, useState } from 'react';
  * steps aside while that one is on screen and comes back once it scrolls away,
  * so there are never two search boxes in view.
  */
-export function SearchForm({ autoFocus = false }: { autoFocus?: boolean }) {
+export function SearchForm({
+  autoFocus = false,
+  placement = 'header',
+}: {
+  autoFocus?: boolean;
+  placement?: Placement;
+}) {
   const query = useSearchParams().get('q') ?? '';
-  return <SearchFormView defaultValue={query} autoFocus={autoFocus} />;
+  return <SearchFormView defaultValue={query} autoFocus={autoFocus} placement={placement} />;
 }
 
 function SearchFormView({
   defaultValue,
   autoFocus,
+  placement,
 }: {
   defaultValue: string;
   autoFocus?: boolean;
+  placement: Placement;
 }) {
+  const id = SEARCH_ID[placement];
   const t = useTranslations('nav');
   const locale = useLocale();
   const action = getPathname({ href: '/search', locale });
   const pathname = usePathname();
   // Start hidden on Home, where the visitors' landing page has the hero search.
-  const [heroInView, setHeroInView] = useState(pathname === '/');
+  const [heroInView, setHeroInView] = useState(placement === 'header' && pathname === '/');
 
   useEffect(() => {
     const hero = document.getElementById('landing-search')?.closest('form');
@@ -63,9 +76,9 @@ function SearchFormView({
         element instanceof HTMLInputElement &&
         element.offsetParent !== null &&
         getComputedStyle(element).visibility !== 'hidden';
-      const header = document.getElementById('site-search');
-      const hero = document.getElementById('landing-search');
-      const box = visible(header) ? header : visible(hero) ? hero : null;
+      const box = [...Object.values(SEARCH_ID), 'landing-search']
+        .map((boxId) => document.getElementById(boxId))
+        .find(visible);
       if (!box) return;
       event.preventDefault();
       box.focus();
@@ -86,7 +99,7 @@ function SearchFormView({
         heroInView && 'invisible opacity-0',
       )}
     >
-      <label htmlFor="site-search" className="sr-only">
+      <label htmlFor={id} className="sr-only">
         {t('search')}
       </label>
       <Search
@@ -94,13 +107,13 @@ function SearchFormView({
         className="pointer-events-none absolute top-1/2 left-3 size-[1.125rem] -translate-y-1/2 text-text-muted"
       />
       <input
-        id="site-search"
+        id={id}
         key={defaultValue}
         name="q"
         type="search"
         defaultValue={defaultValue}
         autoFocus={autoFocus}
-        placeholder={t('searchPlaceholder')}
+        placeholder={t(placement === 'side' ? 'search' : 'searchPlaceholder')}
         enterKeyHint="search"
         maxLength={100}
         aria-keyshortcuts="/"
@@ -111,6 +124,6 @@ function SearchFormView({
 }
 
 /** Same box without the current query, while search params are not available yet. */
-export function SearchFormFallback() {
-  return <SearchFormView defaultValue="" />;
+export function SearchFormFallback({ placement = 'header' }: { placement?: Placement }) {
+  return <SearchFormView defaultValue="" placement={placement} />;
 }

@@ -58,6 +58,8 @@ export default async function LocaleLayout({ children }: { children: ReactNode }
     <html
       lang={locale}
       translate="no"
+      // data-student is set before hydration (see StudentFlag).
+      suppressHydrationWarning
       className={`${geist.variable} ${geistMono.variable} ${notoSansSinhala.variable}`}
     >
       <body>

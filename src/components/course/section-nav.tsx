@@ -46,7 +46,7 @@ export function SectionNav({ reviewCount }: { reviewCount: number }) {
   return (
     <nav
       aria-label={t('label')}
-      className="sticky top-16 z-20 -mx-4 overflow-x-auto overflow-y-hidden bg-background px-4 md:mx-0 md:px-0"
+      className="side:top-0 sticky top-16 z-20 -mx-4 overflow-x-auto overflow-y-hidden bg-background px-4 md:mx-0 md:px-0"
     >
       <ul className="flex min-w-max shadow-[inset_0_-1px_0_var(--color-border)]">
         {COURSE_SECTIONS.map((section) => (
