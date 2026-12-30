@@ -15,7 +15,12 @@ import { PageHeader } from '@/components/common/page';
 import { StatusDot } from '@/components/common/section';
 import { ZoomableImage } from '@/components/common/zoomable-image';
 import { routes } from '@/lib/routes';
-import { useAttemptReview, useQuizOverview, useStartAttempt } from './quiz-queries';
+import {
+  useAttemptReview,
+  useQuizCourseId,
+  useQuizOverview,
+  useStartAttempt,
+} from './quiz-queries';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 type Filter = 'all' | 'wrong' | 'correct';
@@ -28,6 +33,7 @@ export function QuizReview({ attemptId }: { attemptId: string }) {
   const router = useRouter();
   const review = useAttemptReview(attemptId);
   const overview = useQuizOverview(review.data?.result.quizId);
+  const courseId = useQuizCourseId(review.data?.result.quizId) ?? null;
   const retry = useStartAttempt(review.data?.result.quizId ?? '');
   const notSubmitted = isApiError(review.error, 'QUIZ_ATTEMPT_NOT_SUBMITTED');
   const [filter, setFilter] = useState<Filter>('all');
@@ -52,7 +58,6 @@ export function QuizReview({ attemptId }: { attemptId: string }) {
       </div>
     );
   }
-  const courseId = overview.data?.courseId ?? null;
   const { questions, result } = review.data;
   const wrongCount = questions.filter((question) => !question.isCorrect).length;
   const shown = questions.filter((question) =>

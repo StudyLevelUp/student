@@ -12,11 +12,13 @@ import { useEffect } from 'react';
 import { PageHeader, rowsBox } from '@/components/common/page';
 import { Section } from '@/components/common/section';
 import { ReviewPrompt } from '@/components/review/review-dialog';
+import { nextLesson, outlineLessons } from '@/lib/player';
 import { routes } from '@/lib/routes';
 import {
   useAttemptReview,
   useCourseOutline,
   useQuizAttempts,
+  useQuizCourseId,
   useQuizOverview,
   useStartAttempt,
 } from './quiz-queries';
@@ -30,7 +32,8 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
   const review = useAttemptReview(attemptId);
   const result = review.data?.result;
   const overview = useQuizOverview(result?.quizId);
-  const outline = useCourseOutline(overview.data?.courseId ?? '');
+  const foundCourseId = useQuizCourseId(result?.quizId);
+  const outline = useCourseOutline(foundCourseId);
   const attempts = useQuizAttempts(result?.quizId ?? '');
   const retry = useStartAttempt(result?.quizId ?? '');
   const notSubmitted = isApiError(review.error, 'QUIZ_ATTEMPT_NOT_SUBMITTED');
@@ -47,7 +50,8 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
       />
     );
   }
-  if (!result || !review.data) {
+  // The way back needs the course, so wait for it: the page never jumps.
+  if (!result || !review.data || foundCourseId === undefined) {
     return (
       <div className="flex flex-col gap-8" role="status" aria-label={tc('loading')}>
         <Skeleton className="h-16 w-1/2" />
@@ -56,7 +60,7 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
     );
   }
 
-  const courseId = overview.data?.courseId ?? null;
+  const courseId = foundCourseId;
   const percent = Math.round(result.scorePercent);
   const passed = result.passed;
 
@@ -81,8 +85,14 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
   }
 
   // The API suggests lessons only when the quiz was not passed.
-  const revise =
+  const suggested =
     result.suggestedLessons.length > 0 ? result.suggestedLessons : [...wrongLessons.values()];
+  // Questions without a lesson of their own: the lesson this quiz is for.
+  const ownLesson =
+    !passed && outline.data
+      ? outlineLessons(outline.data).find((lesson) => lesson.id === overview.data?.lessonId)
+      : undefined;
+  const revise = suggested.length > 0 ? suggested : ownLesson ? [ownLesson] : [];
   const wrongTotal = result.questionCount - result.correctCount;
   const seeAnswers = (
     <Button asChild variant={passed ? 'primary' : 'outline'}>
@@ -102,6 +112,14 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
       {t('retry')}
     </Button>
   );
+  // After a pass: the next lesson, else a quiz still needed to finish.
+  const next = passed && outline.data ? nextLesson(outline.data) : null;
+  const nextQuiz =
+    passed && !next
+      ? outline.data?.quizzes.find(
+          (quiz) => quiz.isRequired && quiz.status !== 'PASSED' && quiz.quizId !== result.quizId,
+        )
+      : undefined;
   const finished = passed && result.courseCompleted && courseId !== null;
 
   return (
@@ -111,9 +129,9 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
           courseId
             ? {
                 href: routes.courseProgress(courseId),
-                label: outline.data?.title ?? t('backToCourse'),
+                label: t('backToCourse'),
               }
-            : undefined
+            : { href: routes.myCourses, label: t('toMyCourses') }
         }
         title={overview.data?.title ?? t('resultTitle')}
         description={
@@ -181,8 +199,10 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
               />
             </div>
           </div>
-          {!passed ? (
-            <p className="mt-1 text-ui text-text-muted">{t('notPassedResultText')}</p>
+          {!passed && revise.length > 0 ? (
+            <p className="mt-1 text-ui text-text-muted">
+              {t('notPassedResultText', { count: revise.length })}
+            </p>
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2 *:flex-1 md:col-span-2 md:*:flex-none lg:col-span-1 lg:flex-col lg:*:w-full">
@@ -201,7 +221,9 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
           <Section
             id="suggested-title"
             title={t('suggestedTitle', { count: revise.length })}
-            description={revise.length > 0 ? t('suggestedHint', { count: wrongTotal }) : undefined}
+            description={
+              suggested.length > 0 ? t('suggestedHint', { count: wrongTotal }) : undefined
+            }
             className="gap-4"
           >
             {revise.length > 0 && courseId ? (
@@ -242,6 +264,29 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
                 ) : null}
               </p>
             )}
+          </Section>
+        ) : null}
+
+        {!finished && courseId && (next || nextQuiz) ? (
+          <Section id="next-title" title={t('nextTitle')} className="gap-4">
+            <div className={rowsBox}>
+              <div className="flex items-center gap-4 px-5 py-3.5">
+                <p className="min-w-0 flex-1 text-ui font-semibold">
+                  {next?.title ?? nextQuiz?.title}
+                </p>
+                <Button asChild variant="outline">
+                  {next ? (
+                    <Link href={routes.lesson(courseId, next.id)}>
+                      <Play aria-hidden="true" className="size-4" />
+                      {t('watch')}
+                      <span className="sr-only">: {next.title}</span>
+                    </Link>
+                  ) : (
+                    <Link href={routes.quiz(courseId, nextQuiz?.quizId ?? '')}>{t('start')}</Link>
+                  )}
+                </Button>
+              </div>
+            </div>
           </Section>
         ) : null}
 

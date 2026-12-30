@@ -28,7 +28,7 @@ import { splitClock } from '@/shared/lib/format';
 import { queryKeys } from '@/api/query-keys';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
-import { noRetryOnApiError, useQuizOverview } from './quiz-queries';
+import { noRetryOnApiError, useQuizCourseId } from './quiz-queries';
 import { useQuizzesApi } from '@/api/quizzes';
 
 const isClosed = (error: unknown) =>
@@ -89,7 +89,7 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
   const searchParams = useSearchParams();
-  const overview = useQuizOverview(attempt.quizId);
+  const courseId = useQuizCourseId(attempt.quizId);
   const questions = attempt.questions;
   const total = questions.length;
 
@@ -253,9 +253,7 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
   const isLast = index === total - 1;
   const clock = remaining === null ? null : splitClock(remaining);
   const lowTime = remaining !== null && remaining <= 60;
-  const exitHref = overview.data?.courseId
-    ? routes.quiz(overview.data.courseId, attempt.quizId)
-    : routes.myCourses;
+  const exitHref = courseId ? routes.quiz(courseId, attempt.quizId) : routes.myCourses;
   const questionTitle = t('questionOf', { number: index + 1, total });
   const answeredLabel = t('navigatorLegend', { answered: answeredCount, total });
 

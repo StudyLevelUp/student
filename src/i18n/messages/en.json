@@ -825,7 +825,7 @@
     "confirmUnansweredText": "They count as wrong. You can't change your answers after you submit.",
     "submitAnyway": "Submit anyway",
     "correctOf": "{correct} of {total} correct",
-    "notPassedResultText": "Watch the lessons below, then try again. Your best score stays saved.",
+    "notPassedResultText": "Watch the {count, plural, one {lesson} other {lessons}} below, then try again. Your best score stays saved.",
     "suggestedHint": "{count, plural, one {From the question you got wrong.} other {From the questions you got wrong.}}",
     "wrongInLesson": "{count, plural, one {# question wrong} other {# questions wrong}}",
     "filterAll": "All",
@@ -840,7 +840,9 @@
     "goToLabel": "Go to",
     "lastScore": "Your last score was {score}%.",
     "watch": "Watch",
-    "findNext": "Find the next one"
+    "findNext": "Find the next one",
+    "nextTitle": "Next in this course",
+    "toMyCourses": "My courses"
   },
   "courseProgress": {
     "metaTitle": "Course progress",

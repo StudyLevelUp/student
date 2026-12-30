@@ -7,6 +7,7 @@ import {
   clockTime,
   currentQuestion,
   noteBody,
+  nextLesson,
   outlineLessons,
   parseNote,
   startPosition,
@@ -136,6 +137,13 @@ describe('withLessonStatus', () => {
     expect(next.progressPercent).toBe(67);
     expect(next.currentLessonId).toBe('2');
   });
+  it('finds the lesson to watch next', () => {
+    expect(nextLesson(outline)?.id).toBe('2');
+    const second = withLessonStatus(outline, '2', 'COMPLETED', 600);
+    expect(nextLesson(second)?.id).toBe('3');
+    expect(nextLesson(withLessonStatus(second, '3', 'COMPLETED', 600))).toBeNull();
+  });
+
   it('leaves the original outline untouched', () => {
     withLessonStatus(outline, '1', 'IN_PROGRESS', 10);
     expect(outlineLessons(outline)[0]?.status).toBe('COMPLETED');

@@ -1,6 +1,8 @@
 import type { CourseOutlineDto } from '@/api/enrolments';
 import type { LessonDetailDto, LessonProgressDto, PastPaperQuestionDto } from '@/api/lessons';
 
+type OutlineLesson = CourseOutlineDto['units'][number]['subunits'][number]['lessons'][number];
+
 /** Closer than this to the end counts as finished: start again from the beginning. */
 const END_MARGIN_SECONDS = 10;
 
@@ -65,6 +67,17 @@ export function withLessonStatus(
 /** Lessons of the outline in course order. */
 export function outlineLessons(outline: CourseOutlineDto) {
   return outline.units.flatMap((unit) => unit.subunits.flatMap((subunit) => subunit.lessons));
+}
+
+/** The lesson to watch next: the last one opened, else the first one not done. */
+export function nextLesson(outline: CourseOutlineDto): OutlineLesson | null {
+  const lessons = outlineLessons(outline);
+  const open = lessons.filter((lesson) => lesson.status !== 'COMPLETED');
+  if (open.length === 0) return null;
+  const current = lessons.find((lesson) => lesson.id === outline.currentLessonId);
+  if (current && current.status !== 'COMPLETED') return current;
+  const from = current ? lessons.indexOf(current) : -1;
+  return lessons.slice(from + 1).find((lesson) => lesson.status !== 'COMPLETED') ?? open[0] ?? null;
 }
 
 /** 75 → "1:15", 3725 → "1:02:05". */

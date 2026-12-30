@@ -826,7 +826,7 @@
     "confirmUnansweredText": "ඒවා වැරදි ලෙස ගැනේ. ඉදිරිපත් කළ පසු පිළිතුරු වෙනස් කළ නොහැක.",
     "submitAnyway": "කෙසේ හෝ ඉදිරිපත් කරන්න",
     "correctOf": "{total} න් {correct} ක් නිවැරදියි",
-    "notPassedResultText": "පහත පාඩම් නැවත නරඹා යළි උත්සාහ කරන්න. ඔබේ හොඳම ලකුණ සුරැකී ඇත.",
+    "notPassedResultText": "පහත {count, plural, one {පාඩම} other {පාඩම්}} නැවත නරඹා යළි උත්සාහ කරන්න. ඔබේ හොඳම ලකුණ සුරැකී ඇත.",
     "suggestedHint": "ඔබ වැරදි කළ ප්‍රශ්න අනුව.",
     "wrongInLesson": "{count, plural, one {ප්‍රශ්න #ක් වැරදියි} other {ප්‍රශ්න #ක් වැරදියි}}",
     "filterAll": "සියල්ල",
@@ -841,7 +841,9 @@
     "goToLabel": "යන්න",
     "lastScore": "ඔබේ අවසන් ලකුණ {score}%.",
     "watch": "බලන්න",
-    "findNext": "ඊළඟ එක හොයන්න"
+    "findNext": "ඊළඟ එක හොයන්න",
+    "nextTitle": "මේ පාඨමාලාවේ ඊළඟට",
+    "toMyCourses": "මගේ පාඨමාලා"
   },
   "courseProgress": {
     "metaTitle": "පාඨමාලා ප්‍රගතිය",

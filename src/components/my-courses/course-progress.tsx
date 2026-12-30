@@ -23,7 +23,7 @@ import { StatusMark } from '@/components/common/status-mark';
 import { ReviewPrompt } from '@/components/review/review-dialog';
 import { useShortDuration } from '@/components/learn/player-outline';
 import { noRetryOnApiError, useCourseOutline } from '@/components/quiz/quiz-queries';
-import { clockTime, outlineLessons } from '@/lib/player';
+import { clockTime, nextLesson, outlineLessons } from '@/lib/player';
 import { syllabusTitle } from '@/shared/lib/format';
 import { queryKeys } from '@/api/query-keys';
 import { routes } from '@/lib/routes';
@@ -35,17 +35,6 @@ type Step = 'done' | 'part' | 'todo';
 
 const lessonStep = (lesson: Lesson): Step =>
   lesson.status === 'COMPLETED' ? 'done' : lesson.status === 'IN_PROGRESS' ? 'part' : 'todo';
-
-/** The lesson to watch next: the last one opened, else the first one not done. */
-function nextLesson(outline: CourseOutlineDto): Lesson | null {
-  const lessons = outlineLessons(outline);
-  const open = lessons.filter((lesson) => lesson.status !== 'COMPLETED');
-  if (open.length === 0) return null;
-  const current = lessons.find((lesson) => lesson.id === outline.currentLessonId);
-  if (current && current.status !== 'COMPLETED') return current;
-  const from = current ? lessons.indexOf(current) : -1;
-  return lessons.slice(from + 1).find((lesson) => lesson.status !== 'COMPLETED') ?? open[0] ?? null;
-}
 
 /** Course progress (S-DASH-02, 03, 04, S-QZ-11, S-RAT-01). */
 export function CourseProgress({ courseId }: { courseId: string }) {
