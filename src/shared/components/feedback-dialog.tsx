@@ -3,11 +3,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { usePathname } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/ui/components/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/ui/components/dialog';
 import { Textarea } from '@/ui/components/form-controls';
 import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
-import { MessageSquareHeart, Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -72,9 +78,9 @@ function FeedbackForm({
       className="mt-5 flex flex-col gap-4"
     >
       <FormAlert message={formError} />
-      <fieldset className="flex flex-col gap-2 rounded-card bg-background px-4 py-3.5">
+      <fieldset>
         <legend className="sr-only">{t('ratingLabel')}</legend>
-        <p aria-hidden="true" className="text-[0.9375rem] font-medium">
+        <p aria-hidden="true" className="text-sm font-medium">
           {t('ratingQuestion')}{' '}
           <span className="font-normal text-text-muted">({tc('optional')})</span>
         </p>
@@ -94,10 +100,7 @@ function FeedbackForm({
           />
           <span
             aria-live="polite"
-            className={cn(
-              'text-sm',
-              rating > 0 ? 'font-semibold text-accent-dark' : 'text-text-muted',
-            )}
+            className={cn('text-sm', rating > 0 ? 'font-semibold' : 'text-text-muted')}
           >
             {t(`ratingWords.${String(rating) as '0' | '1' | '2' | '3' | '4' | '5'}`)}
           </span>
@@ -126,18 +129,14 @@ function FeedbackForm({
           </div>
         )}
       </FormField>
-      <div className="-mx-6 mt-1 -mb-6 flex flex-col-reverse gap-3 border-t border-border bg-background px-6 py-4 sm:flex-row sm:items-center">
-        <p className="flex-1 text-sm text-text-muted">{t('readNote')}</p>
-        <div className="flex gap-2">
-          <Button type="button" variant="ghost" className="flex-1 sm:flex-none" onClick={onDone}>
-            {tc('cancel')}
-          </Button>
-          <Button type="submit" className="flex-1 sm:flex-none" loading={isSubmitting}>
-            <Send aria-hidden="true" className="size-4" />
-            {t('send')}
-          </Button>
-        </div>
-      </div>
+      <DialogFooter className="mt-1">
+        <Button type="button" variant="outline" onClick={onDone}>
+          {tc('cancel')}
+        </Button>
+        <Button type="submit" loading={isSubmitting}>
+          {t('send')}
+        </Button>
+      </DialogFooter>
     </form>
   );
 }
@@ -181,18 +180,10 @@ export function FeedbackDialog({
       })}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={tc('close')}>
-          <div className="flex items-start gap-3.5 pr-10">
-            <span
-              aria-hidden="true"
-              className="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary"
-            >
-              <MessageSquareHeart className="size-[1.375rem]" />
-            </span>
-            <div className="flex flex-col gap-1">
-              <DialogTitle>{t('title')}</DialogTitle>
-              <DialogDescription>{t('intro')}</DialogDescription>
-            </div>
-          </div>
+          <DialogHeader>
+            <DialogTitle>{t('title')}</DialogTitle>
+            <DialogDescription>{t('intro')}</DialogDescription>
+          </DialogHeader>
           {open ? (
             <FeedbackForm
               onSent={onSent}

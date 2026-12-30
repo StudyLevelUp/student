@@ -6,7 +6,6 @@ import type { LessonDetailDto, LessonProgressDto } from '@/api/lessons';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Dialog, DialogContent, DialogTitle } from '@/ui/components/dialog';
-import { ProgressBar } from '@/ui/components/progress-bar';
 import { Spinner } from '@/ui/components/spinner';
 import { EmptyState, ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
@@ -14,31 +13,34 @@ import { cn } from '@/ui/lib/utils';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  Circle,
+  ArrowRight,
+  Check,
   Keyboard,
-  ListTree,
-  Maximize2,
-  NotebookPen,
-  PanelLeftClose,
-  PanelLeftOpen,
+  Maximize,
+  Menu,
+  Minimize,
+  PanelLeft,
   VideoOff,
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { syllabusTitle } from '@/shared/lib/format';
-import { outlineLessons, startPosition, withLessonStatus } from '@/lib/player';
+import { StatusMark } from '@/components/common/status-mark';
+import {
+  activeChapterIndex,
+  clockTime,
+  outlineLessons,
+  startPosition,
+  withLessonStatus,
+} from '@/lib/player';
 import { queryKeys } from '@/api/query-keys';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { LessonNotes, useLessonNotes, type LessonNotesHandle } from './lesson-notes';
-import { CheckYourselfCard, LessonEnd, ShortcutsDialog } from './lesson-parts';
+import { LessonEnd, LessonQuizzes, ShortcutsDialog } from './lesson-parts';
 import { LessonTabs, lessonShowsQuestion } from './lesson-tabs';
 import { LessonVideo } from './lesson-video';
-import { PlayerOutline } from './player-outline';
+import { PlayerOutline, useShortDuration } from './player-outline';
 import { ReportDialog } from './report-dialog';
 import { useProgressHeartbeat } from './use-progress-heartbeat';
 import { useEnrolmentsApi } from '@/api/enrolments';
@@ -128,7 +130,7 @@ export function LessonPlayer({ courseId, lessonId }: { courseId: string; lessonI
   if (!outline.data || !lesson.data) {
     return (
       <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24">
-        <Spinner className="size-8 text-primary" />
+        <Spinner className="size-8" />
         <span className="text-text-muted">{tc('loading')}</span>
       </div>
     );
@@ -162,7 +164,7 @@ function PlayerMessage({ children }: { children: ReactNode }) {
 function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: LessonDetailDto }) {
   const t = useTranslations('player');
   const tc = useTranslations('common');
-  const locale = useLocale();
+  const shortDuration = useShortDuration();
   const lessons = useLessonsApi();
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
@@ -315,101 +317,97 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
   });
 
   const isCompleted = status === 'COMPLETED';
-  const labels = lesson.syllabusLabels.map((label) => syllabusTitle(label, locale));
   const allLessons = outlineLessons(outline);
   const position = allLessons.findIndex((item) => item.id === lesson.id) + 1;
-  const findLesson = (id: string | null | undefined) =>
-    id ? (allLessons.find((item) => item.id === id) ?? null) : null;
-  const previousTitle = findLesson(lesson.previousLessonId)?.title ?? null;
-  const nextLesson = findLesson(lesson.nextLessonId);
-  const nextTitle = nextLesson?.title ?? null;
+  const titleOf = (id: string | null | undefined) =>
+    id ? (allLessons.find((item) => item.id === id)?.title ?? null) : null;
+  const previousTitle = titleOf(lesson.previousLessonId);
+  const nextTitle = titleOf(lesson.nextLessonId);
   const showSidebar = sidebarOpen && !focus;
-  const fileCount = lesson.attachments.length + (lesson.questionDocument ? 1 : 0);
   const firstQuiz = lesson.quizzes[0] ?? null;
+  const activeChapter = activeChapterIndex(lesson.chapters, seconds);
 
-  const outlinePanel = (onNavigate?: () => void) => (
-    <PlayerOutline
-      outline={outline}
-      currentLessonId={lesson.id}
-      chapters={lesson.chapters}
-      seconds={seconds}
-      duration={duration}
-      onSeek={(to) => {
-        onNavigate?.();
-        seek(to);
+  // Title, chapters and quizzes line up with the video, whose height never
+  // takes more than the screen minus room for the title.
+  const column = 'mx-auto w-full md:max-w-[max(40rem,calc((100dvh-14rem)*16/9))]';
+
+  const completeButton = (className: string, label: string) => (
+    <Button
+      variant="outline"
+      aria-pressed={isCompleted}
+      disabled={completion.isPending}
+      onClick={() => {
+        completion.mutate(!isCompleted);
       }}
-      onNavigate={onNavigate}
-    />
+      title={isCompleted ? t('markIncomplete') : undefined}
+      className={className}
+    >
+      {isCompleted ? <StatusMark state="done" /> : <Check aria-hidden="true" className="size-4" />}
+      {isCompleted ? t('completed') : label}
+    </Button>
   );
-
-  const meta = [
-    duration > 0 ? t('metaMinutes', { minutes: Math.max(1, Math.round(duration / 60)) }) : null,
-    lesson.chapters.length > 0 ? t('metaChapters', { count: lesson.chapters.length }) : null,
-    lesson.pastPaperQuestions.length > 0
-      ? t('metaQuestions', { count: lesson.pastPaperQuestions.length })
-      : null,
-    fileCount > 0 ? t('metaFiles', { count: fileCount }) : null,
-  ].filter((item) => item !== null);
+  const previousButton = lesson.previousLessonId ? (
+    <Button asChild variant="outline" size="icon">
+      <Link
+        href={routes.lesson(outline.courseId, lesson.previousLessonId)}
+        aria-label={previousTitle ? t('previousLesson', { title: previousTitle }) : t('previous')}
+        title={previousTitle ?? undefined}
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
+      </Link>
+    </Button>
+  ) : null;
+  const nextButton = (variant: 'primary' | 'highlight', className?: string) =>
+    lesson.nextLessonId ? (
+      <Button asChild variant={variant} className={className}>
+        <Link
+          href={routes.lesson(outline.courseId, lesson.nextLessonId)}
+          aria-label={nextTitle ? t('nextLesson', { title: nextTitle }) : undefined}
+          title={nextTitle ?? undefined}
+        >
+          {t('nextLessonButton')}
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </Button>
+    ) : (
+      <Button asChild variant={variant} className={className}>
+        <Link href={routes.courseProgress(outline.courseId)}>{t('seeProgress')}</Link>
+      </Button>
+    );
 
   return (
     <div className="flex flex-1 flex-col pb-20 lg:pb-0">
-      {/* Top bar */}
-      <div className="flex h-14 items-center gap-1 border-b border-border bg-surface px-1.5 md:gap-3 md:px-4">
-        <Button asChild variant="ghost" size="sm">
-          <Link href={routes.myCourses} aria-label={t('backToCourses')}>
+      <div className="flex h-14 items-center gap-1 border-b border-border bg-surface px-1.5 md:h-16 md:gap-4 md:px-5">
+        <Button asChild variant="ghost" size="icon" className="md:border md:border-border-strong">
+          <Link href={routes.courseProgress(outline.courseId)} aria-label={t('backToCourse')}>
             <ArrowLeft aria-hidden="true" className="size-4" />
-            <span className="hidden sm:inline">{t('backToCourses')}</span>
           </Link>
         </Button>
-        <span aria-hidden="true" className="hidden h-6 w-px bg-border md:block" />
-        <div className="flex min-w-0 flex-1 flex-col leading-tight md:flex-row md:items-baseline md:gap-2.5">
-          <p className="truncate text-sm font-semibold md:text-[0.9375rem]">{outline.title}</p>
-          {position > 0 ? (
-            <p className="shrink-0 text-xs text-text-muted md:text-[0.8125rem]">
-              {t('lessonOf', { current: position, total: allLessons.length })}
-            </p>
-          ) : null}
-        </div>
-        <div className="hidden items-center gap-2.5 text-[0.8125rem] whitespace-nowrap text-text-muted xl:flex">
-          {t('doneOf', { completed: outline.lessonsCompleted, total: outline.lessonsTotal })}
-          <ProgressBar
-            value={outline.progressPercent}
-            label={t('progressSummary', {
+        <div className="flex min-w-0 flex-1 flex-col leading-snug">
+          <p className="truncate text-sm font-semibold">{outline.title}</p>
+          <p className="truncate text-[0.8125rem] text-text-muted">
+            {t('progressSummary', {
               completed: outline.lessonsCompleted,
               total: outline.lessonsTotal,
             })}
-            className="h-1.5 w-24 bg-surface-muted [&>div]:bg-success"
-          />
+          </p>
         </div>
         <div className="hidden items-center gap-1 lg:flex">
-          <nav aria-label={t('lessonNav')} className="mr-1 flex items-center gap-1.5">
-            {lesson.previousLessonId ? (
-              <Button asChild variant="outline" size="icon" className="size-9 md:size-9">
-                <Link
-                  href={routes.lesson(outline.courseId, lesson.previousLessonId)}
-                  aria-label={
-                    previousTitle ? t('previousLesson', { title: previousTitle }) : t('previous')
-                  }
-                  title={previousTitle ?? undefined}
-                >
-                  <ChevronLeft aria-hidden="true" className="size-4" />
-                </Link>
-              </Button>
-            ) : null}
-            {lesson.nextLessonId ? (
-              <Button asChild variant="outline" size="sm" className="md:min-h-9">
-                <Link
-                  href={routes.lesson(outline.courseId, lesson.nextLessonId)}
-                  aria-label={nextTitle ? t('nextLesson', { title: nextTitle }) : undefined}
-                  title={nextTitle ?? undefined}
-                >
-                  {t('nextLessonButton')}
-                  <ChevronRight aria-hidden="true" className="size-4" />
-                </Link>
-              </Button>
-            ) : null}
-          </nav>
-          <span aria-hidden="true" className="mx-1 h-6 w-px bg-border" />
+          {focus ? null : (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-expanded={sidebarOpen}
+              aria-controls="player-outline"
+              aria-label={sidebarOpen ? t('hideOutline') : t('showOutline')}
+              title={sidebarOpen ? t('hideOutline') : t('showOutline')}
+              onClick={() => {
+                setSidebarOpen((open) => !open);
+              }}
+            >
+              <PanelLeft aria-hidden="true" className="size-4.5" />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -419,40 +417,25 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
               setShortcutsOpen(true);
             }}
           >
-            <Keyboard aria-hidden="true" className="size-4" />
+            <Keyboard aria-hidden="true" className="size-4.5" />
           </Button>
           <Button
-            variant={focus ? 'secondary' : 'ghost'}
-            size="sm"
+            variant="ghost"
             aria-pressed={focus}
             onClick={() => {
               setFocus((on) => !on);
             }}
           >
-            <Maximize2 aria-hidden="true" className="size-4" />
+            {focus ? (
+              <Minimize aria-hidden="true" className="size-4" />
+            ) : (
+              <Maximize aria-hidden="true" className="size-4" />
+            )}
             {focus ? t('exitFocus') : t('focusMode')}
           </Button>
-          {focus ? null : (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-expanded={sidebarOpen}
-              aria-controls="player-outline"
-              onClick={() => {
-                setSidebarOpen((open) => !open);
-              }}
-            >
-              {sidebarOpen ? (
-                <PanelLeftClose aria-hidden="true" className="size-4" />
-              ) : (
-                <PanelLeftOpen aria-hidden="true" className="size-4" />
-              )}
-              {sidebarOpen ? t('hideOutline') : t('showOutline')}
-            </Button>
-          )}
         </div>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           className="lg:hidden"
           aria-label={t('courseContent')}
@@ -460,139 +443,108 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
             setSheetOpen(true);
           }}
         >
-          <ListTree aria-hidden="true" className="size-4" />
+          <Menu aria-hidden="true" className="size-5" />
         </Button>
       </div>
 
       {outline.courseStatus === 'UNPUBLISHED' ? (
-        <p className="bg-warning-soft px-4 py-2 text-center text-sm">{t('unpublished')}</p>
+        <p className="bg-accent-soft px-4 py-2 text-center text-sm">{t('unpublished')}</p>
       ) : null}
 
       <div className="flex flex-1">
         {showSidebar ? (
-          <div className="hidden w-80 shrink-0 border-r border-border bg-surface lg:block">
+          <div className="hidden w-72 shrink-0 border-r border-border lg:block">
             <aside id="player-outline" className="sticky top-0 max-h-dvh overflow-y-auto">
-              {outlinePanel()}
+              <PlayerOutline key={lesson.id} outline={outline} currentLessonId={lesson.id} />
             </aside>
           </div>
         ) : null}
 
-        <div className="flex w-full min-w-0 flex-col">
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 flex-col',
+            // Wide screens: the question and notes beside the video. In focus mode, under it.
+            !focus && 'xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]',
+          )}
+        >
+          <div className="px-4 md:px-8 md:pt-6">
+            <div className={column}>
+              {/* Edge to edge on phones. */}
+              <div className="-mx-4 overflow-hidden md:mx-0 md:rounded-card">
+                {hasVideo ? (
+                  <LessonVideo
+                    lessonId={lesson.id}
+                    startAt={startAt}
+                    posterUrl={lesson.video?.thumbnailUrl ?? null}
+                    videoRef={videoRef}
+                    chapters={lesson.chapters}
+                    durationSeconds={lesson.video?.durationSeconds ?? null}
+                    overlay={
+                      ended && !endDismissed ? (
+                        <LessonEnd
+                          courseId={outline.courseId}
+                          completed={isCompleted}
+                          lessonsCompleted={outline.lessonsCompleted}
+                          lessonsTotal={outline.lessonsTotal}
+                          nextId={lesson.nextLessonId}
+                          nextTitle={nextTitle}
+                          quiz={firstQuiz}
+                          onStay={() => {
+                            setEndDismissed(true);
+                          }}
+                          onReplay={() => {
+                            setEndDismissed(true);
+                            seek(0);
+                          }}
+                          onMarkComplete={() => {
+                            completion.mutate(true);
+                          }}
+                        />
+                      ) : null
+                    }
+                  />
+                ) : (
+                  <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-stage px-6 text-center text-on-primary">
+                    <VideoOff aria-hidden="true" className="size-10" />
+                    {t('noVideo')}
+                  </div>
+                )}
+              </div>
+              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-3.5 pb-4 md:pt-6 md:pb-7">
+                <div className="min-w-0 flex-1 basis-72">
+                  <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.025em] md:text-[1.625rem]">
+                    {lesson.title}
+                  </h1>
+                  <p className="mt-0.5 text-sm text-text-muted">
+                    {[
+                      position > 0
+                        ? t('lessonOf', { current: position, total: allLessons.length })
+                        : null,
+                      duration > 0 ? shortDuration(duration) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 max-lg:hidden">
+                  {previousButton}
+                  {completeButton('', t('markComplete'))}
+                  {nextButton('primary')}
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div
             className={cn(
-              'mx-auto flex w-full flex-col gap-5 px-4 pb-10 md:px-6 md:pt-6',
-              // The video fills this column, so the column's width sets the video's
-              // height: never more than the screen minus room for the title and chapters.
-              showSidebar
-                ? 'md:max-w-[max(46rem,min(1180px,calc((100dvh-17rem)*16/9+3rem)))]'
-                : 'md:max-w-[max(46rem,min(1220px,calc((100dvh-17rem)*16/9+3rem)))]',
+              'border-y border-border bg-surface',
+              !focus && 'xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-y-0 xl:border-l',
             )}
           >
-            {/* On the page, not on a dark stage; edge to edge on phones. */}
-            <div className="-mx-4 overflow-hidden md:mx-0 md:rounded-card md:shadow-raised">
-              {hasVideo ? (
-                <LessonVideo
-                  lessonId={lesson.id}
-                  startAt={startAt}
-                  posterUrl={lesson.video?.thumbnailUrl ?? null}
-                  videoRef={videoRef}
-                  chapters={lesson.chapters}
-                  durationSeconds={lesson.video?.durationSeconds ?? null}
-                  overlay={
-                    ended && !endDismissed ? (
-                      <LessonEnd
-                        courseId={outline.courseId}
-                        completed={isCompleted}
-                        lessonsCompleted={outline.lessonsCompleted}
-                        lessonsTotal={outline.lessonsTotal}
-                        nextId={lesson.nextLessonId}
-                        nextTitle={nextTitle}
-                        quiz={firstQuiz}
-                        onStay={() => {
-                          setEndDismissed(true);
-                        }}
-                        onReplay={() => {
-                          setEndDismissed(true);
-                          seek(0);
-                        }}
-                        onMarkComplete={() => {
-                          completion.mutate(true);
-                        }}
-                      />
-                    ) : null
-                  }
-                />
-              ) : (
-                <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-surface-muted px-6 text-center text-text-muted">
-                  <VideoOff aria-hidden="true" className="size-10" />
-                  {t('noVideo')}
-                </div>
-              )}
-            </div>
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
-              <div className="flex min-w-0 flex-col gap-1">
-                <p className="text-xs text-text-muted md:text-sm">
-                  {labels.length > 0
-                    ? labels.join(' › ')
-                    : `${lesson.unit.title} › ${lesson.subunit.title}`}
-                </p>
-                <h1 className="text-xl leading-snug font-semibold tracking-tight md:text-[1.625rem]">
-                  {lesson.title}
-                </h1>
-                {meta.length > 0 ? (
-                  <p className="flex flex-wrap gap-x-3.5 text-[0.8125rem] text-text-muted">
-                    {meta.map((item) => (
-                      <span key={item}>{item}</span>
-                    ))}
-                  </p>
-                ) : null}
-              </div>
-              <div className="flex shrink-0 items-center gap-2 lg:pt-5">
-                <Button variant="outline" className="max-lg:hidden" onClick={openNote}>
-                  <NotebookPen aria-hidden="true" className="size-4" />
-                  {t('addNote')}
-                </Button>
-                <Button
-                  variant={isCompleted ? 'secondary' : 'primary'}
-                  aria-pressed={isCompleted}
-                  disabled={completion.isPending}
-                  onClick={() => {
-                    completion.mutate(!isCompleted);
-                  }}
-                  title={isCompleted ? t('markIncomplete') : undefined}
-                  className={cn(
-                    'max-lg:flex-1',
-                    isCompleted && 'bg-success-soft text-success hover:bg-success-soft/70',
-                  )}
-                >
-                  {isCompleted ? (
-                    <CircleCheck aria-hidden="true" className="size-5" />
-                  ) : (
-                    <Circle aria-hidden="true" className="size-5" />
-                  )}
-                  {isCompleted ? t('completed') : t('markComplete')}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="lg:hidden"
-                  aria-label={t('addNote')}
-                  onClick={openNote}
-                >
-                  <NotebookPen aria-hidden="true" className="size-4" />
-                </Button>
-                <ReportDialog
-                  lessonId={lesson.id}
-                  positionSeconds={() => videoRef.current?.currentTime ?? 0}
-                  compact
-                />
-              </div>
-            </div>
-
             <div
               className={cn(
-                'grid items-start gap-6',
-                lesson.quizzes.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_20rem]',
+                !focus && 'xl:sticky xl:top-0 xl:max-h-dvh xl:overflow-y-auto',
+                focus && column,
               )}
             >
               <LessonTabs
@@ -612,61 +564,82 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
                   />
                 }
               />
-              {lesson.quizzes.length > 0 ? (
-                <div className="lg:sticky lg:top-4">
-                  <CheckYourselfCard courseId={outline.courseId} quizzes={lesson.quizzes} />
-                </div>
+            </div>
+          </div>
+
+          <div className="px-4 pb-10 md:px-8">
+            <div
+              className={cn(
+                column,
+                'flex flex-col gap-8 pt-6',
+                !focus && 'xl:border-t xl:border-border xl:pt-5',
+              )}
+            >
+              {lesson.chapters.length > 0 ? (
+                <section aria-labelledby="chapters-title" className="flex flex-col gap-2.5">
+                  <h2 id="chapters-title" className="text-[1.0625rem] font-semibold">
+                    {t('chaptersTitle')}
+                  </h2>
+                  <ol>
+                    {lesson.chapters.map((chapter, index) => {
+                      const time = clockTime(chapter.startSeconds);
+                      const active = index === activeChapter;
+                      return (
+                        <li key={chapter.id}>
+                          <button
+                            type="button"
+                            disabled={!hasVideo}
+                            onClick={() => {
+                              seek(chapter.startSeconds);
+                            }}
+                            aria-label={t('chapterAt', { time, title: chapter.title })}
+                            aria-current={active ? 'true' : undefined}
+                            className={cn(
+                              'flex min-h-11 w-full items-center gap-3 rounded-control px-3.5 py-2 text-left text-sm enabled:hover:bg-surface-muted',
+                              active && 'bg-surface-muted font-semibold',
+                            )}
+                          >
+                            <span className="min-w-12 shrink-0 font-mono text-[0.8125rem]">
+                              {time}
+                            </span>
+                            {chapter.title}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
               ) : null}
+              <LessonQuizzes courseId={outline.courseId} quizzes={lesson.quizzes} />
+              <ReportDialog
+                lessonId={lesson.id}
+                positionSeconds={() => videoRef.current?.currentTime ?? 0}
+              />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Phones and tablets: previous and next stay at hand. */}
+      {/* Phones and tablets: complete and next stay at hand. */}
       <nav
         aria-label={t('lessonNav')}
-        className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2.5 border-t border-border bg-surface px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-6px_18px_rgb(11_18_32/0.06)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-border bg-surface px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
       >
-        {lesson.previousLessonId ? (
-          <Button asChild variant="outline" size="icon">
-            <Link
-              href={routes.lesson(outline.courseId, lesson.previousLessonId)}
-              aria-label={
-                previousTitle ? t('previousLesson', { title: previousTitle }) : t('previous')
-              }
-            >
-              <ChevronLeft aria-hidden="true" className="size-5" />
-            </Link>
-          </Button>
-        ) : null}
-        {lesson.nextLessonId ? (
-          <Button asChild className="min-w-0 flex-1 bg-text hover:bg-text/90">
-            <Link
-              href={routes.lesson(outline.courseId, lesson.nextLessonId)}
-              aria-label={nextTitle ? t('nextLesson', { title: nextTitle }) : undefined}
-            >
-              <span className="truncate">
-                {nextTitle ? t('nextShort', { title: nextTitle }) : t('next')}
-              </span>
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </Link>
-          </Button>
-        ) : (
-          <Button asChild variant="outline" className="flex-1">
-            <Link href={routes.myCourses}>{t('backToCourses')}</Link>
-          </Button>
-        )}
+        {previousButton}
+        {completeButton('min-w-0 flex-1 px-2', t('completeShort'))}
+        {nextButton('highlight', 'min-w-0 flex-1 px-2')}
       </nav>
 
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
-        <DialogContent
-          closeLabel={tc('close')}
-          className={cn('max-h-[85dvh] p-0 pt-1', 'sm:max-w-lg')}
-        >
-          <DialogTitle className="sr-only">{t('courseContent')}</DialogTitle>
-          {outlinePanel(() => {
-            setSheetOpen(false);
-          })}
+        <DialogContent closeLabel={tc('close')} className="max-h-[85dvh] p-0 sm:max-w-lg sm:p-0">
+          <DialogTitle className="px-5.5 pt-4 pb-1">{t('courseContent')}</DialogTitle>
+          <PlayerOutline
+            outline={outline}
+            currentLessonId={lesson.id}
+            onNavigate={() => {
+              setSheetOpen(false);
+            }}
+          />
         </DialogContent>
       </Dialog>
 

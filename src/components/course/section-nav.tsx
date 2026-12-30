@@ -13,9 +13,9 @@ export const COURSE_SECTIONS = [
 
 /**
  * Jump links to the parts of the course page, kept under the site header
- * while scrolling. The link for the section in view is underlined.
+ * while scrolling. A yellow line marks the section in view.
  */
-export function SectionNav() {
+export function SectionNav({ reviewCount }: { reviewCount: number }) {
   const t = useTranslations('course.sections');
   const [active, setActive] = useState<string>(COURSE_SECTIONS[0].id);
 
@@ -46,22 +46,27 @@ export function SectionNav() {
   return (
     <nav
       aria-label={t('label')}
-      className="sticky top-16 z-20 -mx-4 overflow-x-auto border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/85 md:mx-0 md:px-0"
+      className="sticky top-16 z-20 -mx-4 overflow-x-auto overflow-y-hidden bg-background px-4 md:mx-0 md:px-0"
     >
-      <ul className="flex gap-1">
+      <ul className="flex min-w-max shadow-[inset_0_-1px_0_var(--color-border)]">
         {COURSE_SECTIONS.map((section) => (
           <li key={section.id}>
             <a
               href={`#${section.id}`}
               aria-current={active === section.id ? 'true' : undefined}
               className={cn(
-                'inline-flex min-h-12 items-center px-3 text-[0.9375rem] font-medium whitespace-nowrap transition-colors',
+                'inline-flex min-h-12 items-center gap-2 border-b-[3px] px-3.5 text-sm whitespace-nowrap transition-colors focus-visible:-outline-offset-2',
                 active === section.id
-                  ? 'text-text shadow-[inset_0_-2px_0_var(--color-primary)]'
-                  : 'text-text-muted hover:text-text',
+                  ? 'border-highlight font-semibold text-text'
+                  : 'border-transparent text-text-muted hover:text-text',
               )}
             >
               {t(section.key)}
+              {section.key === 'reviews' && reviewCount > 0 ? (
+                <span className="text-xs font-normal text-text-muted" data-numeric>
+                  {reviewCount}
+                </span>
+              ) : null}
             </a>
           </li>
         ))}

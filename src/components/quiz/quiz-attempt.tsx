@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
   DialogTitle,
 } from '@/ui/components/dialog';
 import { Spinner } from '@/ui/components/spinner';
@@ -16,17 +17,7 @@ import { ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  CloudOff,
-  LayoutGrid,
-  Send,
-  Timer,
-  TriangleAlert,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronDown, Clock, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useState } from 'react';
@@ -76,7 +67,7 @@ export function QuizAttempt({ attemptId }: { attemptId: string }) {
   }
   return (
     <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24">
-      <Spinner className="size-8 text-primary" />
+      <Spinner className="size-8" />
       <span className="text-text-muted">{tc('loading')}</span>
     </div>
   );
@@ -268,20 +259,16 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
   const questionTitle = t('questionOf', { number: index + 1, total });
   const answeredLabel = t('navigatorLegend', { answered: answeredCount, total });
 
+  // Always one of these, so the bar never jumps.
   const saveStatus = saveState.retrying ? (
-    <span className="inline-flex items-center gap-1 text-warning">
-      <CloudOff aria-hidden="true" className="size-4" />
-      {t('retrying')}
-    </span>
+    <span className="text-warning">{t('retrying')}</span>
   ) : saveState.pending > 0 ? (
-    <span className="text-text-muted">{t('saving')}</span>
-  ) : saveState.touched ? (
-    <span className="inline-flex items-center gap-1 text-success">
-      <Check aria-hidden="true" className="size-4" />
-      <span className="hidden sm:inline">{t('saved')}</span>
-      <span className="sr-only sm:hidden">{t('saved')}</span>
-    </span>
-  ) : null;
+    t('saving')
+  ) : saveState.touched || answeredCount > 0 ? (
+    t('saved')
+  ) : (
+    answeredLabel
+  );
 
   const grid = (onPick?: () => void) => (
     <QuestionGrid
@@ -303,75 +290,70 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
   return (
     <div className="flex flex-1 flex-col pb-24">
       {/* Top bar */}
-      <div className="sticky top-0 z-20 border-b border-border bg-surface">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 md:h-16 md:gap-3 md:px-6">
-          <Button asChild variant="ghost" size="icon">
+      <div className="sticky top-0 z-20 bg-surface">
+        <div className="flex h-14 items-center gap-2 px-2 md:h-16 md:gap-4 md:px-5">
+          <Button asChild variant="ghost" size="icon" className="md:border md:border-border-strong">
             <Link href={exitHref} aria-label={t('leave')} title={t('leave')}>
-              <X aria-hidden="true" className="size-5" />
+              <X aria-hidden="true" className="size-4.5" />
             </Link>
           </Button>
-          <span aria-hidden="true" className="hidden h-6 w-px bg-border md:block" />
-          <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-baseline md:gap-3">
-            <p className="font-semibold md:hidden">{questionTitle}</p>
-            <p className="truncate text-xs text-text-muted md:text-base md:font-semibold md:text-text">
-              {attempt.quizTitle}
+          <div className="flex min-w-0 flex-1 flex-col leading-snug">
+            <p className="truncate text-sm font-semibold">{attempt.quizTitle}</p>
+            <p aria-live="polite" className="truncate text-[0.8125rem] text-text-muted">
+              {saveStatus}
             </p>
-            <p className="hidden shrink-0 text-sm text-text-muted md:block">{answeredLabel}</p>
           </div>
-          <p aria-live="polite" className="text-sm font-medium whitespace-nowrap">
-            {saveStatus}
-          </p>
           {clock ? (
             <p
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold tabular-nums',
-                lowTime ? 'bg-warning-soft text-warning' : 'bg-surface-muted',
+                'inline-flex items-center gap-2 pr-2 font-mono text-lg md:pr-0',
+                lowTime && 'text-warning',
               )}
             >
-              <Timer aria-hidden="true" className="size-4" />
-              <span aria-hidden="true" className="hidden sm:inline">
-                {t('timeLeft', { time: `${clock.minutes}:${clock.seconds}` })}
-              </span>
-              <span aria-hidden="true" className="sm:hidden">
-                {`${clock.minutes}:${clock.seconds}`}
-              </span>
+              <Clock aria-hidden="true" className="size-4" />
+              <span aria-hidden="true">{`${clock.minutes}:${clock.seconds}`}</span>
               <span className="sr-only">{t('timeLeftLabel', clock)}</span>
             </p>
           ) : null}
         </div>
-        <div className="mx-auto max-w-6xl px-3 pb-2 md:px-6">
-          <ol
-            aria-label={`${t('progressLabel')}: ${answeredLabel}`}
-            className="flex gap-[3px] md:gap-1"
-          >
-            {questions.map((item, position) => (
-              <li
-                key={item.id}
-                aria-hidden="true"
-                className={cn(
-                  'h-1 flex-1 rounded-full transition-colors duration-150 ease-calm',
-                  position === index
-                    ? answers[item.id]
-                      ? 'bg-primary ring-1 ring-primary ring-offset-1 ring-offset-surface'
-                      : 'bg-surface ring-1 ring-primary'
-                    : answers[item.id]
-                      ? 'bg-primary'
-                      : 'bg-surface-muted',
-                )}
-              />
-            ))}
-          </ol>
-        </div>
+        <ol aria-label={`${t('progressLabel')}: ${answeredLabel}`} className="flex gap-[3px]">
+          {questions.map((item) => (
+            <li
+              key={item.id}
+              aria-hidden="true"
+              className={cn('h-1 flex-1', answers[item.id] ? 'bg-primary' : 'bg-track')}
+            />
+          ))}
+        </ol>
       </div>
 
-      <div className="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 py-6 md:px-6 md:py-9 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
+      <div className="mx-auto grid w-full max-w-[67.5rem] items-start gap-x-18 gap-y-8 px-4 py-4 md:px-8 md:py-11 lg:grid-cols-[minmax(0,1fr)_15.25rem]">
         {/* Question */}
         <div className="flex min-w-0 flex-col gap-5">
-          <p className="text-xs font-semibold tracking-[0.08em] text-text-muted uppercase">
-            {t('questionEyebrow', { number: index + 1 })}
-          </p>
+          <div className="flex items-center justify-between gap-3 lg:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setNavigatorOpen(true);
+              }}
+              className="inline-flex min-h-11 items-center gap-2 text-sm"
+            >
+              {questionTitle}
+              <ChevronDown aria-hidden="true" className="size-4" />
+              <span className="sr-only">, {t('navigatorTitle')}</span>
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={openSubmit}
+              className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:no-underline"
+            >
+              {t('submitQuiz')}
+            </button>
+          </div>
+          <p className="-mb-2 text-sm text-text-muted max-lg:hidden">{questionTitle}</p>
           {question.questionText ? (
-            <h1 className="-mt-2 text-xl leading-relaxed font-semibold whitespace-pre-line md:text-2xl md:leading-relaxed">
+            <h1 className="text-xl leading-snug font-medium whitespace-pre-line max-lg:-mt-3 md:text-[1.375rem] md:leading-normal">
               {question.questionText}
             </h1>
           ) : (
@@ -400,70 +382,62 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
         {/* Question list (laptop) */}
         <aside
           aria-labelledby="questions-title"
-          className="hidden flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-soft lg:sticky lg:top-24 lg:flex"
+          className="hidden flex-col gap-3 lg:sticky lg:top-28 lg:flex"
         >
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 id="questions-title" className="font-semibold">
-              {t('navigator')}
-            </h2>
-            <p className="text-sm text-text-muted">{answeredLabel}</p>
-          </div>
+          <h2 id="questions-title" className="text-ui font-semibold">
+            {answeredLabel}
+          </h2>
           {grid()}
-          <GridLegend />
-          <Button variant="outline" fullWidth loading={submitting} onClick={openSubmit}>
-            {t('submitQuiz')}
-          </Button>
-          <p className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted">
-            <Key>A</Key>–<Key>E</Key>
-            <span className="mr-1">{t('keyChoose')}</span>
-            <Key>←</Key>
-            <Key>→</Key>
-            <span>{t('keyMove')}</span>
-          </p>
+          <ul className="mt-2 flex flex-col gap-2 text-sm text-text-muted">
+            <li className="flex items-center gap-2">
+              <Key>A-E</Key> {t('keyChoose')}
+            </li>
+            <li className="flex items-center gap-2">
+              <Key>← →</Key> {t('keyMove')}
+            </li>
+          </ul>
         </aside>
       </div>
 
       {/* Bottom bar */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 md:px-6 md:py-3">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex max-w-[67.5rem] items-center gap-2 px-4 py-2.5 md:px-8 md:py-3">
           <Button
             variant="outline"
             disabled={index === 0}
             aria-label={t('previous')}
+            className="max-sm:w-11 max-sm:px-0"
             onClick={() => {
               go(index - 1);
             }}
           >
-            <ChevronLeft aria-hidden="true" className="size-5" />
+            <ArrowLeft aria-hidden="true" className="size-4" />
             <span className="hidden sm:inline">{t('previous')}</span>
           </Button>
-          <Button
-            variant="outline"
-            className="flex-1 sm:flex-none lg:hidden"
-            onClick={() => {
-              setNavigatorOpen(true);
-            }}
-          >
-            <LayoutGrid aria-hidden="true" className="size-4" />
-            <span className="tabular-nums">{`${String(answeredCount)} / ${String(total)}`}</span>
-            <span className="sr-only">{answeredLabel}</span>
-          </Button>
-          <p className="hidden text-sm text-text-muted lg:block">{questionTitle}</p>
           {isLast ? (
-            <Button className="flex-1 sm:flex-none" loading={submitting} onClick={openSubmit}>
+            <Button className="ml-auto max-sm:flex-1" loading={submitting} onClick={openSubmit}>
               {t('submitQuiz')}
             </Button>
           ) : (
-            <Button
-              className="flex-1 sm:flex-none"
-              onClick={() => {
-                go(index + 1);
-              }}
-            >
-              <span className="lg:hidden">{t('next')}</span>
-              <span className="hidden lg:inline">{t('nextQuestion')}</span>
-              <ChevronRight aria-hidden="true" className="size-5" />
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                className="ml-auto max-lg:hidden"
+                loading={submitting}
+                onClick={openSubmit}
+              >
+                {t('submitQuiz')}
+              </Button>
+              <Button
+                className="max-lg:ml-auto max-sm:flex-1"
+                onClick={() => {
+                  go(index + 1);
+                }}
+              >
+                {t('nextQuestion')}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -471,46 +445,35 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
       {/* Navigator (phone, tablet) */}
       <Dialog open={navigatorOpen} onOpenChange={setNavigatorOpen}>
         <DialogContent closeLabel={t('keepGoing')}>
-          <DialogTitle className="pr-10">{t('navigatorTitle')}</DialogTitle>
-          <DialogDescription className="mt-1">{answeredLabel}</DialogDescription>
-          <div className="mt-5 flex flex-col gap-4">
+          <DialogHeader>
+            <DialogTitle>{t('navigatorTitle')}</DialogTitle>
+            <DialogDescription>{answeredLabel}</DialogDescription>
+          </DialogHeader>
+          <div className="mt-4">
             {grid(() => {
               setNavigatorOpen(false);
             })}
-            <GridLegend />
           </div>
-          <DialogFooter>
-            <Button onClick={openSubmit}>{t('submitQuiz')}</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Submit confirmation */}
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <div className="flex items-start gap-3.5">
-            <span
-              aria-hidden="true"
-              className={cn(
-                'flex size-11 shrink-0 items-center justify-center rounded-control',
-                unanswered > 0 ? 'bg-warning-soft text-warning' : 'bg-primary-soft text-primary',
-              )}
-            >
-              {unanswered > 0 ? <TriangleAlert className="size-5" /> : <Send className="size-5" />}
-            </span>
-            <div className="flex flex-col gap-1">
-              <DialogTitle>
-                {unanswered > 0 ? t('confirmTitleOpen', { count: unanswered }) : t('confirmTitle')}
-              </DialogTitle>
-              <DialogDescription>
-                {unanswered > 0 ? t('confirmUnansweredText') : t('confirmAll')}
-              </DialogDescription>
-            </div>
-          </div>
+        <DialogContent closeLabel={t('keepGoing')}>
+          <DialogHeader>
+            <DialogTitle>
+              {unanswered > 0 ? t('confirmTitleOpen', { count: unanswered }) : t('confirmTitle')}
+            </DialogTitle>
+            <DialogDescription>
+              {unanswered > 0 ? t('confirmUnansweredText') : t('confirmAll')}
+            </DialogDescription>
+          </DialogHeader>
           {unanswered > 0 ? (
-            <div className="mt-5 rounded-control bg-surface-muted p-3">
-              <p className="text-sm text-text-muted">{t('notAnsweredList')}</p>
-              <ul className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <p id="go-to" className="text-sm text-text-muted">
+                {t('goToLabel')}
+              </p>
+              <ul aria-labelledby="go-to" className="contents">
                 {unansweredNumbers.map((number) => (
                   <li key={number}>
                     <button
@@ -520,7 +483,7 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
                         setConfirmOpen(false);
                         go(number - 1);
                       }}
-                      className="flex size-10 items-center justify-center rounded-control border border-border bg-surface text-sm font-semibold tabular-nums hover:border-primary hover:text-primary"
+                      className="flex size-11 items-center justify-center rounded-control border border-border-strong bg-surface font-mono text-sm hover:bg-surface-muted"
                     >
                       {number}
                     </button>
@@ -529,18 +492,14 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
               </ul>
             </div>
           ) : null}
-          <div className="-mx-6 mt-6 -mb-6 flex flex-col-reverse gap-3 border-t border-border bg-background px-6 py-4 sm:flex-row sm:justify-end">
+          <DialogFooter>
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={() => {
                 setConfirmOpen(false);
-                const first = unansweredNumbers[0];
-                if (first !== undefined) go(first - 1);
               }}
             >
-              {unansweredNumbers[0] !== undefined
-                ? t('goToNumber', { number: unansweredNumbers[0] })
-                : t('keepGoing')}
+              {t('keepGoing')}
             </Button>
             <Button
               loading={submitting}
@@ -550,7 +509,7 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
             >
               {unanswered > 0 ? t('submitAnyway') : t('confirmSubmit')}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
@@ -559,7 +518,7 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
           role="status"
           className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-background/80"
         >
-          <Spinner className="size-8 text-primary" />
+          <Spinner className="size-8" />
           {t('submitting')}
         </div>
       ) : null}
@@ -569,7 +528,7 @@ function AttemptRunner({ attempt }: { attempt: AttemptDto }) {
 
 function Key({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-b-2 border-border-strong bg-surface px-1.5 font-sans text-xs font-medium text-text">
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-inner border border-border-strong bg-surface px-1.5 font-mono text-xs text-text">
       {children}
     </kbd>
   );
@@ -589,7 +548,7 @@ function QuestionGrid({
 }) {
   const t = useTranslations('quiz');
   return (
-    <ol className="grid grid-cols-5 gap-2">
+    <ol className="grid grid-cols-5 gap-1.5">
       {questions.map((item, position) => {
         const done = Boolean(answers[item.id]);
         const here = position === current;
@@ -606,14 +565,14 @@ function QuestionGrid({
                 onPick(position);
               }}
               className={cn(
-                'flex h-11 w-full items-center justify-center rounded-control border text-sm font-semibold tabular-nums transition-colors duration-150 ease-calm',
+                'flex h-11 w-full items-center justify-center rounded-control border font-mono text-sm',
                 done
                   ? 'border-primary bg-primary text-on-primary hover:bg-primary-hover'
-                  : 'border-border bg-surface text-text hover:border-border-strong',
+                  : 'border-border-strong bg-surface hover:bg-surface-muted',
                 here &&
                   (done
-                    ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface'
-                    : 'border-primary text-primary shadow-[inset_0_0_0_1px_var(--color-primary)]'),
+                    ? 'ring-1 ring-primary ring-offset-2 ring-offset-background'
+                    : 'border-text ring-1 ring-text'),
               )}
             >
               {position + 1}
@@ -622,25 +581,5 @@ function QuestionGrid({
         );
       })}
     </ol>
-  );
-}
-
-function GridLegend() {
-  const t = useTranslations('quiz');
-  return (
-    <p aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-[3px] bg-primary" />
-        {t('legendAnswered')}
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-[3px] border border-border-strong bg-surface" />
-        {t('legendOpen')}
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-[3px] border-2 border-primary bg-surface" />
-        {t('legendCurrent')}
-      </span>
-    </p>
   );
 }

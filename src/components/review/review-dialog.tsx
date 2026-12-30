@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
   DialogTitle,
 } from '@/ui/components/dialog';
 import { FieldMessage, Label, Textarea } from '@/ui/components/form-controls';
@@ -87,7 +88,9 @@ function ReviewForm({
   if (confirmDelete) {
     return (
       <>
-        <DialogDescription className="mt-2">{t('deleteConfirm')}</DialogDescription>
+        <DialogDescription className="mt-4 text-ui text-text">
+          {t('deleteConfirm')}
+        </DialogDescription>
         <FormAlert message={formError} />
         <DialogFooter>
           <Button
@@ -150,7 +153,7 @@ function ReviewForm({
           {tooLong ? t('commentTooLong') : t('commentHint')} ({comment.length}/{MAX_COMMENT})
         </FieldMessage>
       </div>
-      <DialogFooter className="sm:justify-between">
+      <DialogFooter className={cn(existing && 'sm:justify-between')}>
         {existing ? (
           <Button
             type="button"
@@ -163,7 +166,9 @@ function ReviewForm({
             {t('delete')}
           </Button>
         ) : (
-          <span />
+          <Button type="button" variant="outline" onClick={onDone}>
+            {tc('cancel')}
+          </Button>
         )}
         <Button type="submit" loading={save.isPending}>
           {existing ? t('update') : t('save')}
@@ -206,12 +211,12 @@ export function ReviewPrompt({
 
   const trigger = (
     <Button
-      variant={review ? 'outline' : 'primary'}
+      variant="outline"
       onClick={() => {
         setOpen(true);
       }}
     >
-      <Star aria-hidden="true" className="size-5" />
+      <Star aria-hidden="true" className="size-4" />
       {review ? t('edit') : t('write')}
     </Button>
   );
@@ -222,11 +227,11 @@ export function ReviewPrompt({
         <section
           aria-labelledby="my-review-title"
           className={cn(
-            'flex flex-col gap-3 rounded-card border border-border bg-surface p-5 shadow-soft',
+            'flex flex-col gap-3 rounded-card border border-border bg-surface p-5',
             className,
           )}
         >
-          <h2 id="my-review-title" className="text-lg font-semibold">
+          <h2 id="my-review-title" className="text-[1.0625rem] font-semibold">
             {review ? t('yourReview') : t('title')}
           </h2>
           {review ? (
@@ -238,8 +243,8 @@ export function ReviewPrompt({
               {review.comment ? <p className="whitespace-pre-line">{review.comment}</p> : null}
               {review.isHidden ? <p className="text-sm text-warning">{t('hidden')}</p> : null}
               {review.reply ? (
-                <div className="rounded-control bg-surface-muted px-4 py-3">
-                  <p className="text-sm font-semibold">{t('tutorReply')}</p>
+                <div className="rounded-control bg-surface-muted px-3.5 py-3 text-sm">
+                  <p className="font-semibold">{t('tutorReply')}</p>
                   <p className="whitespace-pre-line">{review.reply.body}</p>
                 </div>
               ) : null}
@@ -252,7 +257,9 @@ export function ReviewPrompt({
       )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={tc('close')}>
-          <DialogTitle className="pr-10">{review ? t('editTitle') : t('title')}</DialogTitle>
+          <DialogHeader>
+            <DialogTitle>{review ? t('editTitle') : t('title')}</DialogTitle>
+          </DialogHeader>
           {open ? (
             <ReviewForm
               courseId={courseId}

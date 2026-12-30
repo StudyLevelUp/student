@@ -10,10 +10,6 @@ import { ProductPreview } from './product-preview';
 import { RotatingSearchInput } from './rotating-search-input';
 import { SubjectPicker } from './subject-picker';
 
-/** The wing from the Uniwings logo. */
-const WING =
-  'M38 33C40 20 48 9 59 4c1 0 1.6.6 1.3 1.6C59 10 56 14 52.5 16.5 55.5 16 58 16.3 59.6 17c.9.4.8 1.6 0 2C57 21 54 23 50.6 24.5c2.2.2 4 .9 5.3 2 .7.6.4 1.7-.5 1.9C50 30 44 32.5 38 33Z';
-
 /** Three faint flight paths behind the hero: decoration only. */
 function FlightPaths() {
   return (
@@ -28,7 +24,7 @@ function FlightPaths() {
         className="motion-draw"
         style={{ animationDelay: `150ms` }}
         d="M-40 520C300 300 720 230 1480 300"
-        stroke="#1C3AA9"
+        stroke="var(--color-border-strong)"
         strokeOpacity=".08"
         strokeWidth="2"
         fill="none"
@@ -38,7 +34,7 @@ function FlightPaths() {
         className="motion-draw"
         style={{ animationDelay: `400ms` }}
         d="M-40 560C340 360 760 300 1480 360"
-        stroke="#1C3AA9"
+        stroke="var(--color-border-strong)"
         strokeOpacity=".06"
         strokeWidth="2"
         fill="none"
@@ -48,7 +44,7 @@ function FlightPaths() {
         className="motion-draw"
         style={{ animationDelay: `650ms` }}
         d="M-40 600C380 420 800 370 1480 420"
-        stroke="#C99A2E"
+        stroke="var(--color-highlight)"
         strokeOpacity=".12"
         strokeWidth="2"
         fill="none"
@@ -74,7 +70,7 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
     <>
       <section
         aria-labelledby="landing-title"
-        className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#f2f5fe_0%,#f7f9ff_55%,var(--color-surface)_100%)]"
+        className="relative isolate overflow-hidden bg-background"
       >
         <FlightPaths />
         <div className="relative mx-auto flex max-w-[1200px] flex-col items-center px-4 pt-14 pb-14 text-center md:px-6 md:pt-22 md:pb-16">
@@ -88,29 +84,6 @@ export async function LandingHero({ subjects }: { subjects: readonly SubjectDto[
           >
             {t.rich('hero.title', {
               em: (chunks) => <span className="text-primary">{chunks}</span>,
-              // "Wings" gets the logo's gold wing, which rises in once and settles.
-              wings: (chunks) => (
-                <span
-                  className={
-                    lang === 'si'
-                      ? 'relative mr-[0.42em] inline-block'
-                      : 'relative mr-[0.06em] inline-block'
-                  }
-                >
-                  {chunks}
-                  <svg
-                    aria-hidden="true"
-                    viewBox="37 3 25 31"
-                    className={
-                      lang === 'si'
-                        ? 'motion-wing pointer-events-none absolute top-[0.05em] -right-[0.46em] h-[0.4em] w-auto'
-                        : 'motion-wing pointer-events-none absolute -top-[0.36em] -right-[0.2em] h-[0.4em] w-auto'
-                    }
-                  >
-                    <path d={WING} fill="#C99A2E" />
-                  </svg>
-                </span>
-              ),
             })}
           </h1>
           <p className="motion-rise mt-5 max-w-[58ch] text-lg leading-relaxed text-text-muted [animation-delay:90ms] md:text-[1.1875rem]">

@@ -136,7 +136,7 @@ function teachersOf(courses: readonly CourseCardDto[]): CourseCardDto[] {
 }
 
 /**
- * What makes Uniwings different, one idea per row: past-paper questions in the
+ * What makes eLearner different, one idea per row: past-paper questions in the
  * lesson, the syllabus, and the teachers. The teachers are real ones, from the
  * top-rated courses.
  */
@@ -223,7 +223,7 @@ export async function FeatureRows({ courses }: { courses: readonly CourseCardDto
                         part < unit.done
                           ? 'bg-primary'
                           : part < unit.done + unit.doing
-                            ? 'bg-[#8fa3e6]'
+                            ? 'bg-highlight'
                             : 'bg-surface-muted',
                       )}
                     />
@@ -237,7 +237,7 @@ export async function FeatureRows({ courses }: { courses: readonly CourseCardDto
                 {t('features.done')}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-2.5 rounded-[3px] bg-[#8fa3e6]" />
+                <span className="size-2.5 rounded-[3px] bg-highlight" />
                 {t('features.inProgress')}
               </span>
               <span className="inline-flex items-center gap-1.5">

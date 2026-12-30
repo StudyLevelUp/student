@@ -5,23 +5,30 @@ import { useTranslations } from 'next-intl';
 import { useMoney } from '@/lib/money';
 
 /** The lines and totals of a quote or an order. */
-export function OrderSummary({ order }: { order: OrderQuoteDto }) {
+export function OrderSummary({
+  order,
+  large = false,
+}: {
+  order: OrderQuoteDto;
+  /** The big total of the checkout. */
+  large?: boolean;
+}) {
   const t = useTranslations('checkout');
   const money = useMoney();
   const row = (label: string, amount: number, minus = false) => (
     <div className="flex items-center justify-between gap-4">
-      <dt className="text-text-muted">{label}</dt>
-      <dd className={minus ? 'text-success' : undefined}>
+      <dt>{label}</dt>
+      <dd>
         {minus ? '− ' : ''}
         {money(amount, order.currency)}
       </dd>
     </div>
   );
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3 text-ui">
       {/* One course is named in the course card beside it; several get a line each. */}
       {order.items.length > 1 ? (
-        <ul className="flex flex-col gap-2 border-b border-border pb-4">
+        <ul className="flex flex-col gap-2 border-b border-border pb-3">
           {order.items.map((item) => (
             <li key={item.courseId} className="flex items-start justify-between gap-4">
               <span className="font-medium">{item.title}</span>
@@ -30,15 +37,17 @@ export function OrderSummary({ order }: { order: OrderQuoteDto }) {
           ))}
         </ul>
       ) : null}
-      <dl className="flex flex-col gap-2.5 text-[0.9375rem]">
+      <dl className="flex flex-col gap-2">
         {row(t('subtotal'), order.subtotal)}
         {order.saleDiscount > 0 ? row(t('saleDiscount'), order.saleDiscount, true) : null}
         {order.promoDiscount > 0
           ? row(t('promoDiscount', { code: order.promoCode ?? '' }), order.promoDiscount, true)
           : null}
-        <div className="flex items-center justify-between gap-4 border-t border-border pt-3.5 text-lg font-semibold">
+        <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-border pt-3 font-semibold">
           <dt>{t('total')}</dt>
-          <dd>{money(order.total, order.currency)}</dd>
+          <dd className={large ? 'text-[1.625rem] leading-tight tracking-[-0.02em]' : undefined}>
+            {money(order.total, order.currency)}
+          </dd>
         </div>
       </dl>
     </div>

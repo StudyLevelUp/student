@@ -5,73 +5,35 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { catalogueHref, type CatalogueParams } from '@/lib/catalogue-params';
 import { subjectName } from '@/shared/lib/format';
-import { subjectVisual } from '@/shared/lib/subject-visual';
 
-const chip =
-  'inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm md:min-h-9 font-medium whitespace-nowrap transition-colors duration-150';
-
-/** Subject filter chips (S-CAT-02). Plain links: they work before JavaScript loads. */
-export function SubjectChips({
+/** Subject filter as tabs (S-CAT-02). Plain links: they work before JavaScript loads. */
+export function SubjectTabs({
   subjects,
+  counts,
   params,
   pathname,
-  variant = 'chips',
 }: {
   subjects: readonly SubjectDto[];
+  /** Courses per subject id ("all" for the lot); left out where unknown. */
+  counts?: Readonly<Record<string, number>>;
   params: CatalogueParams;
   pathname: string;
-  /** tabs: underlined, for the top of the Courses page. */
-  variant?: 'chips' | 'tabs';
 }) {
   const t = useTranslations();
   const locale = useLocale();
   const options = [
-    { id: undefined, code: null, label: t('subjects.all') },
-    ...subjects.map((subject) => ({
-      id: subject.id,
-      code: subject.code,
-      label: subjectName(subject, locale),
-    })),
+    { id: undefined, label: t('subjects.all') },
+    ...subjects.map((subject) => ({ id: subject.id, label: subjectName(subject, locale) })),
   ];
-  if (variant === 'tabs') {
-    return (
-      <nav aria-label={t('catalogue.filterLabel')} className="-mx-4 overflow-x-auto px-4">
-        <ul className="flex gap-1">
-          {options.map((option) => {
-            const active = option.id === params.subjectId;
-            return (
-              <li key={option.id ?? 'all'}>
-                <Link
-                  href={catalogueHref(pathname, { ...params, subjectId: option.id, page: 1 })}
-                  aria-current={active ? 'true' : undefined}
-                  scroll={false}
-                  className={cn(
-                    'inline-flex min-h-12 items-center gap-2 px-3 text-[0.9375rem] font-medium whitespace-nowrap transition-colors',
-                    active
-                      ? 'text-text shadow-[inset_0_-2px_0_var(--color-primary)]'
-                      : 'text-text-muted hover:text-text',
-                  )}
-                >
-                  {option.code ? (
-                    <span
-                      aria-hidden="true"
-                      className={cn('size-2 rounded-full', subjectVisual(option.code).className)}
-                    />
-                  ) : null}
-                  {option.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    );
-  }
   return (
-    <nav aria-label={t('catalogue.filterLabel')} className="-mx-4 overflow-x-auto px-4 pb-1">
-      <ul className="flex gap-2">
+    <nav
+      aria-label={t('catalogue.filterLabel')}
+      className="-mx-4 overflow-x-auto overflow-y-hidden px-4 md:mx-0 md:px-0"
+    >
+      <ul className="flex min-w-max shadow-[inset_0_-1px_0_var(--color-border)]">
         {options.map((option) => {
           const active = option.id === params.subjectId;
+          const count = counts?.[String(option.id ?? 'all')];
           return (
             <li key={option.id ?? 'all'}>
               <Link
@@ -79,51 +41,18 @@ export function SubjectChips({
                 aria-current={active ? 'true' : undefined}
                 scroll={false}
                 className={cn(
-                  chip,
+                  'inline-flex min-h-11 items-center gap-2 border-b-[3px] px-3.5 text-sm whitespace-nowrap transition-colors focus-visible:-outline-offset-2',
                   active
-                    ? 'border-text bg-text text-surface'
-                    : 'border-border bg-surface text-text hover:border-border-strong hover:bg-surface-muted',
+                    ? 'border-highlight font-semibold text-text'
+                    : 'border-transparent text-text-muted hover:text-text',
                 )}
               >
                 {option.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
-/** Newest / Highest rated (S-CAT-04). */
-export function SortLinks({ params, pathname }: { params: CatalogueParams; pathname: string }) {
-  const t = useTranslations('catalogue');
-  const options = [
-    { value: 'newest', label: t('sortNewest') },
-    { value: 'rating', label: t('sortRating') },
-  ] as const;
-  return (
-    <nav aria-label={t('sortLabel')} className="flex items-center gap-2">
-      <span aria-hidden="true" className="hidden text-sm text-text-muted sm:inline">
-        {t('sortLabel')}
-      </span>
-      <ul className="inline-flex rounded-control bg-surface-muted p-[3px]">
-        {options.map((option) => {
-          const active = option.value === params.sort;
-          return (
-            <li key={option.value}>
-              <Link
-                href={catalogueHref(pathname, { ...params, sort: option.value, page: 1 })}
-                aria-current={active ? 'true' : undefined}
-                scroll={false}
-                className={cn(
-                  'inline-flex min-h-9 items-center rounded-[6px] px-3 text-sm font-medium transition-colors',
-                  active
-                    ? 'bg-surface text-text shadow-[0_1px_2px_rgb(11_18_32/0.08),0_0_0_1px_rgb(11_18_32/0.04)]'
-                    : 'text-text-muted hover:text-text',
+                {count === undefined ? null : (
+                  <span className="text-xs font-normal text-text-muted" data-numeric>
+                    {count}
+                  </span>
                 )}
-              >
-                {option.label}
               </Link>
             </li>
           );
@@ -158,7 +87,7 @@ export function Pagination({
   const t = useTranslations('catalogue');
   if (totalPages <= 1) return null;
   const step =
-    'inline-flex min-h-11 items-center gap-1 rounded-control border border-border bg-surface px-3.5 text-sm font-medium hover:bg-surface-muted md:min-h-10';
+    'inline-flex min-h-11 items-center gap-1 rounded-control border border-border-strong bg-surface px-3.5 text-sm font-medium hover:bg-surface-muted';
   return (
     <nav aria-label={t('pagination')} className="flex items-center justify-center gap-1.5 pt-4">
       {params.page > 1 ? (
@@ -182,7 +111,7 @@ export function Pagination({
                 className={cn(
                   'inline-flex size-10 items-center justify-center rounded-control text-sm font-medium',
                   item === params.page
-                    ? 'bg-text text-surface'
+                    ? 'bg-primary text-on-primary'
                     : 'text-text hover:bg-surface-muted',
                 )}
               >

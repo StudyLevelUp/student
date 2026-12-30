@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import { CourseResults } from '@/components/catalogue/course-results';
+import { SubjectTabs } from '@/components/catalogue/catalogue-controls';
+import { SubjectStartLinks } from '@/components/catalogue/home-dashboard';
+import { PageFrame, PageHeader } from '@/components/common/page';
 import { SearchForm, SearchFormFallback } from '@/components/layout/search-form';
 import { parseCatalogueParams } from '@/lib/catalogue-params';
 import { getCourses, getSubjects } from '@/lib/server-api';
@@ -30,34 +33,35 @@ export default async function SearchPage({ searchParams }: PageProps<'/[locale]/
   ]);
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 md:py-8">
-      <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-bold md:text-3xl">
-          {params.q ? t('resultsFor', { query: params.q }) : t('title')}
-        </h1>
-        {/* The header search box is hidden on phones; this one is always here. */}
-        <div className="md:hidden">
-          <Suspense fallback={<SearchFormFallback />}>
-            <SearchForm autoFocus={!params.q} />
-          </Suspense>
-        </div>
+    <PageFrame className="gap-6 md:gap-7">
+      <PageHeader title={params.q ? t('resultsFor', { query: params.q }) : t('title')} />
+      {/* The header search box is hidden on phones; this one is always here. */}
+      <div className="md:hidden">
+        <Suspense fallback={<SearchFormFallback />}>
+          <SearchForm autoFocus={!params.q} />
+        </Suspense>
       </div>
 
       {params.q ? (
-        <CourseResults
-          page={valueOr(courses, null)}
-          subjects={valueOr(subjects, [])}
-          params={params}
-          pathname="/search"
-          emptyTitle={t('emptyTitle', { query: params.q })}
-          emptyText={t('emptyText')}
-        />
+        <div className="flex flex-col gap-5">
+          <SubjectTabs subjects={valueOr(subjects, [])} params={params} pathname="/search" />
+          <CourseResults
+            page={valueOr(courses, null)}
+            params={params}
+            pathname="/search"
+            emptyTitle={t('emptyTitle', { query: params.q })}
+            emptyText={t('emptyText')}
+          />
+        </div>
       ) : (
-        <div className="flex flex-col gap-1 py-6 text-center">
-          <p className="text-xl font-semibold">{t('promptTitle')}</p>
-          <p className="text-text-muted">{t('promptText')}</p>
+        <div className="flex flex-col gap-4">
+          <p className="text-ui text-text-muted">{t('promptText')}</p>
+          <SubjectStartLinks
+            subjects={valueOr(subjects, [])}
+            label={(await getTranslations('home.start'))('subjects')}
+          />
         </div>
       )}
-    </div>
+    </PageFrame>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { PageFrame } from '@/components/common/page';
 import { RequireAuth } from '@/shared/components/require-auth';
 import { OrderList } from '@/components/checkout/order-list';
 
@@ -11,11 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
 /** My orders. */
 export default function OrdersPage() {
   return (
-    // The list's grey area runs down to the footer.
-    <div className="-mb-16 pb-16">
+    <PageFrame>
       <RequireAuth>
         <OrderList />
       </RequireAuth>
-    </div>
+    </PageFrame>
   );
 }

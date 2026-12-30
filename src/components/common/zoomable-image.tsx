@@ -43,8 +43,8 @@ export function ZoomableImage({
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- signed, short-lived URL */}
         <img src={src} alt="" className="max-h-96 w-auto" />
-        <span className="absolute right-2 bottom-2 rounded-full bg-surface/90 p-2 shadow-soft">
-          <ZoomIn aria-hidden="true" className="size-5 text-primary" />
+        <span className="absolute right-2 bottom-2 rounded-control border border-border-strong bg-surface p-2">
+          <ZoomIn aria-hidden="true" className="size-4" />
         </span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>

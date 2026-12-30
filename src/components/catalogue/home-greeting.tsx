@@ -3,7 +3,7 @@
 import { useAuth } from '@/api/auth';
 import { useStudentProfile } from '@/api/profile';
 import { brand } from '@/config/brand';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useNow, useTranslations } from 'next-intl';
 import { firstName } from '@/shared/lib/user';
 
 /** Students are in Sri Lanka; the study streak counts days there too. */
@@ -25,12 +25,11 @@ function dayPart(now: Date): DayPart {
 }
 
 /**
- * Today's date, "Good evening, Nimal" and the student's exam year, stream and
- * medium from their profile. Before sign-in resolves it shows the general welcome.
+ * "Good evening, Nimal" and the student's exam year, stream and medium from
+ * their profile. Before sign-in resolves it shows the general welcome.
  */
 export function HomeGreeting() {
   const t = useTranslations();
-  const format = useFormatter();
   const now = useNow({ updateInterval: 5 * 60_000 });
   const { user } = useAuth();
   const profile = useStudentProfile();
@@ -40,23 +39,15 @@ export function HomeGreeting() {
   const details = profile.data
     ? [
         profile.data.alYear ? t('home.examYear', { year: profile.data.alYear }) : null,
-        t('home.streamLine', { stream: t(`stream.${profile.data.stream}`) }),
+        t(`stream.${profile.data.stream}`),
         t(`medium.${profile.data.medium}`),
       ].filter(Boolean)
     : [];
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-sm font-medium text-text-muted" suppressHydrationWarning>
-        {format.dateTime(now, {
-          weekday: 'long',
-          day: 'numeric',
-          month: 'long',
-          timeZone: HOME_TIME_ZONE,
-        })}
-      </p>
+    <div className="flex flex-col gap-1">
       <h1
-        className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] md:text-[2.5rem]"
+        className="text-[1.625rem] leading-tight font-semibold tracking-[-0.025em] md:text-[1.875rem]"
         suppressHydrationWarning
       >
         {name
@@ -65,11 +56,9 @@ export function HomeGreeting() {
             ? t(`home.greeting${part}Plain`)
             : t('home.greeting', { app: brand.name })}
       </h1>
-      {details.length > 0 ? (
-        <p className="text-text-muted md:text-[1.0625rem]">{details.join(' · ')}</p>
-      ) : (
-        <p className="max-w-2xl text-text-muted md:text-[1.0625rem]">{t('home.intro')}</p>
-      )}
+      <p className="text-ui text-text-muted">
+        {details.length > 0 ? details.join(', ') : t('home.intro')}
+      </p>
     </div>
   );
 }

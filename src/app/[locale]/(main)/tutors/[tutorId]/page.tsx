@@ -40,6 +40,7 @@ export default async function TutorPage({ params }: PageProps<'/[locale]/tutors/
       courses={<CourseGrid courses={tutor.courses} columns={2} />}
       share={
         <ShareButton
+          variant="outline"
           title={tutor.displayName}
           text={t('shareText', { name: tutor.displayName, app: brand.name })}
         />

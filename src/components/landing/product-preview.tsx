@@ -65,12 +65,12 @@ export async function ProductPreview() {
                     strokeOpacity="0.22"
                     strokeWidth="3"
                   />
-                  <rect x="250" y="172" width="124" height="88" rx="8" fill="#DCE4FB" />
+                  <rect x="250" y="172" width="124" height="88" rx="8" fill="#FFD21F" />
                   <text
                     x="312"
                     y="224"
                     textAnchor="middle"
-                    fill="#0B1220"
+                    fill="#151513"
                     fontSize="22"
                     fontWeight="700"
                   >

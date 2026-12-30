@@ -217,7 +217,7 @@ const DEMOS: Record<Step, () => React.JSX.Element> = {
 
 /**
  * Watch, practise, track: each step opens a working sample of that part of
- * Uniwings. The practise sample is a real question the visitor can answer.
+ * eLearner. The practise sample is a real question the visitor can answer.
  */
 export function HowItWorks() {
   const t = useTranslations('landing.how');

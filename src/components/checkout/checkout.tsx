@@ -12,22 +12,13 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ArrowLeft,
-  Check,
-  Clock,
-  Mail,
-  ShieldCheck,
-  ShoppingCart,
-  TicketPercent,
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
-import { brand } from '@/config/brand';
-import { useMoney } from '@/lib/money';
-import { CourseBrief, HowToPay, OrderStepper, Panel } from './order-parts';
+import { ActionBanner } from '@/components/common/section';
+import { CourseBrief, HowToPay } from './order-parts';
 import { OrderSummary } from './order-summary';
 
 const PROMO_ERRORS = [
@@ -54,7 +45,6 @@ export function Checkout({ courseId }: { courseId: string }) {
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
   const { user } = useAuth();
-  const money = useMoney();
   const [codeInput, setCodeInput] = useState('');
   const [promoError, setPromoError] = useState<string | null>(null);
   /** The promo code the API accepted, with the price it gives. */
@@ -216,60 +206,52 @@ export function Checkout({ courseId }: { courseId: string }) {
     );
   }
 
-  const saved = shown ? shown.saleDiscount + shown.promoDiscount : 0;
-
   return (
-    <div className="flex flex-col gap-5 md:gap-6">
-      <Button
-        variant="ghost"
-        size="sm"
-        className="-ml-2 self-start text-text-muted"
-        onClick={() => {
-          router.back();
-        }}
-      >
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        {t('backToCourse')}
-      </Button>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] md:text-[2.125rem]">
+    <>
+      <header className="flex flex-col gap-1">
+        <button
+          type="button"
+          className="-my-2 inline-flex min-h-11 items-center self-start text-sm text-text-muted underline underline-offset-4 hover:text-text"
+          onClick={() => {
+            router.back();
+          }}
+        >
+          {t('backToCourse')}
+        </button>
+        <h1 className="text-[1.625rem] leading-tight font-semibold tracking-[-0.025em] md:text-[1.875rem]">
           {t('title')}
         </h1>
-        <OrderStepper
-          current={0}
-          className="rounded-card border border-border bg-surface px-3.5 py-3 sm:px-4 lg:w-[38rem] lg:border-0 lg:bg-transparent lg:p-0"
-        />
-      </div>
+      </header>
 
       {waitingOrder ? (
-        <section className="flex flex-col gap-3 rounded-card border border-warning/40 bg-warning-soft px-5 py-4 sm:flex-row sm:items-center sm:gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface text-warning"
-          >
-            <Clock className="size-5" />
-          </span>
-          <div className="flex-1">
-            <p className="font-semibold">{t('waitingTitle', { id: waitingOrder.id })}</p>
-            <p className="text-sm text-text-muted">{t('waitingText')}</p>
-          </div>
-          <Button asChild className="self-start sm:self-center">
-            <Link href={routes.order(waitingOrder.id)}>{t('viewOrder')}</Link>
-          </Button>
-        </section>
+        <ActionBanner
+          title={t('waitingTitle', { id: waitingOrder.id })}
+          text={t('waitingText')}
+          action={
+            <Button asChild>
+              <Link href={routes.order(waitingOrder.id)}>{t('viewOrder')}</Link>
+            </Button>
+          }
+        />
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:gap-6">
-        <Panel title={t('yourCourse')} className="lg:col-start-1">
-          <CourseBrief courseId={courseId} />
-        </Panel>
+      <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_21.25rem] lg:grid-rows-[auto_1fr]">
+        <CourseBrief courseId={courseId} />
 
-        {waitingOrder ? null : (
-          <Panel title={t('promoLabel')} icon={TicketPercent} className="lg:col-start-1">
-            <form onSubmit={applyCode} className="flex flex-col gap-2" noValidate>
-              <Label htmlFor="promo-code" className="sr-only">
-                {t('promoLabel')}
-              </Label>
+        <section
+          aria-labelledby="summary-title"
+          className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 md:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+        >
+          <h2 id="summary-title" className="text-[1.0625rem] font-semibold">
+            {t('summaryTitle')}
+          </h2>
+          {waitingOrder ? null : (
+            <form
+              onSubmit={applyCode}
+              className="flex flex-col gap-1.5 border-b border-border pb-4"
+              noValidate
+            >
+              <Label htmlFor="promo-code">{t('promoLabel')}</Label>
               <div className="flex gap-2">
                 <Input
                   id="promo-code"
@@ -280,7 +262,7 @@ export function Checkout({ courseId }: { courseId: string }) {
                   autoComplete="off"
                   autoCapitalize="characters"
                   maxLength={40}
-                  className="font-medium tracking-[0.04em] uppercase"
+                  className="min-w-0 font-mono uppercase"
                   aria-invalid={promoError !== null}
                   aria-describedby={promoError ? 'promo-code-error' : undefined}
                 />
@@ -293,72 +275,38 @@ export function Checkout({ courseId }: { courseId: string }) {
                   {promoError}
                 </FieldMessage>
               ) : applied ? (
-                <FieldMessage className="inline-flex items-center gap-1.5 font-medium text-success">
+                <p role="status" className="flex items-center gap-2 text-sm text-success">
                   <Check aria-hidden="true" className="size-4" strokeWidth={2.4} />
-                  {t('promoSaved', {
-                    code: applied.quote.promoCode ?? applied.code,
-                    amount: money(applied.quote.promoDiscount, applied.quote.currency),
-                  })}
-                </FieldMessage>
+                  {t('promoApplied', { code: applied.quote.promoCode ?? applied.code })}
+                </p>
               ) : null}
             </form>
-          </Panel>
-        )}
-
-        <aside className="flex flex-col gap-3 self-start rounded-card border border-border bg-surface p-4 shadow-raised md:p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-          <h2 className="text-base font-semibold">{t('summaryTitle')}</h2>
-          {shown ? <OrderSummary order={shown} /> : <Skeleton className="h-32 w-full" />}
-          {shown && saved > 0 ? (
-            <span className="self-start rounded-full bg-success-soft px-2.5 py-0.5 text-[0.8125rem] font-semibold text-success">
-              {t('youSave', { amount: money(saved, shown.currency) })}
-            </span>
-          ) : null}
+          )}
+          {shown ? <OrderSummary order={shown} large /> : <Skeleton className="h-32 w-full" />}
 
           {waitingOrder ? null : (
             <>
               <Button
                 size="lg"
+                variant="highlight"
                 fullWidth
-                className="mt-2"
                 loading={place.isPending || join.isPending}
                 disabled={!shown || applyPromo.isPending || myOrders.isPending}
                 onClick={() => {
                   place.mutate();
                 }}
               >
-                <ShoppingCart aria-hidden="true" className="size-5" />
                 {shown?.total === 0 ? t('getFree') : t('placeOrder')}
               </Button>
-              <p className="text-center text-sm text-text-muted">
+              <p className="text-sm text-text-muted">
                 {shown?.total === 0 ? t('freeNote') : t('payNote')}
               </p>
             </>
           )}
-          <ul className="mt-1 flex flex-col gap-2 border-t border-border pt-3.5 text-[0.8125rem] text-text-muted">
-            <li className="flex items-center gap-2">
-              <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-              {t('assureCharge')}
-            </li>
-            <li className="flex items-center gap-2">
-              <Clock aria-hidden="true" className="size-4 shrink-0" />
-              {t('assureCancel')}
-            </li>
-            <li className="flex items-center gap-2">
-              <Mail aria-hidden="true" className="size-4 shrink-0" />
-              <span>{t('assureHelp', { email: brand.supportEmail })}</span>
-            </li>
-          </ul>
-        </aside>
+        </section>
 
-        {shown?.total === 0 ? null : (
-          <Panel title={t('howTitle')} className="lg:col-start-1">
-            <HowToPay layout="row" />
-            <p className="mt-4 border-t border-border pt-3.5 text-[0.8125rem] text-text-muted">
-              {t('cardSoon')}
-            </p>
-          </Panel>
-        )}
+        {shown?.total === 0 ? null : <HowToPay title={t('howTitle')} />}
       </div>
-    </div>
+    </>
   );
 }

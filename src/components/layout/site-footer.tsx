@@ -1,112 +1,31 @@
-import { subjectName } from '@/shared/lib/format';
 import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
-import { Logo } from '@/ui/components/logo';
-import { ArrowUp, Mail } from 'lucide-react';
-import { getLocale, getTranslations } from 'next-intl/server';
-import type { ReactNode } from 'react';
-import { getSubjects } from '@/lib/server-api';
+import { useTranslations } from 'next-intl';
 
 const linkClass =
-  'inline-flex min-h-10 items-center text-text-muted underline-offset-4 transition-colors hover:text-primary hover:underline md:min-h-8';
+  'inline-flex min-h-11 items-center underline-offset-4 transition-colors hover:text-text hover:underline';
 
-function LinkGroup({ title, children }: { title: string; children: ReactNode }) {
+/** One quiet line at the end of every page: who made this, and the small print. */
+export function SiteFooter() {
+  const t = useTranslations('footer');
   return (
-    <div className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold text-text">{title}</h2>
-      <ul className="flex flex-col">{children}</ul>
-    </div>
-  );
-}
-
-/**
- * The site's closing frame: who Uniwings is and how to reach it, the subjects,
- * the ways in, and the small print. Quiet and light, below a hairline.
- */
-export async function SiteFooter() {
-  const t = await getTranslations('footer');
-  const locale = await getLocale();
-  // The footer must render even when the catalogue is unreachable.
-  const subjects = await getSubjects().catch(() => []);
-  const tagline = locale === 'en' ? brand.tagline.en : brand.tagline.si;
-
-  return (
-    <footer
-      aria-label={t('label')}
-      className="mt-16 border-t border-border bg-surface pb-20 text-text-muted md:pb-0"
-    >
-      <div className="mx-auto max-w-[1200px] px-4 pt-14 pb-8 md:px-6">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))]">
-          <div className="col-span-2 flex max-w-sm flex-col gap-4 md:col-span-3 lg:col-span-1">
-            <Link href="/" className="self-start rounded-control">
-              <Logo name={brand.name} />
-            </Link>
-            <p className="text-[0.9375rem] leading-relaxed">{tagline}</p>
-            <a href={`mailto:${brand.supportEmail}`} className={`${linkClass} gap-2 self-start`}>
-              <Mail aria-hidden="true" className="size-4" />
-              {brand.supportEmail}
-            </a>
-          </div>
-
-          <LinkGroup title={t('subjects')}>
-            {subjects.map((subject) => (
-              <li key={subject.id}>
-                <Link href={`/courses?subject=${String(subject.id)}`} className={linkClass}>
-                  {subjectName(subject, locale)}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/courses" className={linkClass}>
-                {t('allCourses')}
-              </Link>
-            </li>
-          </LinkGroup>
-
-          <LinkGroup title={t('getStarted')}>
-            <li>
-              <Link href="/register" className={linkClass}>
-                {t('register')}
-              </Link>
-            </li>
-            <li>
-              <Link href="/login" className={linkClass}>
-                {t('logIn')}
-              </Link>
-            </li>
-          </LinkGroup>
-
-          <LinkGroup title={brand.name}>
-            <li>
-              <Link href="/about" className={linkClass}>
-                {t('about')}
-              </Link>
-            </li>
-            <li>
-              <a href={`mailto:${brand.supportEmail}`} className={linkClass}>
-                {t('contact')}
-              </a>
-            </li>
-            <li>
-              <Link href="/privacy" className={linkClass}>
-                {t('privacy')}
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className={linkClass}>
-                {t('terms')}
-              </Link>
-            </li>
-          </LinkGroup>
-        </div>
-
-        <div className="mt-12 flex flex-col-reverse gap-4 border-t border-border pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p>{t('copyright', { year: new Date().getFullYear(), name: brand.name })}</p>
-          <a href="#main" className={`${linkClass} gap-1.5 self-start sm:self-auto`}>
-            <ArrowUp aria-hidden="true" className="size-4" />
-            {t('backToTop')}
+    <footer className="mt-14 border-t border-border pb-[calc(4rem+env(safe-area-inset-bottom))] text-sm text-text-muted md:pb-0">
+      <div className="mx-auto flex max-w-[1152px] flex-col gap-x-6 gap-y-1 px-4 py-5 md:flex-row md:flex-wrap md:items-center md:justify-between md:px-8">
+        <p>{t('copyright', { year: new Date().getFullYear(), name: brand.name })}</p>
+        <nav aria-label={t('label')} className="flex flex-wrap gap-x-6">
+          <Link href="/about" className={linkClass}>
+            {t('about')}
+          </Link>
+          <a href={`mailto:${brand.supportEmail}`} className={linkClass}>
+            {t('contact')}
           </a>
-        </div>
+          <Link href="/privacy" className={linkClass}>
+            {t('privacy')}
+          </Link>
+          <Link href="/terms" className={linkClass}>
+            {t('terms')}
+          </Link>
+        </nav>
       </div>
     </footer>
   );

@@ -10,14 +10,15 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, Clock, Copy, Mail, PlayCircle } from 'lucide-react';
+import { Copy, Mail } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { brand } from '@/config/brand';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
-import { OrderStatusBadge } from './order-status';
-import { CourseBrief, HowToPay, OrderStepper, Panel } from './order-parts';
+import { PageHeader } from '@/components/common/page';
+import { ActionBanner } from '@/components/common/section';
+import { CourseBrief, HowToPay } from './order-parts';
 import { OrderSummary } from './order-summary';
 
 /** One order: what it is for, its state, and what the student can do next. */
@@ -62,11 +63,11 @@ export function OrderDetails({ orderId }: { orderId: string }) {
       />
     );
   }
-  if (!order.data) return <Skeleton className="h-72 w-full" />;
+  if (!order.data) return <Skeleton className="h-72 w-full rounded-card" />;
 
   const data = order.data;
   const firstCourse = data.items[0]?.courseId;
-  const day = (at: string) => format.dateTime(new Date(at), { day: 'numeric', month: 'long' });
+  const day = (at: string) => format.dateTime(new Date(at), { dateStyle: 'long' });
   const closed =
     data.status === 'CANCELLED' || data.status === 'FAILED' || data.status === 'REFUNDED'
       ? data.status
@@ -86,125 +87,80 @@ export function OrderDetails({ orderId }: { orderId: string }) {
   )}`;
 
   return (
-    <div className="flex flex-col gap-5 md:gap-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2 self-start text-text-muted">
-        <Link href={routes.orders}>
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          {t('title')}
-        </Link>
-      </Button>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] md:text-[2.125rem]">
-              {t('orderNumber', { id: data.id })}
-            </h1>
-            <OrderStatusBadge status={data.status} />
-          </div>
-          <p className="text-sm text-text-muted">
-            {t('placedAt', {
-              date: format.dateTime(new Date(data.createdAt), {
-                dateStyle: 'long',
-                timeStyle: 'short',
-              }),
-            })}
-          </p>
-        </div>
-        <OrderStepper
-          current={data.status === 'PAID' ? 3 : 2}
-          complete={data.status === 'PAID'}
-          stopped={closed ? t(`status.${closed}`) : undefined}
-          className="rounded-card border border-border bg-surface px-3.5 py-3 sm:px-4 lg:w-[38rem] lg:border-0 lg:bg-transparent lg:p-0"
-        />
-      </div>
+    <>
+      <PageHeader
+        back={{ href: routes.orders, label: t('title') }}
+        title={t('orderNumber', { id: data.id })}
+        description={t('placedAt', {
+          date: format.dateTime(new Date(data.createdAt), { dateStyle: 'long' }),
+        })}
+      />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:gap-6">
-        <div className="flex flex-col gap-4">
-          {data.status === 'PENDING' ? (
-            <section className="overflow-hidden rounded-card border border-border bg-surface">
-              <div className="flex items-start gap-3 border-b border-warning/25 bg-warning-soft px-4 py-3.5 md:px-5">
-                <Clock aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-warning" />
-                <div>
-                  <p className="font-semibold">{t('payByTitle', { date: day(data.expiresAt) })}</p>
-                  <p className="text-sm text-text-muted">{t('payByText')}</p>
-                </div>
-              </div>
-              <div className="flex flex-col gap-4 p-4 md:p-5">
-                <h2 className="text-base font-semibold">{t('howTitle')}</h2>
-                <HowToPay orderId={data.id} />
-                <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:flex-wrap">
-                  <Button asChild>
-                    <a href={mailto}>
-                      <Mail aria-hidden="true" className="size-4" />
-                      {t('emailUs', { email: brand.supportEmail })}
-                    </a>
-                  </Button>
-                  <Button variant="outline" onClick={() => void copyNumber()}>
-                    <Copy aria-hidden="true" className="size-4" />
-                    {t('copyNumber')}
-                  </Button>
-                </div>
-              </div>
-            </section>
-          ) : null}
-
-          {data.status === 'PAID' ? (
-            <section className="flex flex-col gap-4 rounded-card bg-success-soft p-4 sm:flex-row sm:items-center md:px-5">
-              <span
-                aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success text-white"
+      {data.status === 'PENDING' ? (
+        <ActionBanner
+          title={t('payByTitle', { date: day(data.expiresAt) })}
+          text={t('payByText')}
+          action={
+            <>
+              <Button
+                variant="outline"
+                className="border-text bg-transparent hover:bg-highlight-hover"
+                onClick={() => void copyNumber()}
               >
-                <Check className="size-5" strokeWidth={2.6} />
-              </span>
-              <div className="flex-1">
-                <p className="font-semibold">
-                  {t('paidTitle', { date: day(data.paidAt ?? data.createdAt) })}
-                </p>
-                <p className="text-sm text-text-muted">{t('paidSub')}</p>
-              </div>
-              {firstCourse ? (
-                <Button asChild className="self-start sm:self-center">
-                  <Link href={routes.learn(firstCourse)}>
-                    <PlayCircle aria-hidden="true" className="size-5" />
-                    {t('startLearning')}
-                  </Link>
-                </Button>
-              ) : null}
-            </section>
-          ) : null}
+                <Copy aria-hidden="true" className="size-4" />
+                {t('copyNumber')}
+              </Button>
+              <Button asChild>
+                <a href={mailto}>
+                  <Mail aria-hidden="true" className="size-4" />
+                  {t('emailUs')}
+                </a>
+              </Button>
+            </>
+          }
+        />
+      ) : null}
+      {data.status === 'PAID' ? (
+        <ActionBanner
+          title={t('paidTitle', { date: day(data.paidAt ?? data.createdAt) })}
+          text={t('paidSub')}
+          action={
+            firstCourse ? (
+              <Button asChild>
+                <Link href={routes.learn(firstCourse)}>{t('startLearning')}</Link>
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : null}
 
-          {closed ? (
-            <section className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4 sm:flex-row sm:items-center md:px-5">
-              <div className="flex-1">
-                <p className="font-semibold">
-                  {t(`closedTitle.${closed}`, { date: day(closedAt) })}
-                </p>
-                <p className="text-sm text-text-muted">{t(`closedSub.${closed}`)}</p>
-              </div>
-              {firstCourse && closed !== 'REFUNDED' ? (
-                <Button asChild variant="outline" className="self-start sm:self-center">
-                  <Link href={routes.checkout(firstCourse)}>{t('orderAgain')}</Link>
-                </Button>
-              ) : null}
-            </section>
-          ) : null}
+      <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_23.75rem]">
+        {data.status === 'PENDING' ? <HowToPay title={t('howTitle')} orderId={data.id} /> : null}
+        {closed ? (
+          <section className="flex flex-col items-start gap-1">
+            <h2 className="text-[1.0625rem] font-semibold">
+              {t(`closedTitle.${closed}`, { date: day(closedAt) })}
+            </h2>
+            <p className="text-ui text-text-muted">{t(`closedSub.${closed}`)}</p>
+            {firstCourse && closed !== 'REFUNDED' ? (
+              <Button asChild className="mt-3">
+                <Link href={routes.checkout(firstCourse)}>{t('orderAgain')}</Link>
+              </Button>
+            ) : null}
+          </section>
+        ) : null}
 
+        <section aria-label={tco('summaryTitle')} className="flex min-w-0 flex-col gap-4">
           {data.items.map((item) => (
-            <Panel key={item.courseId} title={t('course')}>
-              <CourseBrief courseId={item.courseId} compact />
-            </Panel>
+            <CourseBrief key={item.courseId} courseId={item.courseId} title={item.title} />
           ))}
-        </div>
-
-        <aside className="flex flex-col gap-2 self-start lg:sticky lg:top-24">
-          <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 md:p-5">
-            <h2 className="text-base font-semibold">{tco('summaryTitle')}</h2>
+          <div className="rounded-card border border-border bg-surface px-5 py-4">
             <OrderSummary order={data} />
           </div>
           {data.status === 'PENDING' ? (
             <Button
               variant="ghost"
-              className="self-start text-danger hover:bg-danger-soft hover:text-danger"
+              className="-ml-3 self-start text-danger hover:bg-danger-soft hover:text-danger"
               onClick={() => {
                 setConfirmOpen(true);
               }}
@@ -212,7 +168,7 @@ export function OrderDetails({ orderId }: { orderId: string }) {
               {t('cancel')}
             </Button>
           ) : null}
-        </aside>
+        </section>
       </div>
 
       <ConfirmDialog
@@ -227,6 +183,6 @@ export function OrderDetails({ orderId }: { orderId: string }) {
           cancel.mutate();
         }}
       />
-    </div>
+    </>
   );
 }

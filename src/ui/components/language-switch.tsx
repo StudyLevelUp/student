@@ -1,6 +1,5 @@
 'use client';
 
-import { Languages } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 export interface LanguageOption {
@@ -34,11 +33,10 @@ export function LanguageSwitch({
       role="group"
       aria-label={label}
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-control border border-border bg-surface p-0.5',
+        'inline-flex overflow-hidden rounded-control border border-border-strong bg-surface',
         className,
       )}
     >
-      <Languages aria-hidden="true" className="ml-1.5 hidden size-4 text-text-muted sm:block" />
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -52,8 +50,10 @@ export function LanguageSwitch({
               if (!active) onChange(option.value);
             }}
             className={cn(
-              'min-h-9 rounded-[6px] px-2.5 text-sm font-medium transition-colors duration-150',
-              active ? 'bg-surface-muted text-text' : 'text-text-muted hover:text-text',
+              'min-h-[2.625rem] flex-1 px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:-outline-offset-2',
+              active
+                ? 'bg-primary text-on-primary focus-visible:outline-on-primary'
+                : 'hover:bg-surface-muted',
             )}
           >
             {option.label}

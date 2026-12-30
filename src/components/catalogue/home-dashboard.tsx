@@ -5,19 +5,21 @@ import type { MyCourseDto } from '@/api/enrolments';
 import { useEnrolmentsApi } from '@/api/enrolments';
 import { queryKeys } from '@/api/query-keys';
 import { Link } from '@/i18n/navigation';
-import { Badge } from '@/ui/components/badge';
 import { Button } from '@/ui/components/button';
 import { ProgressBar } from '@/ui/components/progress-bar';
 import { Skeleton } from '@/ui/components/skeleton';
 import { cn } from '@/ui/lib/utils';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, PlayCircle, Target } from 'lucide-react';
+import { Play } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { noRetryOnApiError } from '@/components/quiz/quiz-queries';
 import { catalogueHref } from '@/lib/catalogue-params';
 import { routes } from '@/lib/routes';
 import { subjectName, syllabusTitle } from '@/shared/lib/format';
-import { subjectVisual } from '@/shared/lib/subject-visual';
+import { CourseThumbnail } from '@/shared/components/course-thumbnail';
+import { useDayAgo } from '@/lib/use-day-ago';
+import { Section } from '@/components/common/section';
+import { rowsBox, sectionLink } from '@/components/common/page';
 import { ContinueLearning } from './continue-learning';
 import { useContinueLearning, useMyCourses } from './home-queries';
 import { StudyWeek } from './study-week';
@@ -25,76 +27,66 @@ import { StudyWeek } from './study-week';
 const PREVIEW_COURSES = 3;
 const REVISE_AREAS = 3;
 
-function CourseTile({ item }: { item: MyCourseDto }) {
+function CourseRow({ item }: { item: MyCourseDto }) {
   const t = useTranslations('myCourses');
+  const dayAgo = useDayAgo();
   const { course } = item;
-  const visual = subjectVisual(course.subject.code);
-  const Icon = visual.icon;
-  const tone =
-    item.status === 'COMPLETED' ? 'success' : item.status === 'IN_PROGRESS' ? 'primary' : 'neutral';
   return (
-    <li className="group relative flex flex-col gap-4 rounded-card border border-border bg-surface p-4 transition-[box-shadow,border-color] duration-200 ease-calm hover:border-border-strong hover:shadow-raised">
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-control text-white',
-            visual.className,
-          )}
-        >
-          <Icon className="size-5" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 leading-snug font-semibold">
-            <Link
-              href={routes.learn(course.id)}
-              className="group-hover:text-primary-hover after:absolute after:inset-0 after:rounded-card after:content-['']"
-            >
-              {course.title}
-            </Link>
-          </h3>
-          <p className="truncate text-sm text-text-muted">{course.tutor.displayName}</p>
-        </div>
-        <Badge tone={tone} className="shrink-0 text-xs">
-          {t(`status.${item.status}`)}
-        </Badge>
+    <li className="flex flex-wrap items-center gap-x-5 gap-y-3 p-3.5 sm:flex-nowrap sm:pr-5">
+      <CourseThumbnail
+        url={course.thumbnailUrl}
+        subject={course.subject}
+        seed={course.id}
+        sizes="96px"
+        className="w-24 shrink-0 rounded-inner"
+      />
+      <div className="min-w-0 flex-1 basis-40 sm:flex-[3]">
+        <h3 className="line-clamp-2 text-ui leading-snug font-semibold">{course.title}</h3>
+        <p className="truncate text-sm text-text-muted">{course.tutor.displayName}</p>
       </div>
-      <div className="mt-auto flex items-center gap-3">
+      <div className="flex min-w-0 flex-1 basis-44 flex-col gap-2 sm:flex-[2]">
+        <div className="flex justify-between gap-3 text-sm">
+          <span data-numeric>
+            {t('progress', { completed: item.lessonsCompleted, total: item.lessonsTotal })}
+          </span>
+          <span className="text-text-muted">
+            {item.lastActivityAt ? dayAgo(item.lastActivityAt) : t('status.NOT_STARTED')}
+          </span>
+        </div>
         <ProgressBar
           value={item.progressPercent}
           label={t('progressLabel', { title: course.title })}
-          className={item.status === 'COMPLETED' ? '[&>div]:bg-success' : undefined}
         />
-        <span className="text-sm whitespace-nowrap text-text-muted" data-numeric>
-          {t('progress', { completed: item.lessonsCompleted, total: item.lessonsTotal })}
-        </span>
       </div>
+      <Button asChild variant="outline">
+        <Link href={routes.learn(course.id)}>
+          {item.status === 'NOT_STARTED' ? t('start') : t('continue')}
+          <span className="sr-only">: {course.title}</span>
+        </Link>
+      </Button>
     </li>
   );
 }
 
-function MyCoursesPreview({ items }: { items: MyCourseDto[] }) {
+function OtherCourses({ items, all }: { items: MyCourseDto[]; all: boolean }) {
   const t = useTranslations('home');
   return (
-    <section aria-labelledby="home-my-courses" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="home-my-courses" className="text-lg font-semibold md:text-xl">
-          {t('myCoursesTitle')}
-        </h2>
-        <Link
-          href={routes.myCourses}
-          className="-mr-2 inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-[0.9375rem] font-medium text-primary hover:bg-primary-soft"
-        >
+    <Section
+      id="home-my-courses"
+      title={all ? t('myCoursesTitle') : t('otherCoursesTitle')}
+      className="gap-4"
+      actions={
+        <Link href={routes.myCourses} className={sectionLink}>
           {t('viewAll')}
-          <ChevronRight aria-hidden="true" className="size-4" />
         </Link>
-      </div>
-      <ul className="grid gap-3 md:grid-cols-3 md:gap-4">
+      }
+    >
+      <ul className={rowsBox}>
         {items.slice(0, PREVIEW_COURSES).map((item) => (
-          <CourseTile key={item.course.id} item={item} />
+          <CourseRow key={item.course.id} item={item} />
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 
@@ -112,52 +104,42 @@ function ReviseNext({ courseId, courseTitle }: { courseId: string; courseTitle: 
   if (areas.length === 0) return null;
 
   return (
-    <section aria-labelledby="revise-next" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2
-          id="revise-next"
-          className="inline-flex items-center gap-2 text-lg font-semibold md:text-xl"
-        >
-          <Target aria-hidden="true" className="size-5 text-accent-dark" />
-          {t('home.revise.title')}
-        </h2>
-        <p className="text-sm text-text-muted">{t('home.revise.intro', { course: courseTitle })}</p>
-      </div>
-      <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
+    <Section
+      id="revise-next"
+      title={t('home.revise.title')}
+      description={t('home.revise.intro', { course: courseTitle })}
+      className="gap-4"
+    >
+      <ul className={rowsBox}>
         {areas.map((area) => {
           const lesson = area.lessons[0];
           return (
             <li
               key={area.subunitId}
-              className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5"
+              className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3.5"
             >
-              <div className="flex min-w-0 flex-1 items-start gap-3">
-                {area.syllabusSubunit ? (
-                  <span
-                    className="mt-0.5 inline-flex min-w-12 shrink-0 justify-center rounded-control bg-accent-soft px-2 py-1 text-[0.8125rem] font-semibold text-accent-dark"
-                    data-numeric
-                  >
-                    {area.syllabusSubunit.code}
-                  </span>
-                ) : null}
-                <div className="min-w-0">
-                  <p className="font-semibold">
-                    {area.syllabusSubunit
-                      ? syllabusTitle(area.syllabusSubunit, locale)
-                      : area.subunitTitle}
-                  </p>
-                  <p className="text-sm text-text-muted">
-                    {area.unitTitle} ·{' '}
-                    {t('courseProgress.weakCount', { count: area.wrongAnswerCount })}
-                  </p>
-                </div>
+              {area.syllabusSubunit ? (
+                <span className="min-w-8 self-start pt-0.5 font-mono text-sm sm:self-center sm:pt-0">
+                  {area.syllabusSubunit.code}
+                </span>
+              ) : null}
+              <div className="min-w-0 flex-1 basis-52">
+                <h3 className="text-ui font-semibold">
+                  {area.syllabusSubunit
+                    ? syllabusTitle(area.syllabusSubunit, locale)
+                    : area.subunitTitle}
+                </h3>
+                <p className="text-sm text-text-muted">
+                  {area.unitTitle},{' '}
+                  {t('courseProgress.weakCount', { count: area.wrongAnswerCount })}
+                </p>
               </div>
               {lesson ? (
                 <Link
                   href={routes.lesson(courseId, lesson.id)}
-                  className="-mx-2 inline-flex min-h-11 max-w-full items-center gap-2 self-start rounded-control px-2 text-[0.9375rem] font-medium text-primary hover:bg-primary-soft sm:max-w-[45%] sm:self-center"
+                  className="inline-flex min-h-11 max-w-full items-center gap-2 text-sm font-medium underline underline-offset-4 hover:no-underline sm:max-w-[45%]"
                 >
-                  <PlayCircle aria-hidden="true" className="size-4 shrink-0" />
+                  <Play aria-hidden="true" className="size-[0.9375rem] shrink-0" />
                   <span className="truncate">{lesson.title}</span>
                 </Link>
               ) : null}
@@ -165,11 +147,11 @@ function ReviseNext({ courseId, courseTitle }: { courseId: string; courseTitle: 
           );
         })}
       </ul>
-    </section>
+    </Section>
   );
 }
 
-/** Round subject buttons that open the Courses page filtered to that subject. */
+/** Subject buttons that open the Courses page filtered to that subject. */
 export function SubjectStartLinks({
   subjects,
   label,
@@ -182,29 +164,15 @@ export function SubjectStartLinks({
   return (
     <nav aria-label={label}>
       <ul className="flex flex-wrap gap-2">
-        {subjects.map((subject) => {
-          const visual = subjectVisual(subject.code);
-          const Icon = visual.icon;
-          return (
-            <li key={subject.id}>
-              <Link
-                href={catalogueHref(routes.courses, { subjectId: subject.id })}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface py-1.5 pr-4 pl-1.5 text-[0.9375rem] font-medium transition-colors hover:border-border-strong hover:bg-background"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'flex size-7 items-center justify-center rounded-full text-white',
-                    visual.className,
-                  )}
-                >
-                  <Icon className="size-4" />
-                </span>
+        {subjects.map((subject) => (
+          <li key={subject.id}>
+            <Button asChild variant="outline">
+              <Link href={catalogueHref(routes.courses, { subjectId: subject.id })}>
                 {subjectName(subject, locale)}
               </Link>
-            </li>
-          );
-        })}
+            </Button>
+          </li>
+        ))}
       </ul>
     </nav>
   );
@@ -221,31 +189,36 @@ function StartFirstCourse({ subjects }: { subjects: readonly SubjectDto[] }) {
   return (
     <section
       aria-labelledby="start-first"
-      className="grid gap-6 rounded-card border border-border bg-surface p-5 md:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10"
+      className="grid overflow-hidden rounded-card border border-border bg-surface lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
     >
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <h2 id="start-first" className="text-xl font-semibold md:text-[1.375rem]">
+      <div className="flex flex-col items-start gap-5 bg-highlight p-5 md:p-6">
+        <div className="flex flex-col gap-1.5">
+          <h2
+            id="start-first"
+            className="text-2xl leading-tight font-semibold tracking-[-0.025em] md:text-[1.75rem]"
+          >
             {t('title')}
           </h2>
-          <p className="max-w-xl text-text-muted">{t('text')}</p>
+          <p className="max-w-xl text-ui">{t('text')}</p>
         </div>
         <SubjectStartLinks subjects={subjects} label={t('subjects')} />
-        <Button asChild variant="outline" className="self-start">
+        <Button asChild>
           <Link href={routes.courses}>{t('browse')}</Link>
         </Button>
       </div>
-      <ol aria-label={t('steps')} className="grid gap-3 sm:grid-cols-3">
+      <ol aria-label={t('steps')} className="flex flex-col justify-center px-5 py-2 md:px-6">
         {steps.map((step, index) => (
-          <li key={step.title} className="flex flex-col gap-1.5 rounded-card bg-background p-4">
-            <span
-              aria-hidden="true"
-              className="mb-1 flex size-7 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white"
-            >
+          <li
+            key={step.title}
+            className="flex gap-4 border-t border-border py-3.5 first:border-t-0"
+          >
+            <span aria-hidden="true" className="w-4 font-mono text-sm leading-6">
               {index + 1}
             </span>
-            <p className="font-semibold">{step.title}</p>
-            <p className="text-sm text-text-muted">{step.text}</p>
+            <div>
+              <h3 className="text-ui font-semibold">{step.title}</h3>
+              <p className="text-sm text-text-muted">{step.text}</p>
+            </div>
           </li>
         ))}
       </ol>
@@ -254,8 +227,9 @@ function StartFirstCourse({ subjects }: { subjects: readonly SubjectDto[] }) {
 }
 
 /**
- * The student's part of Home: continue learning with the study week, their
- * courses and what to revise; a first-course guide when they have none yet.
+ * The student's part of Home: the lesson to resume beside the study week,
+ * their other courses and what to revise; a first-course guide when they have
+ * none yet.
  */
 export function HomeDashboard({ subjects }: { subjects: readonly SubjectDto[] }) {
   const courses = useMyCourses();
@@ -263,13 +237,13 @@ export function HomeDashboard({ subjects }: { subjects: readonly SubjectDto[] })
 
   if (courses.isPending) {
     return (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Skeleton className="h-72 w-full rounded-card" />
-        <Skeleton className="h-72 w-full rounded-card" />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Skeleton className="h-68 rounded-card" />
+        <Skeleton className="h-68 rounded-card" />
       </div>
     );
   }
-  // My Courses failing should not hide the catalogue below: show what loads on its own.
+  // My courses failing should not hide the catalogue below: show what loads on its own.
   const items = courses.data ?? [];
   if (courses.isSuccess && items.length === 0) return <StartFirstCourse subjects={subjects} />;
 
@@ -278,22 +252,21 @@ export function HomeDashboard({ subjects }: { subjects: readonly SubjectDto[] })
     ? items.find((course) => course.course.id === item.courseId)
     : items.find((course) => course.status === 'IN_PROGRESS');
   const showResume = resume.isPending || Boolean(item);
+  // The course on the yellow panel is not listed a second time.
+  const others = item ? items.filter((course) => course.course.id !== item.courseId) : items;
 
   return (
-    <div className="flex flex-col gap-10 md:gap-12">
+    <>
       <div
-        className={cn(
-          'grid gap-6',
-          showResume && 'lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-stretch',
-        )}
+        className={cn('grid gap-5', showResume && 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]')}
       >
-        {showResume ? <ContinueLearning subject={current?.course.subject} /> : null}
+        {showResume ? <ContinueLearning course={current} /> : null}
         <StudyWeek />
       </div>
-      {items.length > 0 ? <MyCoursesPreview items={items} /> : null}
+      {others.length > 0 ? <OtherCourses items={others} all={!item} /> : null}
       {current ? (
         <ReviseNext courseId={current.course.id} courseTitle={current.course.title} />
       ) : null}
-    </div>
+    </>
   );
 }

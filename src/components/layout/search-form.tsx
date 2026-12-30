@@ -82,7 +82,7 @@ function SearchFormView({
       method="get"
       role="search"
       className={cn(
-        'relative w-full max-w-sm transition-[opacity,visibility] duration-200 ease-calm',
+        'relative w-full transition-[opacity,visibility] duration-200 ease-calm md:max-w-[22.5rem]',
         heroInView && 'invisible opacity-0',
       )}
     >
@@ -91,7 +91,7 @@ function SearchFormView({
       </label>
       <Search
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-text-muted"
+        className="pointer-events-none absolute top-1/2 left-3 size-[1.125rem] -translate-y-1/2 text-text-muted"
       />
       <input
         id="site-search"
@@ -104,15 +104,8 @@ function SearchFormView({
         enterKeyHint="search"
         maxLength={100}
         aria-keyshortcuts="/"
-        className="peer min-h-11 w-full rounded-full border border-transparent bg-background pr-10 pl-10 text-base text-text transition-colors placeholder:text-text-muted hover:border-border-strong focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-primary/25 md:min-h-10 md:text-ui"
+        className="min-h-11 w-full rounded-control border border-border-strong bg-background pr-3 pl-10 text-base text-text transition-colors placeholder:text-text-muted hover:border-text-muted focus-visible:border-primary focus-visible:bg-surface focus-visible:outline-2 focus-visible:outline-primary/25 md:text-sm"
       />
-      <kbd
-        aria-hidden="true"
-        title={t('searchShortcut')}
-        className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-[5px] border border-border bg-surface px-1.5 font-sans text-xs leading-5 text-text-muted peer-focus-visible:hidden lg:block"
-      >
-        /
-      </kbd>
     </form>
   );
 }

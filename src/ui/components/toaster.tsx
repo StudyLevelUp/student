@@ -1,74 +1,41 @@
 'use client';
 
-import { CircleAlert, Check, Info, TriangleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { Toaster as SonnerToaster, type ToasterProps } from 'sonner';
 import { Spinner } from './spinner';
 
-/** The round, softly tinted badge that says what kind of message it is. */
-function ToastIcon({ tone, children }: { tone: string; children: ReactNode }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex size-[30px] items-center justify-center rounded-full ${tone}`}
-    >
-      {children}
-    </span>
-  );
-}
-
 /**
- * App-wide toasts in the brand style. Use `toast()` from `sonner` to show one.
- * Top right just under the sticky header (full width under it on phones), so
- * they never cover the menu or the search; the close button sits inside, right.
+ * Short messages: a black bar at the foot of the page, clear of the page title.
+ * On phones it stays above the save bar. Use `toast()` to show one.
  */
-export function Toaster(props: ToasterProps) {
+export function Toaster({ closeLabel, ...props }: ToasterProps & { closeLabel: string }) {
   return (
     <SonnerToaster
-      position="top-right"
-      offset={{ top: 80, right: 24 }}
-      mobileOffset={{ top: 72, left: 12, right: 12 }}
-      gap={10}
+      position="bottom-center"
       closeButton
+      // The library's phone list is a full screen wide on top of its side offset.
+      className="max-[600px]:w-[calc(100vw-2rem)]!"
+      offset={24}
+      mobileOffset={{ bottom: 96, left: 16, right: 16 }}
       icons={{
-        success: (
-          <ToastIcon tone="bg-success-soft text-success">
-            <Check className="size-4" strokeWidth={3} />
-          </ToastIcon>
-        ),
-        error: (
-          <ToastIcon tone="bg-danger-soft text-danger">
-            <CircleAlert className="size-4" strokeWidth={2.25} />
-          </ToastIcon>
-        ),
-        warning: (
-          <ToastIcon tone="bg-accent-soft text-accent-dark">
-            <TriangleAlert className="size-4" strokeWidth={2.25} />
-          </ToastIcon>
-        ),
-        info: (
-          <ToastIcon tone="bg-primary-soft text-primary">
-            <Info className="size-4" strokeWidth={2.25} />
-          </ToastIcon>
-        ),
-        loading: (
-          <ToastIcon tone="bg-primary-soft text-primary">
-            <Spinner className="size-4" />
-          </ToastIcon>
-        ),
+        success: <CircleCheck aria-hidden="true" className="size-5 text-highlight" />,
+        error: <CircleAlert aria-hidden="true" className="size-5 text-highlight" />,
+        loading: <Spinner className="size-5 text-highlight" />,
+        close: <X aria-hidden="true" className="size-4" />,
       }}
       toastOptions={{
+        closeButtonAriaLabel: closeLabel,
         classNames: {
+          // As wide as its text, centred.
           toast:
-            'items-start! gap-3! rounded-card! border! border-border! bg-surface! py-3.5! pr-12! pl-3.5! font-sans! text-text! shadow-[0_18px_40px_-18px_rgb(11_18_32/0.35),0_2px_6px_-2px_rgb(11_18_32/0.08)]!',
-          icon: 'm-0! size-[30px]! shrink-0!',
-          content: 'gap-0.5! pt-[5px]',
-          title: 'text-[0.9375rem]! leading-snug! font-semibold! text-text!',
-          description: 'text-[0.8125rem]! leading-normal! text-text-muted!',
+            'inset-x-0! mx-auto! w-fit! max-w-[min(26rem,calc(100vw-2rem))]! gap-3! rounded-control! border-0! bg-text! py-3! pr-12! pl-4! font-sans! text-sm! text-surface! shadow-none!',
+          title: 'font-medium!',
+          description: 'text-surface/75!',
+          icon: 'm-0! size-5!',
+          actionButton:
+            'h-8! rounded-inner! bg-transparent! px-2! text-sm! font-semibold! text-highlight! underline underline-offset-4',
           closeButton:
-            'top-3! right-2.5! left-auto! size-7! transform-none! rounded-[7px]! border-0! bg-transparent! text-text-muted! hover:bg-surface-muted! hover:text-text! [&>svg]:size-4!',
-          actionButton: 'rounded-control! bg-primary! text-on-primary! font-semibold!',
-          cancelButton: 'rounded-control! bg-surface-muted! text-text!',
+            'top-1/2! right-1.5! left-auto! size-8! -translate-y-1/2! transform-none! rounded-inner! border-0! bg-transparent! text-surface/70! hover:bg-surface/15! hover:text-surface!',
         },
       }}
       {...props}

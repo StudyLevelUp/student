@@ -1,6 +1,6 @@
-# Sisu Student App
+# eLearner Student App
 
-The Student App of **Sisu**, the A/L self-study platform, as a single,
+The Student App of **eLearner** (elearner.lk), the A/L self-study platform, as a single,
 self-contained Next.js project. Students browse and preview courses, enrol,
 watch lessons, take quizzes, follow their progress, review courses and send
 feedback.

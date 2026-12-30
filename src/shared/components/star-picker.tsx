@@ -31,7 +31,7 @@ export function StarPicker({
       role="radiogroup"
       aria-label={label ?? t('rating')}
       aria-invalid={invalid || undefined}
-      className="flex gap-1"
+      className={'-ml-2 flex'}
       onMouseLeave={() => {
         setHover(0);
       }}
@@ -42,7 +42,7 @@ export function StarPicker({
           onMouseEnter={() => {
             setHover(stars);
           }}
-          className="cursor-pointer rounded-full p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+          className="cursor-pointer rounded-control p-2 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
         >
           <input
             type="radio"
@@ -57,11 +57,11 @@ export function StarPicker({
           />
           <Star
             aria-hidden="true"
-            fill="currentColor"
+            strokeWidth={1.5}
             className={cn(
-              size === 'lg' ? 'size-10' : 'size-8',
+              size === 'lg' ? 'size-8' : 'size-[1.625rem]',
               'transition-colors',
-              stars <= shown ? 'text-accent' : 'text-border',
+              stars <= shown ? 'fill-highlight text-text' : 'fill-transparent text-text-muted',
             )}
           />
         </label>

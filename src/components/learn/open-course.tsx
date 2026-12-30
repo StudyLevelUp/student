@@ -80,7 +80,7 @@ export function OpenCourse({ courseId }: { courseId: string }) {
 
   return (
     <div role="status" className="flex flex-1 flex-col items-center justify-center gap-3 py-24">
-      <Spinner className="size-8 text-primary" />
+      <Spinner className="size-8" />
       <span className="text-text-muted">{tc('loading')}</span>
     </div>
   );

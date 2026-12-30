@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { PageFrame } from '@/components/common/page';
 import { RequireAuth } from '@/shared/components/require-auth';
 import { QuizIntro } from '@/components/quiz/quiz-intro';
 import { parseId } from '@/lib/server-api';
@@ -17,10 +18,10 @@ export default async function QuizIntroPage({
   const { courseId, quizId } = await params;
   if (parseId(courseId) === null || parseId(quizId) === null) notFound();
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 md:py-8">
+    <PageFrame>
       <RequireAuth>
         <QuizIntro courseId={courseId} quizId={quizId} />
       </RequireAuth>
-    </div>
+    </PageFrame>
   );
 }

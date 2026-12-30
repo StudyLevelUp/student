@@ -1,5 +1,5 @@
 import { cn } from '@/ui/lib/utils';
-import { Check, Circle } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 /** Live hint under a new-password field: which parts of the rule are met. */
 export function PasswordChecklist({
@@ -20,14 +20,22 @@ export function PasswordChecklist({
         <li
           key={rule.key}
           className={cn(
-            'inline-flex items-center gap-1',
-            rule.met ? 'text-success' : 'text-text-muted',
+            'inline-flex items-center gap-1.5',
+            rule.met ? 'text-text' : 'text-text-muted',
           )}
         >
           {rule.met ? (
-            <Check aria-hidden="true" className="size-4" />
+            <span
+              aria-hidden="true"
+              className="inline-flex size-4 items-center justify-center rounded-full bg-primary text-on-primary"
+            >
+              <Check className="size-2.5" strokeWidth={3.5} />
+            </span>
           ) : (
-            <Circle aria-hidden="true" className="size-3" />
+            <span
+              aria-hidden="true"
+              className="size-4 rounded-full border-[1.5px] border-text-muted/60"
+            />
           )}
           {rule.label}
         </li>

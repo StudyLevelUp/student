@@ -4,7 +4,7 @@ import { FeedbackDialog } from '@/shared/components/feedback-dialog';
 import { Button } from '@/ui/components/button';
 import { StarPicker } from '@/shared/components/star-picker';
 import { cn } from '@/ui/lib/utils';
-import { MessageSquareHeart, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useSyncExternalStore } from 'react';
 
@@ -82,62 +82,46 @@ export function FeedbackPrompt({ className }: { className?: string }) {
     <section
       aria-labelledby="feedback-prompt-title"
       className={cn(
-        'relative flex flex-col gap-4 rounded-card border border-dashed border-border-strong bg-surface p-5 pr-12 md:flex-row md:items-center md:gap-6 md:pr-14',
+        'relative flex flex-wrap items-center gap-x-6 gap-y-2 rounded-card border border-border bg-surface py-4 pr-14 pl-5',
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="hidden size-11 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent-dark sm:flex"
-      >
-        <MessageSquareHeart className="size-[1.375rem]" />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="text-xs font-semibold tracking-[0.08em] text-accent-dark uppercase">
-          {t('eyebrow')}
-        </p>
-        <h2 id="feedback-prompt-title" className="font-semibold">
+      <div className="min-w-0 flex-1 basis-64">
+        <h2 id="feedback-prompt-title" className="text-ui font-semibold">
           {t('title')}
         </h2>
         <p className="text-sm text-text-muted">{t('text')}</p>
       </div>
-      <div className="flex shrink-0 flex-col gap-2 md:items-end">
-        <StarPicker
-          name="feedback-prompt-rating"
-          label={t('rateLabel')}
-          size="md"
-          value={rating}
-          onChange={(stars) => {
-            setRating(stars);
-            setOpen(true);
-          }}
-        />
-        <FeedbackDialog
-          open={open}
-          initialRating={rating}
-          onOpenChange={(next) => {
-            setOpen(next);
-            if (!next) setRating(0);
-          }}
-          onSent={markFeedbackSent}
-          trigger={(show) => (
-            <Button variant="link" size="sm" className="self-start md:self-end" onClick={show}>
-              {t('send')}
-            </Button>
-          )}
-        />
-      </div>
+      <StarPicker
+        name="feedback-prompt-rating"
+        label={t('rateLabel')}
+        size="md"
+        value={rating}
+        onChange={(stars) => {
+          setRating(stars);
+          setOpen(true);
+        }}
+      />
+      <FeedbackDialog
+        open={open}
+        initialRating={rating}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setRating(0);
+        }}
+        onSent={markFeedbackSent}
+      />
       <Button
         variant="ghost"
         size="icon"
         aria-label={t('later')}
         title={t('later')}
-        className="absolute top-2 right-2 text-text-muted"
+        className="absolute top-2 right-2 sm:top-1/2 sm:-translate-y-1/2"
         onClick={() => {
           write({ state: 'later', at: Date.now() });
         }}
       >
-        <X aria-hidden="true" className="size-5" />
+        <X aria-hidden="true" className="size-4" />
       </Button>
     </section>
   );

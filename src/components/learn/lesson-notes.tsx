@@ -16,7 +16,7 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Clock, MoreHorizontal, Pencil, Play, Trash2 } from 'lucide-react';
+import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { clockTime, noteBody, parseNote } from '@/lib/player';
@@ -117,8 +117,8 @@ export function LessonNotes({
   };
 
   return (
-    <section className="flex flex-col gap-4 rounded-card border border-border bg-surface p-4 md:p-5">
-      <div className="overflow-hidden rounded-control border border-border transition-[border-color,box-shadow] duration-150 focus-within:border-primary focus-within:shadow-[0_0_0_3px_var(--color-primary-soft)]">
+    <section className="flex flex-col gap-4">
+      <div className="overflow-hidden rounded-control border border-border-strong focus-within:border-text">
         <label htmlFor="lesson-note" className="sr-only">
           {t('label')}
         </label>
@@ -142,13 +142,12 @@ export function LessonNotes({
           }}
           className="min-h-20 resize-y rounded-none border-0 focus-visible:outline-none"
         />
-        <div className="flex flex-wrap items-center gap-2 border-t border-border bg-background px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 px-3 pb-3">
           {hasVideo ? (
             <span className="flex items-center gap-1.5 text-sm text-text-muted">
-              <Clock aria-hidden="true" className="size-3.5" />
               {t.rich('at', {
                 time: clockTime(at ?? 0),
-                b: (chunks) => <b className="font-semibold text-text tabular-nums">{chunks}</b>,
+                b: (chunks) => <b className="font-mono font-normal text-text">{chunks}</b>,
               })}
             </span>
           ) : null}
@@ -181,7 +180,7 @@ export function LessonNotes({
           {t('loadError')}
         </p>
       ) : notes.data.length === 0 ? (
-        <p className="text-sm text-text-muted">{t('empty')}</p>
+        <p className="text-ui text-text-muted">{t('empty')}</p>
       ) : (
         <ul className="flex flex-col">
           {sortNotes(notes.data).map(({ note, seconds, text }) => (
@@ -269,9 +268,8 @@ function NoteItem({
             onSeek(seconds);
           }}
           aria-label={t('jump', { time: clockTime(seconds) })}
-          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-primary-soft px-2.5 text-[0.8125rem] font-semibold text-primary-hover tabular-nums transition-colors hover:bg-primary hover:text-on-primary"
+          className="-my-2.5 inline-flex min-h-11 shrink-0 items-center font-mono text-[0.8125rem] underline underline-offset-4 hover:no-underline"
         >
-          <Play aria-hidden="true" className="size-3" fill="currentColor" />
           {clockTime(seconds)}
         </button>
       ) : null}
@@ -319,11 +317,11 @@ function NoteItem({
             </div>
           </div>
         ) : (
-          <p className="text-[0.9375rem] leading-relaxed break-words whitespace-pre-line">{text}</p>
+          <p className="text-ui leading-relaxed break-words whitespace-pre-line">{text}</p>
         )}
         <span className="text-xs text-text-muted">
           {format.dateTime(new Date(note.createdAt), { day: 'numeric', month: 'short' })}
-          {edited ? ` · ${t('edited')}` : ''}
+          {edited ? `, ${t('edited')}` : ''}
         </span>
       </div>
       <DropdownMenu>
@@ -332,9 +330,9 @@ function NoteItem({
             variant="ghost"
             size="icon"
             aria-label={t('options')}
-            className={cn('size-8 shrink-0 md:size-8', editing !== null && 'invisible')}
+            className={cn('-my-2.5 -mr-3 shrink-0', editing !== null && 'invisible')}
           >
-            <MoreHorizontal aria-hidden="true" className="size-4" />
+            <Ellipsis aria-hidden="true" className="size-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
@@ -346,7 +344,7 @@ function NoteItem({
             <Pencil aria-hidden="true" className="size-4" />
             {t('edit')}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={onDelete} className="text-danger">
+          <DropdownMenuItem onSelect={onDelete}>
             <Trash2 aria-hidden="true" className="size-4" />
             {t('delete')}
           </DropdownMenuItem>

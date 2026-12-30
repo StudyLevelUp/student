@@ -13,7 +13,7 @@ import {
   Play,
   RotateCcw,
   RotateCw,
-  Settings,
+  SlidersHorizontal,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -376,8 +376,7 @@ export function PlayerControls({
       onPointerDown={wake}
       onFocus={wake}
       className={cn(
-        'group/player relative aspect-video w-full overflow-hidden text-white select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary',
-        // Black only in full screen: on the page, nothing dark shows at the rounded corners.
+        'group/player relative aspect-video w-full overflow-hidden bg-stage text-white select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-highlight',
         fullscreen && 'aspect-auto h-full bg-black',
         !visible && 'cursor-none',
       )}
@@ -403,9 +402,9 @@ export function PlayerControls({
           type="button"
           onClick={togglePlay}
           aria-label={t('play')}
-          className="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition-[background-color,transform] duration-200 ease-out hover:scale-105 hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:size-20"
+          className="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-stage/80 text-white transition-colors duration-150 hover:bg-highlight hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:size-18"
         >
-          <Play aria-hidden="true" className="ml-1 size-7 md:size-9" fill="currentColor" />
+          <Play aria-hidden="true" className="ml-1 size-6 md:size-8" fill="currentColor" />
         </button>
       ) : null}
 
@@ -414,7 +413,7 @@ export function PlayerControls({
           ref={menuRef}
           role="menu"
           aria-label={t(menu === 'main' ? 'settings' : menu)}
-          className="absolute right-3 bottom-16 z-10 w-64 rounded-card bg-stage/95 p-1.5 text-sm shadow-[0_8px_24px_rgb(0_0_0/0.45)] backdrop-blur-sm"
+          className="absolute right-3 bottom-16 z-10 w-64 rounded-card border border-white/20 bg-stage p-1.5 text-sm"
         >
           {menu === 'main' ? (
             <>
@@ -501,9 +500,7 @@ export function PlayerControls({
                             : t('qualityHeight', { height: level.height })}
                         </span>
                         {level.height >= 720 ? (
-                          <span className="ml-auto rounded-sm bg-white/15 px-1 text-[0.6875rem] font-semibold">
-                            HD
-                          </span>
+                          <span className="ml-auto text-xs text-white/70">HD</span>
                         ) : null}
                       </button>
                     ))}
@@ -532,7 +529,7 @@ export function PlayerControls({
             setHover(null);
           }}
         >
-          <div className="relative flex h-1 w-full gap-[3px] transition-[height] duration-150 group-hover/seek:h-1.5">
+          <div className="relative flex h-[5px] w-full gap-[3px] transition-[height] duration-150 group-hover/seek:h-[7px]">
             {segments.map((segment) => (
               <div
                 key={segment.start}
@@ -544,24 +541,24 @@ export function PlayerControls({
                   style={{ width: fill(media.buffered, segment.start, segment.end) }}
                 />
                 <div
-                  className="absolute inset-y-0 left-0 bg-white"
+                  className="absolute inset-y-0 left-0 bg-highlight"
                   style={{ width: fill(media.time, segment.start, segment.end) }}
                 />
               </div>
             ))}
             <div
-              className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.5)] transition-transform duration-150 group-hover/seek:scale-100 group-has-[:focus-visible]/seek:scale-100"
+              className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-highlight transition-transform duration-150 group-hover/seek:scale-100 group-has-[:focus-visible]/seek:scale-100"
               style={{ left: percent(media.time) }}
             />
           </div>
           {hover ? (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-full mb-2 max-w-64 -translate-x-1/2 truncate rounded-control bg-stage/95 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white shadow-[0_4px_12px_rgb(0_0_0/0.4)]"
+              className="pointer-events-none absolute bottom-full mb-2 max-w-64 -translate-x-1/2 truncate rounded-control bg-stage px-2.5 py-1 text-xs font-medium whitespace-nowrap text-white"
               style={{ left: `${String(Math.min(0.92, Math.max(0.08, hover.fraction)) * 100)}%` }}
             >
-              <span className="tabular-nums">{formatTime(hover.time)}</span>
-              {hoverChapter ? ` · ${hoverChapter.title}` : ''}
+              <span className="font-mono">{formatTime(hover.time)}</span>
+              {hoverChapter ? ` ${hoverChapter.title}` : ''}
             </span>
           ) : null}
           <input
@@ -643,15 +640,12 @@ export function PlayerControls({
             />
           </div>
 
-          <span className="ml-2 text-[0.8125rem] whitespace-nowrap text-white/90 tabular-nums">
+          <span className="ml-2 font-mono text-[0.8125rem] whitespace-nowrap text-white">
             {formatTime(media.time)} / {formatTime(duration)}
           </span>
 
           {currentChapter ? (
-            <span className="ml-2 hidden min-w-0 flex-1 truncate text-[0.8125rem] text-white/80 sm:block">
-              <span aria-hidden="true" className="mr-2 text-white/50">
-                ·
-              </span>
+            <span className="ml-4 hidden min-w-0 flex-1 truncate text-[0.8125rem] text-white/80 sm:block">
               {currentChapter.title}
             </span>
           ) : (
@@ -667,15 +661,9 @@ export function PlayerControls({
             aria-label={t('settings')}
             aria-haspopup="menu"
             aria-expanded={menu !== null}
-            className={iconButton}
+            className={cn(iconButton, 'ml-auto')}
           >
-            <Settings
-              aria-hidden="true"
-              className={cn(
-                'size-5 transition-transform duration-300 ease-out',
-                menu && 'rotate-45',
-              )}
-            />
+            <SlidersHorizontal aria-hidden="true" className="size-5" />
           </button>
           <button
             type="button"
