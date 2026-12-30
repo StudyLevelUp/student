@@ -92,7 +92,7 @@ export function SideBar() {
           })}
         </ul>
       </nav>
-      <div className="mt-4 min-h-14 border-t border-border pt-2">
+      <div className="mt-4 min-h-[3.8125rem] border-t border-border pt-2">
         {status === 'authenticated' ? <AccountMenu variant="side" /> : null}
       </div>
     </aside>

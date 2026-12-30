@@ -89,9 +89,9 @@ export function AccountMenu({ variant = 'top' }: { variant?: 'top' | 'side' }) {
         {side ? (
           <DropdownMenuTrigger
             aria-label={t('account')}
-            className="flex min-h-12 w-full items-center gap-2.5 rounded-inner px-2 text-left transition-colors hover:bg-surface-muted data-[state=open]:bg-surface-muted"
+            className="flex min-h-13 w-full items-center gap-3 rounded-inner px-2 text-left transition-colors hover:bg-surface-muted data-[state=open]:bg-surface-muted"
           >
-            <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="xs" />
+            <TutorAvatar name={name} photoUrl={profile.data?.photoUrl ?? null} size="xsm" />
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{name}</span>
             <ChevronsUpDown aria-hidden="true" className="size-4 shrink-0 text-text-muted" />
           </DropdownMenuTrigger>
