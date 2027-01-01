@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuth } from '@/api/auth';
-import { usePathname, useRouter } from '@/i18n/navigation';
+import { useRouter } from '@/i18n/navigation';
 import { useEffect } from 'react';
 import { SESSION_HINT_COOKIE, SESSION_HINT_MAX_AGE } from '@/lib/session-hint';
 
@@ -10,14 +10,13 @@ function hasHint(): boolean {
 }
 
 /**
- * Keeps the signed-in hint cookie in step with the session. When it changes
- * on Home, the page is fetched again so guests see the landing page and
- * students see their own Home.
+ * Keeps the signed-in hint cookie in step with the session. When it changes,
+ * pages the browser already fetched are dropped: `/` is the front page for
+ * guests and their own Home for students.
  */
 export function SessionHint() {
   const { status } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
     if (status === 'restoring') return;
@@ -26,8 +25,8 @@ export function SessionHint() {
     document.cookie = signedIn
       ? `${SESSION_HINT_COOKIE}=1; Path=/; Max-Age=${String(SESSION_HINT_MAX_AGE)}; SameSite=Lax`
       : `${SESSION_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
-    if (pathname === '/') router.refresh();
-  }, [status, pathname, router]);
+    router.refresh();
+  }, [status, router]);
 
   return null;
 }

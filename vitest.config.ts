@@ -7,5 +7,10 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+    // next-intl imports `next/server` without its extension; Vite can read that, Node cannot.
+    server: { deps: { inline: ['next-intl'] } },
+  },
 });

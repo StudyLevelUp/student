@@ -6,6 +6,7 @@ import { valueOr } from '@/lib/settle';
 import { subjectName } from '@/shared/lib/format';
 import { cn } from '@/ui/lib/utils';
 import { getLocale } from 'next-intl/server';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import { CourseRail, type RailItem } from './course-rail';
 import { ExamPicks } from './exam-picks';
 import { Faq } from './faq';
@@ -42,6 +43,15 @@ export async function Landing() {
     getSubjects(),
     getCourses({ page: 1, sort: 'rating' }),
   ]);
+  // The API is away for a moment: keep the last good copy of the page instead of
+  // replacing it with one without courses. A build still works without the API.
+  if (
+    top.status === 'rejected' &&
+    process.env.NODE_ENV === 'production' &&
+    process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD
+  ) {
+    throw top.reason;
+  }
   const topCourses = valueOr(top, null)?.items ?? [];
   const lists = await Promise.all(
     valueOr(subjects, []).map(async (subject) => ({
