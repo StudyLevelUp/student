@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { PasswordInput } from '@/ui/components/password-input';
 import { useTranslations } from 'next-intl';
+import { writeSessionHint } from '@/lib/session-hint';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -73,7 +74,10 @@ export function ResetPasswordForm({
           : { token: token ?? '', newPassword: values.newPassword },
       );
       // The API signed out every device, this one included.
-      if (status === 'authenticated') await signOut();
+      if (status === 'authenticated') {
+        writeSessionHint(false);
+        await signOut();
+      }
       setDone(true);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'AUTH_RESET_CODE_INVALID') {

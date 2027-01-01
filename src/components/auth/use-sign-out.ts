@@ -1,21 +1,23 @@
 'use client';
 
 import { useAuth } from '@/api/auth';
-import { useRouter } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import { toast } from '@/ui/components/toaster';
+import { writeSessionHint } from '@/lib/session-hint';
+import { leaveMessage } from '@/shared/lib/next-page-message';
 import { markSignedOutOnPurpose } from '@/shared/lib/signed-out-on-purpose';
+import { useFreshPage } from './use-fresh-page';
 
 /** Log out of this device, then go home (§8.1). */
 export function useSignOut(): () => Promise<void> {
   const { signOut } = useAuth();
-  const router = useRouter();
+  const openPage = useFreshPage();
   const t = useTranslations('auth');
   return useCallback(async () => {
     markSignedOutOnPurpose();
+    writeSessionHint(false);
     await signOut();
-    toast.success(t('loggedOut'));
-    router.replace('/');
-  }, [router, signOut, t]);
+    leaveMessage({ kind: 'success', text: t('loggedOut') });
+    openPage('/');
+  }, [openPage, signOut, t]);
 }

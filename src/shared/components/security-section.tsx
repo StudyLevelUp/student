@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth, useAuthApi } from '@/api/auth';
 import { ApiError } from '@/api/core';
-import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import {
   Dialog,
@@ -17,6 +16,9 @@ import { Input } from '@/ui/components/form-controls';
 import { PasswordInput } from '@/ui/components/password-input';
 import { toast } from '@/ui/components/toaster';
 import { useTranslations } from 'next-intl';
+import { useFreshPage } from '@/components/auth/use-fresh-page';
+import { writeSessionHint } from '@/lib/session-hint';
+import { leaveMessage } from '../lib/next-page-message';
 import { useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -181,7 +183,7 @@ function DeleteAccountDialog({
   const tc = useTranslations('common');
   const authApi = useAuthApi();
   const { endSession } = useAuth();
-  const router = useRouter();
+  const openPage = useFreshPage();
   const errorMessage = useErrorMessage();
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -201,9 +203,10 @@ function DeleteAccountDialog({
     try {
       await authApi.deleteAccount({ password, confirmation: 'DELETE' });
       markSignedOutOnPurpose();
+      writeSessionHint(false);
       endSession();
-      toast.success(t('deleted'));
-      router.replace(afterDeletePath);
+      leaveMessage({ kind: 'success', text: t('deleted') });
+      openPage(afterDeletePath);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'AUTH_INVALID_CREDENTIALS') {
         form.setError('password', { message: errorMessage(error) });
@@ -304,7 +307,7 @@ export function SecuritySection({
   const t = useTranslations('account');
   const authApi = useAuthApi();
   const { endSession } = useAuth();
-  const router = useRouter();
+  const openPage = useFreshPage();
   const errorMessage = useErrorMessage();
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -315,9 +318,10 @@ export function SecuritySection({
     try {
       await authApi.logoutAll();
       markSignedOutOnPurpose();
+      writeSessionHint(false);
       endSession();
-      toast.success(t('loggedOutAll'));
-      router.replace(afterSignOutPath);
+      leaveMessage({ kind: 'success', text: t('loggedOutAll') });
+      openPage(afterSignOutPath);
     } catch (error) {
       toast.error(errorMessage(error));
       setLeaving(null);

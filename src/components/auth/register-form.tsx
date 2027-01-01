@@ -7,7 +7,6 @@ import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Input, Select } from '@/ui/components/form-controls';
 import { PasswordInput } from '@/ui/components/password-input';
-import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
 import { ChevronDown } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -20,6 +19,8 @@ import { firstName } from '@/shared/lib/user';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { AuthShell } from '@/shared/components/auth-shell';
 import { PasswordChecklist } from '@/shared/components/password-checklist';
+import { writeSessionHint } from '@/lib/session-hint';
+import { leaveMessage } from '@/shared/lib/next-page-message';
 import { useRedirectIfSignedIn } from './use-redirect-if-signed-in';
 import { useDistricts, useSchools } from '@/api/catalog';
 
@@ -41,7 +42,7 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
   const errorMessage = useErrorMessage();
   const [formError, setFormError] = useState<string | null>(null);
   const [showOptional, setShowOptional] = useState(false);
-  useRedirectIfSignedIn(returnTo);
+  const leaving = useRedirectIfSignedIn(returnTo);
 
   const schema = z
     .object({
@@ -104,9 +105,10 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
         preferredLanguage: locale === 'en' ? 'EN' : 'SI',
         rememberMe: true,
       });
-      signIn(auth);
       const name = firstName(auth.user);
-      if (name) toast.success(t('welcome', { name }));
+      if (name) leaveMessage({ kind: 'success', text: t('welcome', { name }) });
+      writeSessionHint(true);
+      signIn(auth);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'ACCOUNT_ALREADY_EXISTS') {
         form.setError(values.method, { message: errorMessage(error) });
@@ -301,7 +303,13 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
           ) : null}
         </div>
 
-        <Button type="submit" variant="highlight" size="lg" fullWidth loading={isSubmitting}>
+        <Button
+          type="submit"
+          variant="highlight"
+          size="lg"
+          fullWidth
+          loading={isSubmitting || leaving}
+        >
           {t('register.submit')}
         </Button>
         <p className="text-sm text-text-muted">

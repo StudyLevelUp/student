@@ -8,7 +8,6 @@ import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Checkbox, Input } from '@/ui/components/form-controls';
 import { PasswordInput } from '@/ui/components/password-input';
-import { toast } from '@/ui/components/toaster';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -18,6 +17,8 @@ import { isIdentifier } from '@/shared/lib/contact';
 import { firstName } from '@/shared/lib/user';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { AuthShell } from '@/shared/components/auth-shell';
+import { writeSessionHint } from '@/lib/session-hint';
+import { leaveMessage } from '@/shared/lib/next-page-message';
 import { useRedirectIfSignedIn } from './use-redirect-if-signed-in';
 
 /** Log in with email or mobile in one field (S-AUTH-02, 05, 06). */
@@ -28,7 +29,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
   const { signIn } = useAuth();
   const errorMessage = useErrorMessage();
   const [formError, setFormError] = useState<string | null>(null);
-  useRedirectIfSignedIn(returnTo);
+  const leaving = useRedirectIfSignedIn(returnTo);
 
   const schema = z.object({
     identifier: z.string().trim().refine(isIdentifier, t('validation.identifier')),
@@ -47,9 +48,10 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
     setFormError(null);
     try {
       const auth = await authApi.login(values);
-      signIn(auth);
       const name = firstName(auth.user);
-      if (name) toast.success(t('welcome', { name }));
+      if (name) leaveMessage({ kind: 'success', text: t('welcome', { name }) });
+      writeSessionHint(true);
+      signIn(auth);
     } catch (error) {
       setFormError(errorMessage(error));
       if (error instanceof ApiError && error.code === 'AUTH_INVALID_CREDENTIALS') {
@@ -120,7 +122,13 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
             {t('login.forgot')}
           </Link>
         </div>
-        <Button type="submit" variant="highlight" size="lg" fullWidth loading={isSubmitting}>
+        <Button
+          type="submit"
+          variant="highlight"
+          size="lg"
+          fullWidth
+          loading={isSubmitting || leaving}
+        >
           {t('login.submit')}
         </Button>
       </form>

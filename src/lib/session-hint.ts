@@ -9,3 +9,14 @@ export const SESSION_HINT_MAX_AGE = 60 * 60 * 24 * 30;
 
 /** Where a student's Home really is; students see it at `/` (see proxy.ts). */
 export const STUDENT_HOME = '/home';
+
+/** What the hint cookie says now (browser only). */
+export function readSessionHint(): boolean {
+  return document.cookie.split('; ').includes(`${SESSION_HINT_COOKIE}=1`);
+}
+
+export function writeSessionHint(signedIn: boolean): void {
+  document.cookie = signedIn
+    ? `${SESSION_HINT_COOKIE}=1; Path=/; Max-Age=${String(SESSION_HINT_MAX_AGE)}; SameSite=Lax`
+    : `${SESSION_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+}
