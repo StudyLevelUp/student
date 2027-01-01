@@ -4,5 +4,5 @@
  * (see SessionHint): Home uses it to choose between the landing page and the
  * student's own Home. It grants nothing; every API call still needs a token.
  */
-export const SESSION_HINT_COOKIE = 'sisu_signed_in';
+export const SESSION_HINT_COOKIE = 'elearner_signed_in';
 export const SESSION_HINT_MAX_AGE = 60 * 60 * 24 * 30;

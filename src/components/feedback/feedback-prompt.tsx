@@ -13,8 +13,8 @@ import { useState, useSyncExternalStore } from 'react';
  * browser. "Sent" retires the prompt for good; "later" rests it for a while,
  * so it asks again at most every few weeks and never mid-lesson.
  */
-const KEY = 'sisu.feedbackPrompt';
-const CHANGE = 'sisu:feedback-prompt';
+const KEY = 'elearner.feedbackPrompt';
+const CHANGE = 'elearner:feedback-prompt';
 const REST_MS = 21 * 24 * 60 * 60 * 1000;
 
 interface Answer {

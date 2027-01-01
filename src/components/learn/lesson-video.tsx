@@ -13,7 +13,7 @@ import { useLessonsApi } from '@/api/lessons';
 import { PlayerControls } from './player-controls';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
-const SPEED_KEY = 'sisu.playbackRate';
+const SPEED_KEY = 'elearner.playbackRate';
 /** Renewals in a row before giving up (a real outage, not an expired URL). */
 const MAX_RENEWALS = 3;
 
