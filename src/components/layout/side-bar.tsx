@@ -48,8 +48,10 @@ const ITEMS: Item[] = [
   { href: '/profile', label: 'profile', icon: UserRound, match: /^\/profile(\/|$)/ },
 ];
 
+// One measure for the side menus of the three apps: rows 40 px, icons at 28 px, words at 58 px,
+// numbers and arrows end at 220 px. The logo and the account row follow the same lines.
 const row =
-  'relative flex min-h-11 w-full items-center gap-3 overflow-hidden rounded-inner px-3 text-left text-sm transition-colors';
+  'relative flex min-h-10 w-full items-center gap-3 overflow-hidden rounded-inner px-3 text-left text-sm transition-colors';
 const rowIdle = 'text-text-muted hover:bg-surface-muted hover:text-text';
 
 /** The other language, and feedback: one press each, above the account row. */
@@ -104,7 +106,7 @@ export function SideBar() {
           aria-label={brand.apps.student}
           className="inline-flex min-h-11 items-center rounded-control"
         >
-          <Logo name={brand.name} />
+          <Logo name={brand.name} className="h-5" />
         </Link>
       </div>
       <nav aria-label={t('main')} className="flex-1">
@@ -136,7 +138,7 @@ export function SideBar() {
         </ul>
       </nav>
       {status === 'authenticated' ? <SideActions /> : null}
-      <div className="mt-2 min-h-[3.8125rem] border-t border-border pt-2">
+      <div className="mt-2 min-h-[3.3125rem] border-t border-border pt-2">
         {status === 'authenticated' ? <AccountMenu variant="side" /> : null}
       </div>
     </aside>
