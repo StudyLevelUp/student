@@ -475,7 +475,7 @@
     "dangerText": "Your profile, progress, quiz results and reviews are removed for good.",
     "deleteAccount": "Delete my account",
     "deleteTitle": "Delete your account?",
-    "deleteText": "Enter your password and type DELETE to confirm.",
+    "deleteText": "You also lose your courses, including the ones you paid for. Enter your password and type DELETE to confirm.",
     "deletePassword": "Password",
     "deleteConfirmLabel": "Type DELETE",
     "deleteConfirmInvalid": "Type DELETE in capital letters.",
@@ -589,7 +589,7 @@
         },
         "keep": {
           "title": "How long we keep it",
-          "text": "We keep your details while you have an account. You can delete your account in Profile. This removes your profile, photo, progress, notes and reviews. Feedback and problem reports stay, without your name.\nIf you have ordered a course, please email us to close your account, because we need to keep a record of payments."
+          "text": "We keep your details while you have an account. You can delete your account in Profile. This removes your profile, photo, progress, notes and reviews. Feedback and problem reports stay, without your name.\nIf you have paid for a course, we keep a record of the order (the course, amount and date), because we need it for our accounts. It no longer has your name, phone number or email."
         },
         "choices": {
           "title": "Your choices",
