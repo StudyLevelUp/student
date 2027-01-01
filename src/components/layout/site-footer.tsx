@@ -65,7 +65,7 @@ export async function SiteFooter() {
       <div className="max-w-page mx-auto flex w-full flex-col gap-8 px-4 pt-12 pb-6 md:px-8">
         <div className="grid grid-cols-2 gap-8 lg:grid-cols-4">
           <div className="col-span-2 flex flex-col gap-3 lg:col-span-1">
-            <Logo name={brand.name} />
+            <Logo name={brand.name} className="self-start" />
             <p className="max-w-[34ch] text-text-muted">{t('landing.footer.about')}</p>
           </div>
           <LinkColumn
