@@ -10,8 +10,6 @@ export { createApiClient, unwrap, type ApiClient } from './http-client';
 export { ApiError, NetworkError, isApiError, type ErrorBody } from './errors';
 export { fileUpload, formUpload } from './multipart';
 export {
-  isNumericId,
-  notRetried,
   toId,
   type JsonBody,
   type JsonResponse,

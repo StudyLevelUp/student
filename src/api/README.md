@@ -14,7 +14,7 @@ src/api/
 │   ├── api-context.ts        useApi(), useAuth()
 │   ├── api-provider.tsx      <ApiProvider>: client + session + TanStack Query
 │   ├── multipart.ts          fileUpload() / formUpload() for multipart endpoints
-│   ├── request.ts            toId(), isNumericId(), notRetried, QueryParams/JsonBody/... helpers
+│   ├── request.ts            toId(), QueryParams/JsonBody/... helpers
 │   └── common.dto.ts         DTOs shared by several areas (ReorderDto, PageMetaDto, ...)
 ├── <area>/               one folder per group of endpoints
 │   ├── <area>.dto.ts         request/response DTOs of the area

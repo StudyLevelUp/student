@@ -5,11 +5,9 @@ self-contained Next.js project. Students browse and preview courses, enrol,
 watch lessons, take quizzes, follow their progress, review courses and send
 feedback.
 
-It was moved out of `FE/apps/student` in the web monorepo the same way as the
-[Tutor App](https://github.com/StudyLevelUp/tutor): the shared packages it used
-(`@sisu/api-client`, `@sisu/ui`, `@sisu/app-shared`, `@sisu/config`,
-`@sisu/i18n`) now live in `src/`, and every API call lives in
-[`src/api`](src/api/README.md).
+The [Tutor App](https://github.com/StudyLevelUp/tutor) and the Admin App are
+separate repositories with the same design system in `src/ui`. Every API call
+lives in [`src/api`](src/api/README.md).
 
 ## Quick start
 
@@ -87,7 +85,7 @@ Sign-in uses an `httpOnly` refresh cookie set by the API. A `*.vercel.app`
 app and an API on another domain are different sites, so browsers do not send
 that cookie between them and students are signed out when they reload. For a
 real launch, serve the app and the API under one domain (for example
-`sisu.lk` and `api.sisu.lk`) with `COOKIE_SECURE=true` and
+`elearner.lk` and `api.elearner.lk`) with `COOKIE_SECURE=true` and
 `COOKIE_SAMESITE=lax` on the API.
 
 > On Windows, run Vitest from the drive path as Windows reports it (`F:\...`,

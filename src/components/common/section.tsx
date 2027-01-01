@@ -29,36 +29,6 @@ export function SectionHeading({
   );
 }
 
-/** A part of an editor: title and hint at the left, its button at the right. */
-export function EditorSection({
-  id,
-  title,
-  description,
-  actions,
-  children,
-}: {
-  id: string;
-  title: ReactNode;
-  description?: ReactNode;
-  actions?: ReactNode;
-  children?: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 basis-60 flex-col gap-0.5">
-          <h2 id={id} className="scroll-mt-24 text-[1.0625rem] leading-snug font-semibold">
-            {title}
-          </h2>
-          {description ? <div className="text-sm text-text-muted">{description}</div> : null}
-        </div>
-        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** A titled part of a page. */
 export function Section({
   id,
@@ -148,58 +118,6 @@ export function ActionBanner({
   );
 }
 
-/** Joined boxes for a few key numbers: two by two on phones, one row on desktop. */
-export function StatBoxes({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <dl
-      className={cn(
-        // 1px gaps over the line colour draw the dividers, whatever the wrapping.
-        'grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none [&>*]:bg-surface',
-        className,
-      )}
-    >
-      {children}
-    </dl>
-  );
-}
-
-export function StatBox({
-  label,
-  value,
-  note,
-}: {
-  label: ReactNode;
-  value: ReactNode;
-  note?: ReactNode;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1 px-4 py-4 md:px-5">
-      <dt className="text-[0.8125rem] text-text-muted">{label}</dt>
-      <dd className="flex flex-col gap-1">
-        <span
-          className="text-xl leading-tight font-semibold tracking-tight break-words md:text-[1.375rem]"
-          data-numeric
-        >
-          {value}
-        </span>
-        {note ? <span className="text-[0.8125rem] text-text-muted">{note}</span> : null}
-      </dd>
-    </div>
-  );
-}
-
-/** Save button and "unsaved changes" at the end of a long form; stays in view. */
-export function SaveBar({ status, children }: { status: ReactNode; children: ReactNode }) {
-  return (
-    <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-3 md:px-5">
-      <p role="status" className="text-sm text-text-muted">
-        {status}
-      </p>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </div>
-  );
-}
-
 const DOTS = {
   neutral: 'bg-text-muted',
   ink: 'bg-text',
@@ -225,7 +143,3 @@ export function StatusDot({
     </span>
   );
 }
-
-/** Head row of a data table. */
-export const TABLE_HEAD =
-  'border-b border-border bg-surface-muted text-[0.8125rem] text-text-muted [&_th]:font-normal';

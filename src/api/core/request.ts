@@ -1,19 +1,8 @@
-import { ApiError } from './errors';
 import type { paths } from './generated/schema';
 
 /** IDs are strings in every DTO but integers in the API's paths. */
 export function toId(id: string | number): number {
   return Number(id);
-}
-
-/** True for an ID that can be sent to the API (route params may be anything). */
-export function isNumericId(id: string | null | undefined): id is string {
-  return typeof id === 'string' && /^\d+$/.test(id);
-}
-
-/** Query retry rule for lookups by ID: a 4xx answer (e.g. 404) is final, network trouble is retried. */
-export function notRetried(failureCount: number, error: Error): boolean {
-  return !(error instanceof ApiError) && failureCount < 2;
 }
 
 type Method = 'get' | 'put' | 'post' | 'patch' | 'delete';

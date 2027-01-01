@@ -1,6 +1,5 @@
 import type { CourseCardDto } from '@/api/catalog';
 import { Link } from '@/i18n/navigation';
-import { Skeleton } from '@/ui/components/skeleton';
 import { cn } from '@/ui/lib/utils';
 import { Star } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -87,19 +86,6 @@ export function CourseCard({
         <CardPrice courseId={course.id} />
       </div>
     </article>
-  );
-}
-
-export function CourseCardSkeleton() {
-  return (
-    <div className="overflow-hidden rounded-card border border-border bg-surface">
-      <Skeleton className="aspect-video rounded-none" />
-      <div className="flex flex-col gap-3 p-4">
-        <Skeleton className="h-6 w-full" />
-        <Skeleton className="h-4 w-1/2" />
-        <Skeleton className="h-4 w-2/3" />
-      </div>
-    </div>
   );
 }
 
