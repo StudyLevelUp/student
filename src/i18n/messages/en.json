@@ -381,7 +381,7 @@
       "submit": "Create account",
       "haveAccount": "Already have an account?",
       "logIn": "Log in",
-      "privacyNote": "By creating an account you agree to our <terms>Terms</terms> and <privacy>Privacy policy</privacy>. We never share your details."
+      "privacyNote": "By creating an account you agree to our <terms>Terms</terms> and <privacy>Privacy policy</privacy>. We never sell your details."
     },
     "forgot": {
       "metaTitle": "Forgot password",
@@ -539,18 +539,109 @@
     "stay": "Stay in the course"
   },
   "pages": {
-    "placeholder": "Placeholder: the final text is coming before launch.",
+    "updated": "Last updated: 1 January 2027",
     "about": {
       "title": "About {app}",
-      "text": "{app} helps A/L students in Sri Lanka learn with clear video lessons, past-paper questions and quizzes from experienced teachers."
+      "lead": "{app} helps A/L students in Sri Lanka learn with clear video lessons, past-paper questions and quizzes from experienced teachers.",
+      "browse": "Browse courses",
+      "sections": {
+        "learn": {
+          "title": "How you learn here",
+          "text": "- Watch clear video lessons, in the order of the syllabus.\n- Answer past-paper questions beside the video, and see why an answer is right.\n- Take a quiz, then see which topics to revise.\n- Stop any time, and carry on from the same place on your phone or computer."
+        },
+        "teachers": {
+          "title": "Our teachers",
+          "text": "Every teacher is approved by our team before their courses appear. We check their qualifications, and you can read about them on the teacher's own page."
+        },
+        "language": {
+          "title": "Sinhala and English",
+          "text": "You can choose courses in the medium you study in. The website itself works in both Sinhala and English."
+        },
+        "price": {
+          "title": "Free and paid courses",
+          "text": "Some courses are free. Others have a price, which you see before you join. You pay once, not every month. Some have a free lesson, so you can see how the teacher explains first."
+        },
+        "contact": {
+          "title": "Talk to us",
+          "text": "{app} is new, and your ideas help us make it better. Email us at {email}."
+        }
+      }
     },
     "privacy": {
       "title": "Privacy policy",
-      "text": "This page will explain what we collect, why, and how we protect it. Many of our students are under 18, so we collect as little as possible."
+      "lead": "What we keep about you, why we need it, and what you can do about it. Many of our students are under 18, so we ask for as little as we can.",
+      "sections": {
+        "collect": {
+          "title": "What we collect",
+          "text": "- Your account: your name, your email or mobile number, and your password. The password is stored in a form nobody can read, including us.\n- Your study details: stream, medium and exam year. Your district, school and photo are kept only if you add them.\n- Your learning: the courses you join, the lessons you open, where you stopped in a video, your quiz answers, notes and reviews.\n- Your orders: the course, the price and whether it is paid. We do not ask for card details on this website.\n- Your messages: feedback and problem reports you send us.\n- Your sign-ins: the internet address (IP) and browser of each device, to keep your account safe."
+        },
+        "use": {
+          "title": "Why we use it",
+          "text": "- To open your courses and carry on from where you stopped.\n- To show your progress and the topics to revise.\n- To handle your orders and answer your messages.\n- To keep accounts safe, fix problems and make lessons better."
+        },
+        "see": {
+          "title": "Who can see it",
+          "text": "- Everyone: your course reviews, with your first name and the first letter of your last name, like \"Kasun P.\"\n- Teachers: results for their course as a whole, and reviews. They do not see your full name, email or mobile number, or who sent a problem report.\n- Our team: your account and orders, when needed to help you or keep the website safe.\n- Companies that run our servers, file storage and videos: only what they need to run the website. Some of their computers are outside Sri Lanka.\nWe never sell your details."
+        },
+        "cookies": {
+          "title": "Cookies",
+          "text": "We use a few small files in your browser to keep you signed in and to remember choices such as your language and video speed. We do not show ads or use advertising cookies."
+        },
+        "keep": {
+          "title": "How long we keep it",
+          "text": "We keep your details while you have an account. You can delete your account in Profile. This removes your profile, photo, progress, notes and reviews. Feedback and problem reports stay, without your name.\nIf you have ordered a course, please email us to close your account, because we need to keep a record of payments."
+        },
+        "choices": {
+          "title": "Your choices",
+          "text": "You can see and change your details in Profile at any time. You can also email us to ask for a copy of your details, or to have them corrected or removed."
+        },
+        "young": {
+          "title": "If you are under 18",
+          "text": "Please read this page with a parent or guardian. They can email us with any question about your account."
+        },
+        "contact": {
+          "title": "Changes and questions",
+          "text": "If we change this page, we also change the date at the top. For any question about your details, email {email}."
+        }
+      }
     },
     "terms": {
       "title": "Terms of use",
-      "text": "This page will set out the rules for using {app} during the pilot."
+      "lead": "The rules for using {app}. When you create an account, you agree to them.",
+      "sections": {
+        "account": {
+          "title": "Your account",
+          "text": "- Use your own name, and an email or mobile number that is yours.\n- Keep your password to yourself. One account is for one person.\n- If you are under 18, ask a parent or guardian before you create an account or buy a course."
+        },
+        "courses": {
+          "title": "Joining a course",
+          "text": "A free course opens at once. A paid course opens when we have recorded your payment. You pay once for a course, not every month."
+        },
+        "orders": {
+          "title": "Orders and payment",
+          "text": "- You see the full price before you place an order.\n- Each order shows the time to pay by. If it is not paid by then, it closes and you can order again.\n- You can cancel an order at no cost before you pay."
+        },
+        "refunds": {
+          "title": "Refunds",
+          "text": "If you paid by mistake, or a course you paid for does not open or play, email us at {email} with your order number. We look at each request and reply by email. When we return the full payment, the course closes for you."
+        },
+        "content": {
+          "title": "Lessons and materials",
+          "text": "The videos, questions and documents belong to the teachers or their owners. They are for your own study. Do not record, copy, share or sell them, or let others use your account to watch them."
+        },
+        "conduct": {
+          "title": "Be fair to others",
+          "text": "- Write honest reviews, without insults or anyone's private details.\n- Do not try to enter other people's accounts or harm the website.\nWe may hide a review, or close an account, that breaks these rules."
+        },
+        "results": {
+          "title": "What we cannot promise",
+          "text": "We cannot promise an exam result. Lessons are made with care, but mistakes can happen: use \"Report a problem\" in the lesson to tell us. The website may sometimes stop for a short time, for example during updates."
+        },
+        "contact": {
+          "title": "Changes and questions",
+          "text": "If we change these rules, we also change the date at the top. The laws of Sri Lanka apply to them. For any question, email {email}."
+        }
+      }
     }
   },
   "notFound": {
