@@ -5,7 +5,6 @@ import { useAuth, useAuthApi } from '@/api/auth';
 import { ApiError } from '@/api/core';
 import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
-import { Button } from '@/ui/components/button';
 import { Checkbox, Input } from '@/ui/components/form-controls';
 import { PasswordInput } from '@/ui/components/password-input';
 import { useTranslations } from 'next-intl';
@@ -20,6 +19,7 @@ import { AuthShell } from '@/shared/components/auth-shell';
 import { writeSessionHint } from '@/lib/session-hint';
 import { leaveMessage } from '@/shared/lib/next-page-message';
 import { useRedirectIfSignedIn } from './use-redirect-if-signed-in';
+import { SubmitButton } from '@/shared/components/submit-button';
 
 /** Log in with email or mobile in one field (S-AUTH-02, 05, 06). */
 export function LoginForm({ returnTo }: { returnTo: string }) {
@@ -85,7 +85,12 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           {t('login.enrolNotice')}
         </p>
       ) : null}
-      <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
+      <form
+        method="post"
+        noValidate
+        onSubmit={(event) => void onSubmit(event)}
+        className="flex flex-col gap-4"
+      >
         <FormAlert message={formError} />
         <FormField id="identifier" label={t('login.identifier')} error={errors.identifier?.message}>
           {(field) => (
@@ -122,15 +127,9 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
             {t('login.forgot')}
           </Link>
         </div>
-        <Button
-          type="submit"
-          variant="highlight"
-          size="lg"
-          fullWidth
-          loading={isSubmitting || leaving}
-        >
+        <SubmitButton variant="highlight" size="lg" fullWidth loading={isSubmitting || leaving}>
           {t('login.submit')}
-        </Button>
+        </SubmitButton>
       </form>
     </AuthShell>
   );

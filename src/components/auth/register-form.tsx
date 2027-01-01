@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth, useAuthApi } from '@/api/auth';
 import { ApiError } from '@/api/core';
 import { Link } from '@/i18n/navigation';
-import { Button } from '@/ui/components/button';
 import { Input, Select } from '@/ui/components/form-controls';
 import { PasswordInput } from '@/ui/components/password-input';
 import { cn } from '@/ui/lib/utils';
@@ -23,6 +22,7 @@ import { writeSessionHint } from '@/lib/session-hint';
 import { leaveMessage } from '@/shared/lib/next-page-message';
 import { useRedirectIfSignedIn } from './use-redirect-if-signed-in';
 import { useDistricts, useSchools } from '@/api/catalog';
+import { SubmitButton } from '@/shared/components/submit-button';
 
 type Method = 'email' | 'mobile';
 
@@ -161,7 +161,12 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
         </>
       }
     >
-      <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
+      <form
+        method="post"
+        noValidate
+        onSubmit={(event) => void onSubmit(event)}
+        className="flex flex-col gap-4"
+      >
         <FormAlert message={formError} />
         <FormField id="fullName" label={t('register.fullName')} error={errors.fullName?.message}>
           {(field) => <Input {...field} {...form.register('fullName')} autoComplete="name" />}
@@ -303,15 +308,9 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
           ) : null}
         </div>
 
-        <Button
-          type="submit"
-          variant="highlight"
-          size="lg"
-          fullWidth
-          loading={isSubmitting || leaving}
-        >
+        <SubmitButton variant="highlight" size="lg" fullWidth loading={isSubmitting || leaving}>
           {t('register.submit')}
-        </Button>
+        </SubmitButton>
         <p className="text-sm text-text-muted">
           {t.rich('register.privacyNote', {
             terms: (chunks) => (
