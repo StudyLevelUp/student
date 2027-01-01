@@ -104,7 +104,7 @@ export function SideBar() {
           aria-label={brand.apps.student}
           className="inline-flex min-h-11 items-center rounded-control"
         >
-          <Logo name={brand.name} className="[&>span]:text-lg [&>svg]:size-8" />
+          <Logo name={brand.name} />
         </Link>
       </div>
       <nav aria-label={t('main')} className="flex-1">

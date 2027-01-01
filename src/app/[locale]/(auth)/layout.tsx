@@ -16,7 +16,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             className="inline-flex min-h-11 items-center"
             aria-label={brand.apps.student}
           >
-            <Logo name={brand.name} className="[&>span]:not-sr-only [&>svg]:size-8" />
+            <Logo name={brand.name} />
           </Link>
         </header>
         <main id="main" className="flex flex-1">

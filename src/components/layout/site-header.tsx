@@ -1,6 +1,6 @@
 import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
-import { Logo } from '@/ui/components/logo';
+import { Logo, LogoIcon } from '@/ui/components/logo';
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Suspense } from 'react';
@@ -23,7 +23,12 @@ export function SiteHeader() {
           className="inline-flex shrink-0 items-center rounded-control"
           aria-label={brand.apps.student}
         >
-          <Logo name={brand.name} className="[&>span]:text-lg [&>svg]:size-[1.875rem]" />
+          {/* Smaller for visitors: their row also holds the language and Register buttons. */}
+          <LogoIcon name={brand.name} className="min-[380px]:hidden" />
+          <Logo
+            name={brand.name}
+            className="max-lg:signed-in:h-6 h-4.5 max-[379px]:hidden sm:h-5 lg:h-7"
+          />
         </Link>
         <HeaderNavLinks />
         <div className="ml-auto hidden min-w-0 flex-1 justify-end md:flex">

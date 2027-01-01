@@ -65,7 +65,7 @@ export async function StudentReviews({ courses }: { courses: readonly CourseCard
         </h2>
         <p className="mt-1 text-ui text-text-muted">{t('text')}</p>
       </div>
-      <ul className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
         {reviews.map((review) => (
           <li key={review.id}>
             <figure className="m-0 flex h-full flex-col gap-4 rounded-card border border-border bg-surface p-5">

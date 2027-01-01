@@ -35,13 +35,14 @@ export async function generateMetadata({
     title: course.title,
     description,
     alternates: { canonical: getPathname({ href: routes.course(course.slug), locale }) },
-    // Thumbnails are short-lived signed URLs, so they are not used as share images.
+    // Thumbnails are short-lived signed URLs, so the logo picture is the share image.
     openGraph: {
       type: 'website',
       title: course.title,
       description,
       siteName: brand.name,
       url: `${env.NEXT_PUBLIC_APP_URL}${getPathname({ href: routes.course(course.slug), locale })}`,
+      images: '/opengraph-image.png',
     },
   };
 }
