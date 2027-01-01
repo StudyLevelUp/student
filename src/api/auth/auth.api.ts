@@ -9,17 +9,35 @@ import type {
   ChangePasswordDto,
   DeleteAccountDto,
   ForgotPasswordDto,
+  GoogleSignInDto,
+  ResendSignupCodeDto,
+  SignupStartedDto,
   StudentLoginDto,
   StudentRegisterDto,
+  VerifySignupDto,
 } from './auth.dto';
 import type { LogoutApp, ResetPasswordInput } from './auth.types';
 
 /** Registration, sign-in, passwords and the account (/api/v1/auth/*). */
 export function createAuthApi(api: ApiClient) {
   return {
-    /** S-AUTH-01: a new student account; signs the student in. */
-    async register(body: StudentRegisterDto): Promise<AuthResponseDto> {
+    /** S-AUTH-01, step 1: emails a 6-digit code; there is no account yet. */
+    async register(body: StudentRegisterDto): Promise<SignupStartedDto> {
       return unwrap(await api.POST('/api/v1/auth/student/register', { body }));
+    },
+
+    async resendSignupCode(body: ResendSignupCodeDto): Promise<SignupStartedDto> {
+      return unwrap(await api.POST('/api/v1/auth/student/register/resend', { body }));
+    },
+
+    /** S-AUTH-01, step 2: the right code makes the account and signs the student in. */
+    async verifySignup(body: VerifySignupDto): Promise<AuthResponseDto> {
+      return unwrap(await api.POST('/api/v1/auth/student/register/verify', { body }));
+    },
+
+    /** Signs in with Google's ID token; the first time, this makes the account. */
+    async signInWithGoogle(body: GoogleSignInDto): Promise<AuthResponseDto> {
+      return unwrap(await api.POST('/api/v1/auth/student/google', { body }));
     },
 
     /** S-AUTH-02: mobile number or email, and password. */

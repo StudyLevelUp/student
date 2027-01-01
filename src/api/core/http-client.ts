@@ -13,6 +13,9 @@ export type ApiClient = Client<paths>;
 const NO_REFRESH_PATHS = [
   '/auth/student/login',
   '/auth/student/register',
+  '/auth/student/register/resend',
+  '/auth/student/register/verify',
+  '/auth/student/google',
   '/auth/tutor/login',
   '/auth/tutor/accept-invite',
   '/auth/refresh',

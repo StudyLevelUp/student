@@ -84,7 +84,7 @@
       "AUTH_RESET_TOKEN_INVALID": "This reset link has expired or was already used. Please request a new one.",
       "AUTH_RESET_CODE_INVALID": "This code is not correct or has expired.",
       "AUTH_INVITE_INVALID": "This invitation has expired or was already used. Please ask the team for a new one.",
-      "ACCOUNT_ALREADY_EXISTS": "An account with this email or mobile number already exists. Try logging in.",
+      "ACCOUNT_ALREADY_EXISTS": "An account with this email already exists. Try logging in.",
       "WRONG_APP": "This account can't be used here.",
       "ENROLMENT_ALREADY_EXISTS": "You are already enrolled in this course.",
       "COURSE_NOT_ENROLLABLE": "This course is not open for enrolment right now.",
@@ -123,7 +123,12 @@
       "PROMO_CODE_EXHAUSTED": "That promo code has been used up or has expired.",
       "PROMO_CODE_NOT_APPLICABLE": "That promo code can't be used for this course.",
       "ORDER_NOT_PAYABLE": "This order can no longer be paid.",
-      "ORDER_NOT_CANCELLABLE": "This order can no longer be cancelled."
+      "ORDER_NOT_CANCELLABLE": "This order can no longer be cancelled.",
+      "AUTH_VERIFICATION_CODE_INVALID": "This code is not correct or has expired. Try again, or ask for a new code.",
+      "AUTH_SIGNUP_EXPIRED": "This sign-up has expired. Please fill in your details again.",
+      "AUTH_GOOGLE_FAILED": "We couldn't sign you in with Google. Please try again.",
+      "AUTH_GOOGLE_NOT_STUDENT": "This email belongs to a teacher or team account. Please use another Google account.",
+      "EMAIL_NOT_SENT": "We couldn't send the email. Please try again shortly."
     }
   },
   "footer": {
@@ -364,11 +369,7 @@
       "title": "Create a free account",
       "subtitle": "It takes less than a minute.",
       "fullName": "Full name",
-      "contactMethod": "Sign up with",
-      "useEmail": "Email",
-      "useMobile": "Mobile number",
       "email": "Email address",
-      "mobile": "Mobile number",
       "password": "Password",
       "optionalTitle": "More about you (optional)",
       "optionalHint": "Helps us suggest the right courses. You can add this later.",
@@ -412,7 +413,6 @@
       "required": "This field is required.",
       "name": "Enter your full name.",
       "email": "Enter a valid email address.",
-      "mobile": "Enter a Sri Lankan mobile number, for example 0771234567.",
       "identifier": "Enter your email address or mobile number.",
       "password": "Use at least 8 characters, with a letter and a number.",
       "passwordMismatch": "The passwords don't match.",
@@ -428,6 +428,20 @@
     },
     "panel": {
       "label": "Why students choose eLearner"
+    },
+    "google": {
+      "or": "or with your email"
+    },
+    "verify": {
+      "title": "Check your email",
+      "subtitle": "We sent a 6-digit code to {email}. It works for 10 minutes.",
+      "code": "6-digit code",
+      "spam": "Can't find it? Look in your spam folder too.",
+      "submit": "Confirm and continue",
+      "resend": "Send a new code",
+      "resendIn": "New code in {seconds}s",
+      "resent": "We sent a new code.",
+      "changeEmail": "Use another email"
     }
   },
   "account": {
@@ -493,7 +507,11 @@
     "logOutRowText": "Log out on this device",
     "navLanguage": "Language",
     "dangerHint": "This can't be undone.",
-    "changePasswordHint": "Your other devices will be logged out."
+    "changePasswordHint": "Your other devices will be logged out.",
+    "passwordRowGoogle": "You log in with Google. Set a password to log in without it too.",
+    "setPassword": "Set a password",
+    "passwordLinkSent": "We sent a link to {email}. Open it to set your password.",
+    "deleteTextNoPassword": "You also lose your courses, including the ones you paid for. Type DELETE to confirm."
   },
   "myCourses": {
     "metaTitle": "My courses",
@@ -573,7 +591,7 @@
       "sections": {
         "collect": {
           "title": "What we collect",
-          "text": "- Your account: your name, your email or mobile number, and your password. The password is stored in a form nobody can read, including us.\n- Your study details: stream, medium and exam year. Your district, school and photo are kept only if you add them.\n- Your learning: the courses you join, the lessons you open, where you stopped in a video, your quiz answers, notes and reviews.\n- Your orders: the course, the price and whether it is paid. We do not ask for card details on this website.\n- Your messages: feedback and problem reports you send us.\n- Your sign-ins: the internet address (IP) and browser of each device, to keep your account safe."
+          "text": "- Your account: your name, your email and your password. Some older accounts have a mobile number instead of an email. The password is stored in a form nobody can read, including us.\n- If you continue with Google: Google gives us your name and email. We never see your Google password.\n- Your study details: stream, medium and exam year. Your district, school and photo are kept only if you add them.\n- Your learning: the courses you join, the lessons you open, where you stopped in a video, your quiz answers, notes and reviews.\n- Your orders: the course, the price and whether it is paid. We do not ask for card details on this website.\n- Your messages: feedback and problem reports you send us.\n- Your sign-ins: the internet address (IP) and browser of each device, to keep your account safe."
         },
         "use": {
           "title": "Why we use it",
@@ -581,11 +599,11 @@
         },
         "see": {
           "title": "Who can see it",
-          "text": "- Everyone: your course reviews, with your first name and the first letter of your last name, like \"Kasun P.\"\n- Teachers: results for their course as a whole, and reviews. They do not see your full name, email or mobile number, or who sent a problem report.\n- Our team: your account and orders, when needed to help you or keep the website safe.\n- Companies that run our servers, file storage and videos: only what they need to run the website. Some of their computers are outside Sri Lanka.\nWe never sell your details."
+          "text": "- Everyone: your course reviews, with your first name and the first letter of your last name, like \"Kasun P.\"\n- Teachers: results for their course as a whole, and reviews. They do not see your full name, email or mobile number, or who sent a problem report.\n- Our team: your account and orders, when needed to help you or keep the website safe.\n- Companies that run our servers, file storage, videos and emails: only what they need to run the website. Some of their computers are outside Sri Lanka.\nWe never sell your details."
         },
         "cookies": {
           "title": "Cookies",
-          "text": "We use a few small files in your browser to keep you signed in and to remember choices such as your language and video speed. We do not show ads or use advertising cookies."
+          "text": "We use a few small files in your browser to keep you signed in and to remember choices such as your language and video speed. We do not show ads or use advertising cookies. The login and sign-up pages show a button from Google, and Google may use its own cookies for it."
         },
         "keep": {
           "title": "How long we keep it",

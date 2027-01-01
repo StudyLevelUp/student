@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useAuth, useAuthApi } from '@/api/auth';
+import { useAuthApi } from '@/api/auth';
 import { ApiError } from '@/api/core';
 import { brand } from '@/config/brand';
 import { Link } from '@/i18n/navigation';
@@ -13,11 +13,10 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { FormAlert, FormField } from '@/shared/components/form-field';
 import { isIdentifier } from '@/shared/lib/contact';
-import { firstName } from '@/shared/lib/user';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { AuthShell } from '@/shared/components/auth-shell';
-import { writeSessionHint } from '@/lib/session-hint';
-import { leaveMessage } from '@/shared/lib/next-page-message';
+import { GoogleSignIn } from './google-sign-in';
+import { useFinishSignIn } from './use-finish-sign-in';
 import { useRedirectIfSignedIn } from './use-redirect-if-signed-in';
 import { SubmitButton } from '@/shared/components/submit-button';
 
@@ -26,7 +25,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
   const t = useTranslations('auth');
   const tc = useTranslations('common');
   const authApi = useAuthApi();
-  const { signIn } = useAuth();
+  const finishSignIn = useFinishSignIn();
   const errorMessage = useErrorMessage();
   const [formError, setFormError] = useState<string | null>(null);
   const leaving = useRedirectIfSignedIn(returnTo);
@@ -47,11 +46,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
   const onSubmit = form.handleSubmit(async (values) => {
     setFormError(null);
     try {
-      const auth = await authApi.login(values);
-      const name = firstName(auth.user);
-      if (name) leaveMessage({ kind: 'success', text: t('welcome', { name }) });
-      writeSessionHint(true);
-      signIn(auth);
+      finishSignIn(await authApi.login(values));
     } catch (error) {
       setFormError(errorMessage(error));
       if (error instanceof ApiError && error.code === 'AUTH_INVALID_CREDENTIALS') {
@@ -85,6 +80,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           {t('login.enrolNotice')}
         </p>
       ) : null}
+      <GoogleSignIn />
       <form
         method="post"
         noValidate

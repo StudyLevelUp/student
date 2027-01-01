@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useAuth, useAuthApi } from '@/api/auth';
+import { useAuthApi } from '@/api/auth';
 import { ApiError } from '@/api/core';
 import { Link } from '@/i18n/navigation';
 import { Input, Select } from '@/ui/components/form-controls';
@@ -13,18 +13,16 @@ import { useDeferredValue, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { FormAlert, FormField } from '@/shared/components/form-field';
-import { isEmail, meetsPasswordRule, normalizeMobile } from '@/shared/lib/contact';
-import { firstName } from '@/shared/lib/user';
+import { isEmail, meetsPasswordRule } from '@/shared/lib/contact';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { AuthShell } from '@/shared/components/auth-shell';
 import { PasswordChecklist } from '@/shared/components/password-checklist';
-import { writeSessionHint } from '@/lib/session-hint';
-import { leaveMessage } from '@/shared/lib/next-page-message';
+import { rememberSignup, usePendingSignup } from '@/lib/pending-signup';
+import { GoogleSignIn } from './google-sign-in';
 import { useRedirectIfSignedIn } from './use-redirect-if-signed-in';
+import { VerifyEmailForm } from './verify-email-form';
 import { useDistricts, useSchools } from '@/api/catalog';
 import { SubmitButton } from '@/shared/components/submit-button';
-
-type Method = 'email' | 'mobile';
 
 /** A/L years a student can register for: this year and the next three. */
 function alYears(): number[] {
@@ -32,46 +30,52 @@ function alYears(): number[] {
   return [now, now + 1, now + 2, now + 3];
 }
 
-/** Create a student account (S-AUTH-01, 06). Optional details are folded away. */
+/** Create a student account (S-AUTH-01, 06): with Google, or by email and a code. */
 export function RegisterForm({ returnTo }: { returnTo: string }) {
+  const leaving = useRedirectIfSignedIn(returnTo);
+  const pending = usePendingSignup();
+  const [notice, setNotice] = useState<string | null>(null);
+  return pending ? (
+    <VerifyEmailForm signup={pending} leaving={leaving} onExpired={setNotice} />
+  ) : (
+    <DetailsForm returnTo={returnTo} leaving={leaving} notice={notice} />
+  );
+}
+
+/** Step 1. Optional details are folded away. */
+function DetailsForm({
+  returnTo,
+  leaving,
+  notice,
+}: {
+  returnTo: string;
+  leaving: boolean;
+  /** Why the student is back at the first step. */
+  notice: string | null;
+}) {
   const t = useTranslations('auth');
   const tc = useTranslations('common');
   const locale = useLocale();
   const authApi = useAuthApi();
-  const { signIn } = useAuth();
   const errorMessage = useErrorMessage();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(notice);
   const [showOptional, setShowOptional] = useState(false);
-  const leaving = useRedirectIfSignedIn(returnTo);
 
-  const schema = z
-    .object({
-      fullName: z.string().trim().min(2, t('validation.name')).max(120, t('validation.name')),
-      method: z.enum(['email', 'mobile']),
-      email: z.string().trim(),
-      mobile: z.string().trim(),
-      password: z.string().refine(meetsPasswordRule, t('validation.password')),
-      districtId: z.string(),
-      schoolName: z.string().trim().max(200),
-      alYear: z.string(),
-    })
-    .superRefine((values, ctx) => {
-      if (values.method === 'email' && !isEmail(values.email)) {
-        ctx.addIssue({ code: 'custom', path: ['email'], message: t('validation.email') });
-      }
-      if (values.method === 'mobile' && normalizeMobile(values.mobile) === null) {
-        ctx.addIssue({ code: 'custom', path: ['mobile'], message: t('validation.mobile') });
-      }
-    });
+  const schema = z.object({
+    fullName: z.string().trim().min(2, t('validation.name')).max(120, t('validation.name')),
+    email: z.string().trim().refine(isEmail, t('validation.email')),
+    password: z.string().refine(meetsPasswordRule, t('validation.password')),
+    districtId: z.string(),
+    schoolName: z.string().trim().max(200),
+    alYear: z.string(),
+  });
   type Values = z.infer<typeof schema>;
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       fullName: '',
-      method: 'email',
       email: '',
-      mobile: '',
       password: '',
       districtId: '',
       schoolName: '',
@@ -79,7 +83,6 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
     },
   });
   const { errors, isSubmitting } = form.formState;
-  const method = useWatch({ control: form.control, name: 'method' });
   const password = useWatch({ control: form.control, name: 'password' });
   const districtId = Number(useWatch({ control: form.control, name: 'districtId' })) || null;
   const schoolQuery = useDeferredValue(
@@ -93,26 +96,20 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
     setFormError(null);
     const district = Number(values.districtId) || undefined;
     try {
-      const auth = await authApi.register({
+      const started = await authApi.register({
         fullName: values.fullName,
-        ...(values.method === 'email'
-          ? { email: values.email }
-          : { mobile: normalizeMobile(values.mobile) ?? values.mobile }),
+        email: values.email,
         password: values.password,
         ...(district ? { districtId: district } : {}),
         ...(district && values.schoolName ? { schoolName: values.schoolName } : {}),
         ...(values.alYear ? { alYear: Number(values.alYear) } : {}),
         preferredLanguage: locale === 'en' ? 'EN' : 'SI',
-        rememberMe: true,
       });
-      const name = firstName(auth.user);
-      if (name) leaveMessage({ kind: 'success', text: t('welcome', { name }) });
-      writeSessionHint(true);
-      signIn(auth);
+      rememberSignup(started);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'ACCOUNT_ALREADY_EXISTS') {
-        form.setError(values.method, { message: errorMessage(error) });
-        form.setFocus(values.method);
+        form.setError('email', { message: errorMessage(error) });
+        form.setFocus('email');
         return;
       }
       if (error instanceof ApiError && error.code === 'AUTH_WEAK_PASSWORD') {
@@ -125,25 +122,6 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
   });
 
   const loginHref = returnTo === '/' ? '/login' : `/login?returnTo=${encodeURIComponent(returnTo)}`;
-  const methodButton = (value: Method, label: string) => (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={method === value}
-      onClick={() => {
-        form.setValue('method', value);
-        form.clearErrors(['email', 'mobile']);
-      }}
-      className={cn(
-        'min-h-[2.625rem] flex-1 px-3 text-sm font-medium transition-colors focus-visible:-outline-offset-2',
-        method === value
-          ? 'bg-primary text-on-primary focus-visible:outline-on-primary'
-          : 'hover:bg-surface-muted',
-      )}
-    >
-      {label}
-    </button>
-  );
 
   return (
     <AuthShell
@@ -161,6 +139,7 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
         </>
       }
     >
+      <GoogleSignIn />
       <form
         method="post"
         noValidate
@@ -172,46 +151,18 @@ export function RegisterForm({ returnTo }: { returnTo: string }) {
           {(field) => <Input {...field} {...form.register('fullName')} autoComplete="name" />}
         </FormField>
 
-        <div className="flex flex-col gap-1.5">
-          <span id="method-label" className="text-sm font-medium">
-            {t('register.contactMethod')}
-          </span>
-          <div
-            role="radiogroup"
-            aria-labelledby="method-label"
-            className="flex overflow-hidden rounded-control border border-border-strong bg-surface"
-          >
-            {methodButton('email', t('register.useEmail'))}
-            {methodButton('mobile', t('register.useMobile'))}
-          </div>
-        </div>
-
-        {method === 'email' ? (
-          <FormField id="email" label={t('register.email')} error={errors.email?.message}>
-            {(field) => (
-              <Input
-                {...field}
-                {...form.register('email')}
-                type="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-              />
-            )}
-          </FormField>
-        ) : (
-          <FormField id="mobile" label={t('register.mobile')} error={errors.mobile?.message}>
-            {(field) => (
-              <Input
-                {...field}
-                {...form.register('mobile')}
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-              />
-            )}
-          </FormField>
-        )}
+        <FormField id="email" label={t('register.email')} error={errors.email?.message}>
+          {(field) => (
+            <Input
+              {...field}
+              {...form.register('email')}
+              type="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+            />
+          )}
+        </FormField>
 
         <FormField id="password" label={t('register.password')} error={errors.password?.message}>
           {(field) => (

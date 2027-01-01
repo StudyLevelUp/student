@@ -255,8 +255,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Register a student account and sign in [S-AUTH-01, S-AUTH-06] */
+        /** Start a student sign-up; emails a 6-digit code [S-AUTH-01] */
         post: operations["AuthController_registerStudent_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/student/register/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a new sign-up code [S-AUTH-01] */
+        post: operations["AuthController_resendSignupCode_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/student/register/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish the sign-up with the code and sign in [S-AUTH-01, S-AUTH-06] */
+        post: operations["AuthController_verifySignup_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/student/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with Google; creates the student the first time [S-AUTH-01] */
+        post: operations["AuthController_googleSignIn_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3160,15 +3211,10 @@ export interface components {
             fullName: string;
             /**
              * Format: email
-             * @description Email and/or mobile is required
+             * @description A 6-digit code is sent here
              * @example kasun@example.com
              */
-            email?: string;
-            /**
-             * @description Sri Lankan mobile; stored as +947XXXXXXXX
-             * @example 0771234567
-             */
-            mobile?: string;
+            email: string;
             /** @description 8+ characters with a letter and a number */
             password: string;
             /**
@@ -3188,6 +3234,30 @@ export interface components {
              * @enum {string}
              */
             preferredLanguage?: "SI" | "EN";
+        };
+        SignupStartedDto: {
+            /** @description Send back with the code; keep it on this device */
+            signupToken: string;
+            /** @example kasun@example.com */
+            email: string;
+            /**
+             * @description When a new code can be asked for
+             * @example 60
+             */
+            resendAfterSeconds: number;
+        };
+        ResendSignupCodeDto: {
+            /** @description From POST /auth/student/register */
+            signupToken: string;
+        };
+        VerifySignupDto: {
+            /** @description From POST /auth/student/register */
+            signupToken: string;
+            /**
+             * @description 6-digit code sent by email
+             * @example 482913
+             */
+            code: string;
             /**
              * @description Stay logged in on this device (S-AUTH-05)
              * @default false
@@ -3219,6 +3289,8 @@ export interface components {
             email?: string | null;
             /** @description Only ever returned to the account owner */
             phone?: string | null;
+            /** @description False for an account that only signs in with Google */
+            hasPassword: boolean;
             /** Format: date-time */
             createdAt: string;
         };
@@ -3245,6 +3317,18 @@ export interface components {
             /** @description Only for `X-Client-Type: mobile`; browsers get an httpOnly cookie */
             refreshToken?: string;
             user: components["schemas"]["MeResponseDto"];
+        };
+        GoogleSignInDto: {
+            /** @description ID token from Google Identity Services */
+            credential: string;
+            /**
+             * @description New accounts
+             * @default SI
+             * @enum {string}
+             */
+            preferredLanguage?: "SI" | "EN";
+            /** @default false */
+            rememberMe?: boolean;
         };
         StudentLoginDto: {
             /**
@@ -3318,7 +3402,8 @@ export interface components {
             newPassword: string;
         };
         DeleteAccountDto: {
-            password: string;
+            /** @description Required unless the account has no password (Google) */
+            password?: string;
             /**
              * @description Must be exactly DELETE
              * @example DELETE
@@ -5760,8 +5845,12 @@ export type PlaybackDto = components['schemas']['PlaybackDto'];
 export type WebhookRenditionDto = components['schemas']['WebhookRenditionDto'];
 export type VideoWebhookDto = components['schemas']['VideoWebhookDto'];
 export type StudentRegisterDto = components['schemas']['StudentRegisterDto'];
+export type SignupStartedDto = components['schemas']['SignupStartedDto'];
+export type ResendSignupCodeDto = components['schemas']['ResendSignupCodeDto'];
+export type VerifySignupDto = components['schemas']['VerifySignupDto'];
 export type MeResponseDto = components['schemas']['MeResponseDto'];
 export type AuthResponseDto = components['schemas']['AuthResponseDto'];
+export type GoogleSignInDto = components['schemas']['GoogleSignInDto'];
 export type StudentLoginDto = components['schemas']['StudentLoginDto'];
 export type EmailLoginDto = components['schemas']['EmailLoginDto'];
 export type AcceptInviteDto = components['schemas']['AcceptInviteDto'];
@@ -6610,10 +6699,7 @@ export interface operations {
     AuthController_registerStudent_v1: {
         parameters: {
             query?: never;
-            header?: {
-                /** @description Send "mobile" to also receive/send the refresh token in the body */
-                "x-client-type"?: string;
-            };
+            header?: never;
             path?: never;
             cookie?: never;
         };
@@ -6623,12 +6709,12 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthResponseDto"];
+                    "application/json": components["schemas"]["SignupStartedDto"];
                 };
             };
             /** @description VALIDATION_FAILED or AUTH_WEAK_PASSWORD */
@@ -6642,6 +6728,144 @@ export interface operations {
             };
             /** @description ACCOUNT_ALREADY_EXISTS */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description EMAIL_NOT_SENT */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_resendSignupCode_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResendSignupCodeDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupStartedDto"];
+                };
+            };
+            /** @description AUTH_SIGNUP_EXPIRED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_verifySignup_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Send "mobile" to also receive/send the refresh token in the body */
+                "x-client-type"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifySignupDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponseDto"];
+                };
+            };
+            /** @description AUTH_VERIFICATION_CODE_INVALID or AUTH_SIGNUP_EXPIRED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description ACCOUNT_ALREADY_EXISTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_googleSignIn_v1: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Send "mobile" to also receive/send the refresh token in the body */
+                "x-client-type"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleSignInDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponseDto"];
+                };
+            };
+            /** @description AUTH_GOOGLE_FAILED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description AUTH_GOOGLE_NOT_STUDENT or AUTH_ACCOUNT_SUSPENDED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

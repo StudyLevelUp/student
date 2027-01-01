@@ -182,13 +182,14 @@ function DeleteAccountDialog({
   const ta = useTranslations('auth');
   const tc = useTranslations('common');
   const authApi = useAuthApi();
-  const { endSession } = useAuth();
+  const { endSession, user } = useAuth();
   const openPage = useFreshPage();
   const errorMessage = useErrorMessage();
+  const hasPassword = user?.hasPassword ?? true;
   const [formError, setFormError] = useState<string | null>(null);
 
   const schema = z.object({
-    password: z.string().min(1, ta('validation.required')),
+    password: hasPassword ? z.string().min(1, ta('validation.required')) : z.string(),
     confirmation: z.literal('DELETE', { error: t('deleteConfirmInvalid') }),
   });
   type Values = z.input<typeof schema>;
@@ -201,14 +202,17 @@ function DeleteAccountDialog({
   const onSubmit = form.handleSubmit(async ({ password }) => {
     setFormError(null);
     try {
-      await authApi.deleteAccount({ password, confirmation: 'DELETE' });
+      await authApi.deleteAccount({
+        ...(hasPassword ? { password } : {}),
+        confirmation: 'DELETE',
+      });
       markSignedOutOnPurpose();
       writeSessionHint(false);
       endSession();
       leaveMessage({ kind: 'success', text: t('deleted') });
       openPage(afterDeletePath);
     } catch (error) {
-      if (error instanceof ApiError && error.code === 'AUTH_INVALID_CREDENTIALS') {
+      if (error instanceof ApiError && error.code === 'AUTH_CURRENT_PASSWORD_INCORRECT') {
         form.setError('password', { message: errorMessage(error) });
       } else {
         setFormError(errorMessage(error));
@@ -229,7 +233,7 @@ function DeleteAccountDialog({
         <DialogHeader>
           <DialogTitle>{t('deleteTitle')}</DialogTitle>
           <DialogDescription>
-            {t('dangerText')} {t('deleteText')}
+            {t('dangerText')} {hasPassword ? t('deleteText') : t('deleteTextNoPassword')}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -238,21 +242,23 @@ function DeleteAccountDialog({
           className="mt-4 flex flex-col gap-4"
         >
           <FormAlert message={formError} />
-          <FormField
-            id="delete-password"
-            label={t('deletePassword')}
-            error={errors.password?.message}
-          >
-            {(field) => (
-              <PasswordInput
-                {...field}
-                {...form.register('password')}
-                autoComplete="current-password"
-                showLabel={tc('showPassword')}
-                hideLabel={tc('hidePassword')}
-              />
-            )}
-          </FormField>
+          {hasPassword ? (
+            <FormField
+              id="delete-password"
+              label={t('deletePassword')}
+              error={errors.password?.message}
+            >
+              {(field) => (
+                <PasswordInput
+                  {...field}
+                  {...form.register('password')}
+                  autoComplete="current-password"
+                  showLabel={tc('showPassword')}
+                  hideLabel={tc('hidePassword')}
+                />
+              )}
+            </FormField>
+          ) : null}
           <FormField
             id="delete-confirmation"
             label={t('deleteConfirmLabel')}
@@ -306,9 +312,10 @@ export function SecuritySection({
 }) {
   const t = useTranslations('account');
   const authApi = useAuthApi();
-  const { endSession } = useAuth();
+  const { endSession, user } = useAuth();
   const openPage = useFreshPage();
   const errorMessage = useErrorMessage();
+  const [sendingLink, setSendingLink] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [leaving, setLeaving] = useState<'this' | 'all' | null>(null);
@@ -328,6 +335,20 @@ export function SecuritySection({
     }
   };
 
+  /** An account made with Google has no password yet; the link from the email sets one. */
+  const googleOnlyEmail = user?.hasPassword === false ? user.email : null;
+  const sendPasswordLink = async (email: string) => {
+    setSendingLink(true);
+    try {
+      await authApi.forgotPassword({ identifier: email });
+      toast.success(t('passwordLinkSent', { email }));
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setSendingLink(false);
+    }
+  };
+
   const row = (title: string, text: string, action: ReactNode) => (
     <li className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3.5">
       <span className="min-w-0 flex-1 basis-48">
@@ -342,18 +363,30 @@ export function SecuritySection({
     <>
       <FormSection id="security-title" title={t('securityTitle')}>
         <ul className={rowsBox}>
-          {row(
-            t('passwordRow'),
-            t('passwordRowText'),
-            <Button
-              variant="outline"
-              onClick={() => {
-                setPasswordOpen(true);
-              }}
-            >
-              {t('changePassword')}
-            </Button>,
-          )}
+          {googleOnlyEmail
+            ? row(
+                t('passwordRow'),
+                t('passwordRowGoogle'),
+                <Button
+                  variant="outline"
+                  loading={sendingLink}
+                  onClick={() => void sendPasswordLink(googleOnlyEmail)}
+                >
+                  {t('setPassword')}
+                </Button>,
+              )
+            : row(
+                t('passwordRow'),
+                t('passwordRowText'),
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setPasswordOpen(true);
+                  }}
+                >
+                  {t('changePassword')}
+                </Button>,
+              )}
           {row(
             t('logOutAll'),
             t('logOutAllHint'),

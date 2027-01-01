@@ -20,6 +20,11 @@ const publicEnvSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  /** OAuth client id for "Continue with Google" (the API needs the same one); empty = off. */
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: z
+    .string()
+    .optional()
+    .transform((value) => (value?.trim() ? value.trim() : undefined)),
 });
 
 export type PublicEnv = z.output<typeof publicEnvSchema>;

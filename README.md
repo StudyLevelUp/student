@@ -65,12 +65,13 @@ calls as the browser and caches answers for 60 seconds.
 
 ## Environment
 
-| Variable                   | Example                 | Notes                                                      |
-| -------------------------- | ----------------------- | ---------------------------------------------------------- |
-| `NEXT_PUBLIC_API_URL`      | `http://localhost:3000` | The API, without `/api/v1`                                 |
-| `NEXT_PUBLIC_APP_URL`      | `http://localhost:5173` | This app's public URL; must be in the API's `CORS_ORIGINS` |
-| `NEXT_PUBLIC_ENABLE_MOCKS` | `false`                 | Reserved for mock mode                                     |
-| `API_INTERNAL_URL`         | (optional)              | Server-only API address for server rendering               |
+| Variable                       | Example                 | Notes                                                          |
+| ------------------------------ | ----------------------- | -------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`          | `http://localhost:3000` | The API, without `/api/v1`                                     |
+| `NEXT_PUBLIC_APP_URL`          | `http://localhost:5173` | This app's public URL; must be in the API's `CORS_ORIGINS`     |
+| `NEXT_PUBLIC_ENABLE_MOCKS`     | `false`                 | Reserved for mock mode                                         |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | empty                   | OAuth client id for "Continue with Google"; empty turns it off |
+| `API_INTERNAL_URL`             | (optional)              | Server-only API address for server rendering                   |
 
 `NEXT_PUBLIC_*` values are built into the app: change them, then rebuild.
 
