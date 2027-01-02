@@ -1,5 +1,3 @@
-import { cn } from '@/ui/lib/utils';
-
 /** The column of the front page, as wide as every other page (see PageFrame). */
 export const column = 'mx-auto w-full max-w-page px-4 md:px-8';
 
@@ -10,34 +8,6 @@ export const heading =
 /** The smaller title above a row of boxes. */
 export const smallHeading =
   'text-xl leading-snug font-semibold tracking-[-0.02em] md:text-[1.375rem]';
-
-/** A book, a dotted path, and a graduation cap at the end of it. */
-export function PathDrawing({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 360 300" aria-hidden="true" className={cn('block text-text', className)}>
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M14 268H336" />
-        <path d="M52 246C150 240 218 190 246 128" strokeDasharray="4 10" />
-        <path
-          d="M46 224c-7-5-16-6-24-5v38c8-1 17 0 24 5 7-5 16-6 24-5v-38c-8-1-17 0-24 5zM46 224v38"
-          fill="#fff"
-        />
-        <path d="M214 92v32c18 14 50 14 68 0V92" fill="#fff" />
-        <path d="M248 44l84 34-84 34-84-34z" fill="currentColor" />
-        <path d="M320 84v40" />
-        <circle cx="128" cy="232" r="9" fill="#fff" />
-        <circle cx="192" cy="196" r="9" fill="#fff" />
-      </g>
-      <circle cx="320" cy="130" r="7" fill="currentColor" />
-    </svg>
-  );
-}
 
 /** A lesson frame: a 2 kg block pushed to the right. */
 export function LessonFrame({ label }: { label?: string }) {

@@ -1,0 +1,138 @@
+/* The front page drawing builds itself once: the door, the books, the cap, then
+   the student walks up. Only the tassel keeps moving. Every element has its
+   finished look without these rules, so reduced motion shows the whole picture. */
+.leg,
+.tassel {
+  transform-box: fill-box;
+}
+
+.leg {
+  transform-origin: 1px 0;
+}
+
+.front {
+  transform: rotate(15deg);
+}
+
+.back {
+  transform: rotate(-19deg);
+}
+
+.tassel {
+  transform-origin: 12px 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    stroke-dasharray: 1 1;
+    animation: line var(--duration) cubic-bezier(0.5, 0, 0.2, 1) var(--delay) backwards;
+  }
+
+  .inside {
+    animation: appear 0.9s ease-out 0.9s backwards;
+  }
+
+  .book {
+    animation: stack 0.5s cubic-bezier(0.2, 0.8, 0.25, 1) calc(0.7s + var(--step) * 0.1s) backwards;
+  }
+
+  .cap {
+    animation: land 0.75s cubic-bezier(0.3, 0, 0.3, 1) 1.75s backwards;
+  }
+
+  /* --climb names keyframes that hero-drawing.tsx writes from the places of the
+     books. A name written here would be renamed by CSS Modules and not match. */
+  .student {
+    animation:
+      var(--climb) linear 2.5s backwards,
+      appear 0.3s ease-out 2.2s backwards;
+  }
+
+  .front {
+    animation: stride-front var(--stride) ease-in-out 2.5s var(--strides);
+  }
+
+  .back {
+    animation: stride-back var(--stride) ease-in-out 2.5s var(--strides);
+  }
+
+  .tassel {
+    animation: sway 5s ease-in-out 2.5s infinite;
+  }
+}
+
+@keyframes line {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  2% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stack {
+  from {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+  30% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(5px);
+  }
+  82% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes stride-front {
+  from,
+  to {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes stride-back {
+  from,
+  to {
+    transform: rotate(-20deg);
+  }
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes sway {
+  from,
+  to {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(5deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}

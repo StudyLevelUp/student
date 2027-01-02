@@ -77,7 +77,7 @@ export async function Landing() {
   return (
     // data-landing: the closing band sits right on the footer.
     <div data-landing>
-      <LandingHero subjects={withCourses} freeLessonHref={await findFreeLesson(topCourses)} />
+      <LandingHero freeLessonHref={await findFreeLesson(topCourses)} />
       <div className={cn(column, 'flex flex-col gap-18 pt-6 pb-18 md:gap-26 md:pt-14 md:pb-26')}>
         <div className="flex flex-col gap-6 empty:hidden md:gap-12">
           <ExamPicks />
