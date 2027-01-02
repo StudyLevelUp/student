@@ -157,7 +157,8 @@ export function LessonTabs({
 }) {
   const t = useTranslations('player');
   // Yellow is taken by the open lesson and the video, so the tab line is black.
-  const trigger = 'min-h-12 px-3.5 data-[state=active]:border-text';
+  const trigger =
+    'min-h-12 px-3.5 xl:flex-1 xl:justify-center xl:px-1.5 data-[state=active]:border-text';
   const panel = 'px-5 py-5 md:px-8 xl:px-5';
   const showQuestion = lessonShowsQuestion(lesson);
   const fileCount = lesson.attachments.length + (lesson.questionDocument ? 1 : 0);
@@ -165,7 +166,10 @@ export function LessonTabs({
     value > 0 ? <span className="text-xs font-normal text-text-muted">{value}</span> : null;
   return (
     <Tabs value={tab} onValueChange={onTabChange}>
-      <TabsList aria-label={t('tabsLabel')} className="gap-0 px-1.5 md:px-5 xl:px-1.5">
+      <TabsList
+        aria-label={t('tabsLabel')}
+        className="[scrollbar-width:none] gap-0 px-1.5 md:px-5 xl:px-1.5"
+      >
         {showQuestion ? (
           <TabsTrigger value="question" className={trigger}>
             {t('tabQuestion')}
