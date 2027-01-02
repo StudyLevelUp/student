@@ -11,12 +11,13 @@ import { useState } from 'react';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { sectionTitle } from './section-title';
 import { useCatalogApi } from '@/api/catalog';
+import { useDateFormat } from '@/lib/use-date-format';
 
 const PAGE_SIZE = 5;
 
 function ReviewItem({ review }: { review: PublicReviewDto }) {
   const t = useTranslations('course');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   return (
     <li className="flex flex-col gap-2 border-t border-border py-4.5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -27,7 +28,7 @@ function ReviewItem({ review }: { review: PublicReviewDto }) {
           label={t('averageOutOf', { rating: review.rating })}
         />
         <span className="text-text-muted">
-          {format.dateTime(new Date(review.createdAt), {
+          {formatDate(review.createdAt, {
             day: 'numeric',
             month: 'long',
             year: 'numeric',

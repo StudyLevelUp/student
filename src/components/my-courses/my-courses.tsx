@@ -28,7 +28,7 @@ import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BookOpen, Ellipsis, LogOut } from 'lucide-react';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { CourseThumbnail } from '@/shared/components/course-thumbnail';
 import { useDayAgo } from '@/lib/use-day-ago';
 import { PageHeader, rowsBox } from '@/components/common/page';
@@ -45,6 +45,7 @@ import { queryKeys } from '@/api/query-keys';
 import { routes } from '@/lib/routes';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { useEnrolmentsApi } from '@/api/enrolments';
+import { useDateFormat } from '@/lib/use-date-format';
 
 type Tab = 'inProgress' | 'completed' | 'all';
 type Sort = 'recent' | 'progress' | 'title';
@@ -63,7 +64,7 @@ function CourseRow({
   onUnenrol: () => void;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const dayAgo = useDayAgo();
   const { course } = item;
   const done = item.status === 'COMPLETED';
@@ -76,7 +77,7 @@ function CourseRow({
   const when =
     done && item.completedAt
       ? t('myCourses.completedOn', {
-          date: format.dateTime(new Date(item.completedAt), { day: 'numeric', month: 'long' }),
+          date: formatDate(item.completedAt, { day: 'numeric', month: 'long' }),
         })
       : item.lastActivityAt
         ? dayAgo(item.lastActivityAt)

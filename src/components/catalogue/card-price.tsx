@@ -1,5 +1,6 @@
 import { getPricing } from '@/lib/server-api';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { writeMoney } from '@/lib/write-money';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 
 async function Price({ courseId }: { courseId: string }) {
@@ -7,13 +8,8 @@ async function Price({ courseId }: { courseId: string }) {
   // Unknown: say nothing here; the course page asks again.
   if (!pricing) return null;
   const t = await getTranslations();
-  const format = await getFormatter();
-  const money = (amount: number) =>
-    format.number(amount, {
-      style: 'currency',
-      currency: pricing.currency,
-      maximumFractionDigits: 0,
-    });
+  const locale = await getLocale();
+  const money = (amount: number) => writeMoney(amount, locale, pricing.currency);
   if (pricing.isFree) return t('common.free');
   return (
     <>

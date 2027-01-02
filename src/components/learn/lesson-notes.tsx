@@ -17,10 +17,11 @@ import { toast } from '@/ui/components/toaster';
 import { cn } from '@/ui/lib/utils';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { clockTime, noteBody, parseNote } from '@/lib/player';
 import { useErrorMessage } from '@/shared/lib/use-error-message';
+import { useDateFormat } from '@/lib/use-date-format';
 
 /** The API keeps up to 5,000 characters; the time in front takes a few. */
 const MAX_TEXT = 4980;
@@ -234,7 +235,7 @@ function NoteItem({
   onDelete: () => void;
 }) {
   const t = useTranslations('player.notes');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const notesApi = useNotesApi();
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
@@ -320,7 +321,7 @@ function NoteItem({
           <p className="text-ui leading-relaxed break-words whitespace-pre-line">{text}</p>
         )}
         <span className="text-xs text-text-muted">
-          {format.dateTime(new Date(note.createdAt), { day: 'numeric', month: 'short' })}
+          {formatDate(note.createdAt, { day: 'numeric', month: 'short' })}
           {edited ? `, ${t('edited')}` : ''}
         </span>
       </div>

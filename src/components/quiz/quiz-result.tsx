@@ -7,7 +7,7 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { ErrorState } from '@/ui/components/states';
 import { cn } from '@/ui/lib/utils';
 import { Play } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { PageHeader, rowsBox } from '@/components/common/page';
 import { Section } from '@/components/common/section';
@@ -22,12 +22,13 @@ import {
   useQuizOverview,
   useStartAttempt,
 } from './quiz-queries';
+import { useDateFormat } from '@/lib/use-date-format';
 
 /** Quiz result (S-QZ-04..08): calm celebration, or encouragement with lessons to revise. */
 export function QuizResult({ attemptId }: { attemptId: string }) {
   const t = useTranslations('quiz');
   const tc = useTranslations('common');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const router = useRouter();
   const review = useAttemptReview(attemptId);
   const result = review.data?.result;
@@ -138,7 +139,7 @@ export function QuizResult({ attemptId }: { attemptId: string }) {
           <>
             {t('attemptRow', { number: result.attemptNumber })},{' '}
             <time dateTime={result.submittedAt}>
-              {format.dateTime(new Date(result.submittedAt), { dateStyle: 'long' })}
+              {formatDate(result.submittedAt, { dateStyle: 'long' })}
             </time>
           </>
         }

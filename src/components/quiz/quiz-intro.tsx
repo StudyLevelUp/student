@@ -6,7 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { Button } from '@/ui/components/button';
 import { Skeleton } from '@/ui/components/skeleton';
 import { EmptyState, ErrorState } from '@/ui/components/states';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { BackLink } from '@/components/common/page';
 import { routes } from '@/lib/routes';
 import {
@@ -15,6 +15,7 @@ import {
   useQuizOverview,
   useStartAttempt,
 } from './quiz-queries';
+import { useDateFormat } from '@/lib/use-date-format';
 
 function Fact({ value, label }: { value: string; label: string }) {
   return (
@@ -173,7 +174,7 @@ function AttemptsCard({
   loading: boolean;
 }) {
   const t = useTranslations('quiz');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
 
   if (loading) return <Skeleton className="h-48 w-full rounded-card" />;
 
@@ -212,7 +213,7 @@ function AttemptsCard({
                         : t('attemptNotPassed')}
                     {', '}
                     <time dateTime={when}>
-                      {format.dateTime(new Date(when), { day: 'numeric', month: 'long' })}
+                      {formatDate(when, { day: 'numeric', month: 'long' })}
                     </time>
                   </p>
                 </div>

@@ -16,7 +16,7 @@ import { EmptyState, ErrorState } from '@/ui/components/states';
 import { cn } from '@/ui/lib/utils';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { Play } from 'lucide-react';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { PageHeader, rowsBox } from '@/components/common/page';
 import { Section, StatusDot } from '@/components/common/section';
 import { StatusMark } from '@/components/common/status-mark';
@@ -28,6 +28,7 @@ import { syllabusTitle } from '@/shared/lib/format';
 import { queryKeys } from '@/api/query-keys';
 import { routes } from '@/lib/routes';
 import { useEnrolmentsApi, type EnrolmentsApi } from '@/api/enrolments';
+import { useDateFormat } from '@/lib/use-date-format';
 
 type Lesson = CourseOutlineDto['units'][number]['subunits'][number]['lessons'][number];
 type Quiz = Awaited<ReturnType<EnrolmentsApi['progress']>>['quizzes'][number];
@@ -41,7 +42,7 @@ export function CourseProgress({ courseId }: { courseId: string }) {
   const t = useTranslations('courseProgress');
   const tp = useTranslations('player');
   const tc = useTranslations('common');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const shortDuration = useShortDuration();
   const enrolments = useEnrolmentsApi();
 
@@ -147,7 +148,7 @@ export function CourseProgress({ courseId }: { courseId: string }) {
               {[
                 data.completedAt
                   ? t('completedText', {
-                      date: format.dateTime(new Date(data.completedAt), { dateStyle: 'long' }),
+                      date: formatDate(data.completedAt, { dateStyle: 'long' }),
                     })
                   : null,
                 bestRequired.length > 0

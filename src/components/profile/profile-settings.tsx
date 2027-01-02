@@ -10,7 +10,7 @@ import { ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Camera } from 'lucide-react';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useDeferredValue, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
@@ -28,6 +28,7 @@ import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { useSignOut } from '@/components/auth/use-sign-out';
 import { useDistricts, useSchools } from '@/api/catalog';
 import { useProfileApi, useStudentProfile } from '@/api/profile';
+import { useDateFormat } from '@/lib/use-date-format';
 
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
@@ -50,7 +51,7 @@ function alYears(saved: number | null): number[] {
 /** Photo (S-PRO-03: add, change, remove), name and since when. */
 function ProfileHeader({ profile }: { profile: StudentProfileDto }) {
   const t = useTranslations('account');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const profileApi = useProfileApi();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -90,7 +91,7 @@ function ProfileHeader({ profile }: { profile: StudentProfileDto }) {
         </h1>
         <p className="text-ui text-text-muted">
           {t('memberSince', {
-            date: format.dateTime(new Date(user?.createdAt ?? profile.createdAt), {
+            date: formatDate(user?.createdAt ?? profile.createdAt, {
               year: 'numeric',
               month: 'long',
             }),

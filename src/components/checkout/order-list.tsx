@@ -10,7 +10,7 @@ import { EmptyState, ErrorState } from '@/ui/components/states';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/ui/components/tabs';
 import { cn } from '@/ui/lib/utils';
 import { useQuery } from '@tanstack/react-query';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { brand } from '@/config/brand';
 import { useMoney } from '@/lib/money';
@@ -19,6 +19,7 @@ import { useErrorMessage } from '@/shared/lib/use-error-message';
 import { PageHeader } from '@/components/common/page';
 import { ActionBanner } from '@/components/common/section';
 import { OrderStatus } from './order-status';
+import { useDateFormat } from '@/lib/use-date-format';
 
 type Tab = 'all' | 'waiting' | 'paid' | 'closed';
 const TABS: readonly Tab[] = ['all', 'waiting', 'paid', 'closed'];
@@ -35,8 +36,8 @@ const COLUMNS =
 /** What else to know about an order, under its course name. */
 function useOrderNote() {
   const t = useTranslations('orders');
-  const format = useFormatter();
-  const day = (at: string) => format.dateTime(new Date(at), { day: 'numeric', month: 'long' });
+  const formatDate = useDateFormat();
+  const day = (at: string) => formatDate(at, { day: 'numeric', month: 'long' });
   return (order: OrderDto) => {
     if (order.status === 'PENDING') return t('payBy', { date: day(order.expiresAt) });
     if (order.status === 'PAID') {
@@ -50,10 +51,10 @@ function useOrderNote() {
 
 function OrderRow({ order }: { order: OrderDto }) {
   const t = useTranslations('orders');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const money = useMoney();
   const note = useOrderNote()(order);
-  const placed = format.dateTime(new Date(order.createdAt), { dateStyle: 'long' });
+  const placed = formatDate(order.createdAt, { dateStyle: 'long' });
 
   return (
     <li
@@ -91,7 +92,7 @@ function OrderRow({ order }: { order: OrderDto }) {
 export function OrderList() {
   const t = useTranslations('orders');
   const tc = useTranslations('common');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const orders = useOrdersApi();
   const errorMessage = useErrorMessage();
   const money = useMoney();
@@ -160,7 +161,7 @@ export function OrderList() {
           text={t('waitingBannerText', {
             course: firstWaiting.items.map((item) => item.title).join(', '),
             total: money(firstWaiting.total, firstWaiting.currency),
-            date: format.dateTime(new Date(firstWaiting.expiresAt), { dateStyle: 'long' }),
+            date: formatDate(firstWaiting.expiresAt, { dateStyle: 'long' }),
           })}
           action={
             <Button asChild>

@@ -1,14 +1,15 @@
 import type { ComingSoonItemDto } from '@/api/catalog';
 import { Section } from '@/components/common/section';
 import { rowsBox } from '@/components/common/page';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { subjectName } from '@/shared/lib/format';
+import { useDateFormat } from '@/lib/use-date-format';
 
 /** "Coming soon" courses and subjects, with the month they are expected (S-CAT-05). */
 export function ComingSoonRow({ items }: { items: readonly ComingSoonItemDto[] }) {
   const t = useTranslations('home');
   const locale = useLocale();
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   if (items.length === 0) return null;
 
   return (
@@ -33,9 +34,10 @@ export function ComingSoonRow({ items }: { items: readonly ComingSoonItemDto[] }
               {item.expectedLaunch ? (
                 <p className="text-sm">
                   {t('comingSoonLaunch', {
-                    date: format.dateTime(new Date(`${item.expectedLaunch}T00:00:00`), {
+                    date: formatDate(`${item.expectedLaunch}T00:00:00Z`, {
                       year: 'numeric',
                       month: 'long',
+                      timeZone: 'UTC',
                     }),
                   })}
                 </p>

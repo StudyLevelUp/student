@@ -11,7 +11,7 @@ import { ErrorState } from '@/ui/components/states';
 import { toast } from '@/ui/components/toaster';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Copy, Mail } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { brand } from '@/config/brand';
 import { routes } from '@/lib/routes';
@@ -20,13 +20,14 @@ import { PageHeader } from '@/components/common/page';
 import { ActionBanner } from '@/components/common/section';
 import { CourseBrief, HowToPay } from './order-parts';
 import { OrderSummary } from './order-summary';
+import { useDateFormat } from '@/lib/use-date-format';
 
 /** One order: what it is for, its state, and what the student can do next. */
 export function OrderDetails({ orderId }: { orderId: string }) {
   const t = useTranslations('orders');
   const tc = useTranslations('common');
   const tco = useTranslations('checkout');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const orders = useOrdersApi();
   const queryClient = useQueryClient();
   const errorMessage = useErrorMessage();
@@ -67,7 +68,7 @@ export function OrderDetails({ orderId }: { orderId: string }) {
 
   const data = order.data;
   const firstCourse = data.items[0]?.courseId;
-  const day = (at: string) => format.dateTime(new Date(at), { dateStyle: 'long' });
+  const day = (at: string) => formatDate(at, { dateStyle: 'long' });
   const closed =
     data.status === 'CANCELLED' || data.status === 'FAILED' || data.status === 'REFUNDED'
       ? data.status
@@ -92,7 +93,7 @@ export function OrderDetails({ orderId }: { orderId: string }) {
         back={{ href: routes.orders, label: t('title') }}
         title={t('orderNumber', { id: data.id })}
         description={t('placedAt', {
-          date: format.dateTime(new Date(data.createdAt), { dateStyle: 'long' }),
+          date: formatDate(data.createdAt, { dateStyle: 'long' }),
         })}
       />
 

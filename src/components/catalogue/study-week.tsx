@@ -3,11 +3,12 @@
 import type { StudyStreakDto } from '@/api/enrolments';
 import { Skeleton } from '@/ui/components/skeleton';
 import { cn } from '@/ui/lib/utils';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useNow, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Duration } from '@/components/common/duration';
 import { HOME_TIME_ZONE } from './home-greeting';
 import { useStudyStreak } from './home-queries';
+import { useDateFormat } from '@/lib/use-date-format';
 
 const DAY_MS = 86_400_000;
 const bold = (chunks: ReactNode) => <strong className="font-semibold text-text">{chunks}</strong>;
@@ -23,7 +24,7 @@ function lastSevenDates(now: Date): string[] {
 
 function WeekChart({ data }: { data: StudyStreakDto }) {
   const t = useTranslations('home.week');
-  const format = useFormatter();
+  const formatDate = useDateFormat();
   const now = useNow({ updateInterval: 5 * 60_000 });
   const dates = lastSevenDates(now);
   const seconds = new Map(data.days.map((day) => [day.date, day.seconds]));
@@ -36,7 +37,7 @@ function WeekChart({ data }: { data: StudyStreakDto }) {
         const value = values[index] ?? 0;
         const today = index === dates.length - 1;
         const day = new Date(`${date}T12:00:00Z`);
-        const label = format.dateTime(day, {
+        const label = formatDate(day, {
           weekday: 'long',
           day: 'numeric',
           month: 'short',
@@ -69,7 +70,7 @@ function WeekChart({ data }: { data: StudyStreakDto }) {
                 today ? 'font-semibold text-text' : 'text-text-muted',
               )}
             >
-              {today ? t('today') : format.dateTime(day, { weekday: 'short', timeZone: 'UTC' })}
+              {today ? t('today') : formatDate(day, { weekday: 'short', timeZone: 'UTC' })}
             </span>
           </li>
         );
