@@ -6,4 +6,6 @@ export type {
   PastPaperQuestionDto,
   PlaybackDto,
   ProgressHeartbeatDto,
+  StudentVideoQuestionDto as VideoQuestionDto,
+  VideoQuestionResultDto,
 } from '../core/generated/schema';

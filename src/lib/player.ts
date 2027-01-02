@@ -1,5 +1,10 @@
 import type { CourseOutlineDto } from '@/api/enrolments';
-import type { LessonDetailDto, LessonProgressDto, PastPaperQuestionDto } from '@/api/lessons';
+import type {
+  LessonDetailDto,
+  LessonProgressDto,
+  PastPaperQuestionDto,
+  VideoQuestionDto,
+} from '@/api/lessons';
 
 type OutlineLesson = CourseOutlineDto['units'][number]['subunits'][number]['lessons'][number];
 
@@ -23,7 +28,7 @@ export function currentQuestion(
 
 /** Where the video starts: `?t=` from a link, else the saved position (S-PLY-07). */
 export function startPosition(
-  lesson: Pick<LessonDetailDto, 'progress' | 'video'>,
+  lesson: Pick<LessonDetailDto, 'progress' | 'video' | 'videoQuestions'>,
   requested: string | null,
 ): number {
   const fromLink = Number(requested);
@@ -32,7 +37,32 @@ export function startPosition(
   const duration = lesson.video?.durationSeconds ?? null;
   if (status === 'COMPLETED') return 0;
   if (duration && resumePositionSeconds >= duration - END_MARGIN_SECONDS) return 0;
-  return resumePositionSeconds;
+  // Left while a question was open: start just before it, so it is asked again.
+  const atQuestion = lesson.videoQuestions.some(
+    ({ startSeconds, result }) => startSeconds === resumePositionSeconds && !result,
+  );
+  return atQuestion ? resumePositionSeconds - 1 : resumePositionSeconds;
+}
+
+/** A bigger step between two looks at the video's time is a jump, not watching. */
+const MAX_WATCHED_STEP_SECONDS = 3;
+/** "Watch this part again" goes this far back. */
+export const QUESTION_REWIND_SECONDS = 30;
+
+/** The question the video has just reached by playing from `from` to `to`. */
+export function questionToAsk(
+  questions: readonly VideoQuestionDto[],
+  from: number,
+  to: number,
+  skipped: ReadonlySet<string>,
+): VideoQuestionDto | null {
+  if (to <= from || to - from > MAX_WATCHED_STEP_SECONDS) return null;
+  return (
+    questions.find(
+      ({ id, startSeconds, result }) =>
+        from < startSeconds && startSeconds <= to && !result && !skipped.has(id),
+    ) ?? null
+  );
 }
 
 /** Outline with one lesson's status changed, and the course totals recounted. */

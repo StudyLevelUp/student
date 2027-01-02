@@ -33,6 +33,16 @@ import {
 const HIDE_AFTER_MS = 2500;
 const SKIP_SECONDS = 10;
 
+export interface PlayerMarker {
+  id: string;
+  seconds: number;
+  label: string;
+  /** Answered: a white dot instead of a yellow one. */
+  done: boolean;
+  active: boolean;
+  onSelect: () => void;
+}
+
 type MenuView = 'main' | 'speed' | 'quality';
 
 /** 75 → "1:15", 3725 → "1:02:05". */
@@ -146,6 +156,7 @@ export function PlayerControls({
   playingHeight,
   onQualityChange,
   chapters = [],
+  markers = [],
   fallbackDuration = null,
   overlay,
 }: {
@@ -165,6 +176,8 @@ export function PlayerControls({
   playingHeight: number | null;
   onQualityChange: (index: number) => void;
   chapters?: readonly { startSeconds: number; title: string }[];
+  /** Places on the time bar to click, e.g. questions inside the video. */
+  markers?: readonly PlayerMarker[];
   /** The lesson's length from the API, for streams whose length the browser can't read. */
   fallbackDuration?: number | null;
   /** Drawn over the video, inside the player (so it shows in full screen too). */
@@ -369,6 +382,7 @@ export function PlayerControls({
     <div
       ref={containerRef}
       role="region"
+      data-fullscreen={fullscreen || undefined}
       aria-label={t('playerLabel')}
       tabIndex={0}
       onKeyDown={onKeyDown}
@@ -407,6 +421,9 @@ export function PlayerControls({
           <Play aria-hidden="true" className="ml-1 size-6 md:size-8" fill="currentColor" />
         </button>
       ) : null}
+
+      {/* Under the controls; an overlay with a z-index covers them too. */}
+      {overlay}
 
       {menu ? (
         <div
@@ -577,6 +594,28 @@ export function PlayerControls({
             })}
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           />
+          {markers.map((marker) =>
+            duration > 0 && marker.seconds < duration ? (
+              <button
+                key={marker.id}
+                type="button"
+                onClick={marker.onSelect}
+                aria-label={marker.label}
+                title={marker.label}
+                className="absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
+                style={{ left: percent(marker.seconds) }}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'size-3 rounded-full ring-2 ring-stage',
+                    marker.done ? 'bg-white' : 'bg-highlight',
+                    marker.active && 'ring-4 ring-highlight/40',
+                  )}
+                />
+              </button>
+            ) : null,
+          )}
         </div>
 
         <div className="flex items-center gap-0.5">
@@ -679,8 +718,6 @@ export function PlayerControls({
           </button>
         </div>
       </div>
-
-      {overlay}
     </div>
   );
 }

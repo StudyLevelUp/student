@@ -1,5 +1,5 @@
 import type { CourseOutlineDto } from '@/api/enrolments';
-import type { LessonProgressDto, PastPaperQuestionDto } from '@/api/lessons';
+import type { LessonProgressDto, PastPaperQuestionDto, VideoQuestionDto } from '@/api/lessons';
 import { describe, expect, it } from 'vitest';
 import {
   activeChapterIndex,
@@ -10,6 +10,7 @@ import {
   nextLesson,
   outlineLessons,
   parseNote,
+  questionToAsk,
   startPosition,
   withLessonStatus,
 } from './player';
@@ -59,30 +60,57 @@ const video = { id: '9', durationSeconds: 600, qualities: [], thumbnailUrl: null
 
 describe('startPosition', () => {
   it('resumes where the student stopped', () => {
-    expect(startPosition({ progress: progress({ resumePositionSeconds: 245 }), video }, null)).toBe(
-      245,
-    );
+    expect(
+      startPosition(
+        { progress: progress({ resumePositionSeconds: 245 }), video, videoQuestions: [] },
+        null,
+      ),
+    ).toBe(245);
+  });
+  it('starts just before a question that was left open', () => {
+    const videoQuestions = [
+      { id: '1', startSeconds: 245, questionText: 'a = ?', options: [], result: null },
+    ];
+    expect(
+      startPosition(
+        { progress: progress({ resumePositionSeconds: 245 }), video, videoQuestions },
+        null,
+      ),
+    ).toBe(244);
   });
   it('prefers ?t= from a link', () => {
     expect(
-      startPosition({ progress: progress({ resumePositionSeconds: 245 }), video }, '90.7'),
+      startPosition(
+        { progress: progress({ resumePositionSeconds: 245 }), video, videoQuestions: [] },
+        '90.7',
+      ),
     ).toBe(90);
   });
   it.each(['abc', '-5', ''])('ignores a bad ?t=%j', (value) => {
-    expect(startPosition({ progress: progress({ resumePositionSeconds: 30 }), video }, value)).toBe(
-      30,
-    );
+    expect(
+      startPosition(
+        { progress: progress({ resumePositionSeconds: 30 }), video, videoQuestions: [] },
+        value,
+      ),
+    ).toBe(30);
   });
   it('starts over for completed lessons and at the very end', () => {
     expect(
       startPosition(
-        { progress: progress({ status: 'COMPLETED', resumePositionSeconds: 300 }), video },
+        {
+          progress: progress({ status: 'COMPLETED', resumePositionSeconds: 300 }),
+          video,
+          videoQuestions: [],
+        },
         null,
       ),
     ).toBe(0);
-    expect(startPosition({ progress: progress({ resumePositionSeconds: 595 }), video }, null)).toBe(
-      0,
-    );
+    expect(
+      startPosition(
+        { progress: progress({ resumePositionSeconds: 595 }), video, videoQuestions: [] },
+        null,
+      ),
+    ).toBe(0);
   });
 });
 
@@ -173,5 +201,35 @@ describe('chapters', () => {
     expect(chapterEnd(chapters, 1, 1500)).toBe(780);
     expect(chapterEnd(chapters, 2, 1500)).toBe(1500);
     expect(clockTime(3725)).toBe('1:02:05');
+  });
+});
+
+describe('questionToAsk', () => {
+  const ask = (id: string, startSeconds: number, answered = false): VideoQuestionDto => ({
+    id,
+    startSeconds,
+    questionText: 'a = ?',
+    options: [],
+    result: answered
+      ? {
+          questionId: id,
+          selectedOptionId: '1',
+          correctOptionId: '1',
+          isCorrect: true,
+          explanation: null,
+        }
+      : null,
+  });
+  const none = new Set<string>();
+
+  it('stops when playing reaches the time', () => {
+    expect(questionToAsk([ask('1', 40)], 39.8, 40.05, none)?.id).toBe('1');
+    expect(questionToAsk([ask('1', 40)], 39.5, 39.8, none)).toBeNull();
+    expect(questionToAsk([ask('1', 40)], 40, 40.2, none)).toBeNull();
+  });
+  it('does not stop for a jump, an answered question or a skipped one', () => {
+    expect(questionToAsk([ask('1', 40)], 20, 60, none)).toBeNull();
+    expect(questionToAsk([ask('1', 40, true)], 39.8, 40.05, none)).toBeNull();
+    expect(questionToAsk([ask('1', 40)], 39.8, 40.05, new Set(['1']))).toBeNull();
   });
 });

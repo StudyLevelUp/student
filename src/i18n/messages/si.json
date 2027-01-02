@@ -111,6 +111,7 @@
       "VIDEO_IN_USE": "මේ වීඩියෝව දැනටමත් වෙනත් තැනක භාවිත කරනවා.",
       "UPLOAD_INVALID": "උඩුගත කිරීම අසම්පූර්ණයි. ගොනුව ආයෙත් උඩුගත කරලා බලන්න.",
       "CHAPTER_TIME_TAKEN": "මේ වෙලාවේ තවත් පරිච්ඡේදයක් පටන් ගන්නවා. වෙනත් වෙලාවක් තෝරන්න.",
+      "VIDEO_QUESTION_TIME_TAKEN": "මේ වෙලාවේ තවත් ප්‍රශ්නයක් තියෙනවා. වෙනත් වෙලාවක් තෝරන්න.",
       "PAST_PAPER_QUESTION_EXISTS": "ඒ වසරේ ඒ ප්‍රශ්නය මේ පාඩමේ දැනටමත් තියෙනවා.",
       "CHAPTER_ALREADY_LINKED": "ඒ පරිච්ඡේදය දැනටමත් වෙනත් ප්‍රශ්නයකට සම්බන්ධයි.",
       "CONFLICT": "මේ අතරතුර යමක් වෙනස් වුණා. කරුණාකර නැවත උත්සාහ කරන්න.",
@@ -831,7 +832,23 @@
     "unitDone": "{completed} / {total}",
     "videoSoon": "වීඩියෝව ළඟදීම",
     "chaptersTitle": "කොටස්",
-    "completeShort": "අවසන් කරන්න"
+    "completeShort": "අවසන් කරන්න",
+    "videoQuestion": {
+      "label": "වීඩියෝවේ ප්‍රශ්නය",
+      "numberOf": "ප්‍රශ්න {total}න් {number} වැන්න",
+      "skip": "මඟ හරින්න",
+      "check": "පිළිතුර බලන්න",
+      "correct": "නිවැරදියි",
+      "wrong": "වැරදියි",
+      "rightAnswer": "නිවැරදි පිළිතුර",
+      "yourAnswer": "ඔබේ පිළිතුර",
+      "why": "හේතුව:",
+      "watchAgain": "මේ කොටස නැවත බලන්න",
+      "continuesIn": "තත්පර {seconds}කින් ඉදිරියට යනවා",
+      "marker": "{time} හි ප්‍රශ්නය",
+      "markerAnswered": "{time} හි ප්‍රශ්නය, පිළිතුරු දීලා",
+      "continue": "වීඩියෝව ඉදිරියට බලන්න"
+    }
   },
   "quiz": {
     "metaTitle": "ප්‍රශ්නාවලිය",

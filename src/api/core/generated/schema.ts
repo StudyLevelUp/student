@@ -2410,6 +2410,96 @@ export interface paths {
         patch: operations["ChaptersController_update_v1"];
         trace?: never;
     };
+    "/api/v1/tutor/lessons/{lessonId}/video-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions inside a lesson's video, in time order, with results */
+        get: operations["TutorVideoQuestionsController_list_v1"];
+        put?: never;
+        /** Add a question at a time of the video */
+        post: operations["TutorVideoQuestionsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor/lessons/{lessonId}/video-questions/confirm-times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep the times after the video was replaced */
+        post: operations["TutorVideoQuestionsController_confirmTimes_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tutor/lessons/{lessonId}/video-questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save a changed question */
+        put: operations["TutorVideoQuestionsController_update_v1"];
+        post?: never;
+        /** Delete a question with the students' answers */
+        delete: operations["TutorVideoQuestionsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/lessons/{lessonId}/video-questions/{questionId}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer a question inside the video
+         * @description Returns the right answer and why. The first answer counts; another one returns the same result.
+         */
+        post: operations["StudentVideoQuestionsController_answer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/backoffice/lessons/{lessonId}/video-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions inside a lesson's video while reviewing a course */
+        get: operations["BackofficeVideoQuestionsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tutor/lessons/{lessonId}/past-paper-questions": {
         parameters: {
             query?: never;
@@ -3931,6 +4021,31 @@ export interface components {
             title: string;
             syllabusSubunit: components["schemas"]["SyllabusLabelDto"] | null;
         };
+        StudentVideoQuestionOptionDto: {
+            /** @example 42 */
+            id: string;
+            optionText: string;
+        };
+        VideoQuestionResultDto: {
+            /** @example 42 */
+            questionId: string;
+            /** @example 42 */
+            selectedOptionId: string;
+            /** @example 42 */
+            correctOptionId: string;
+            isCorrect: boolean;
+            explanation: string | null;
+        };
+        StudentVideoQuestionDto: {
+            /** @example 42 */
+            id: string;
+            /** @description The video stops here */
+            startSeconds: number;
+            questionText: string;
+            options: components["schemas"]["StudentVideoQuestionOptionDto"][];
+            /** @description The student's answer; null until answered */
+            result: components["schemas"]["VideoQuestionResultDto"] | null;
+        };
         PastPaperQuestionDto: {
             /** @example 42 */
             id: string;
@@ -3996,6 +4111,8 @@ export interface components {
             /** @description null when the lesson has no ready video; play it via the playback endpoint */
             video: components["schemas"]["LessonVideoDto"] | null;
             chapters: components["schemas"]["ChapterDto"][];
+            /** @description The video stops at these times and asks, in time order */
+            videoQuestions: components["schemas"]["StudentVideoQuestionDto"][];
             /**
              * @description Lesson setting, else the course setting
              * @enum {string}
@@ -5184,6 +5301,8 @@ export interface components {
             attachmentCount: number;
             pastPaperQuestionCount: number;
             quizCount: number;
+            /** @description Questions inside the video */
+            videoQuestionCount: number;
         };
         TutorSubunitDto: {
             /** @example 42 */
@@ -5330,6 +5449,54 @@ export interface components {
             startSeconds?: number;
             title?: string;
             syllabusSubunitId?: number | null;
+        };
+        TutorVideoQuestionOptionDto: {
+            /** @example 42 */
+            id: string;
+            optionText: string;
+            isCorrect: boolean;
+        };
+        TutorVideoQuestionDto: {
+            /** @example 42 */
+            id: string;
+            startSeconds: number;
+            questionText: string;
+            explanation: string | null;
+            options: components["schemas"]["TutorVideoQuestionOptionDto"][];
+            /** @description The time was set for another video. Students do not see the question until it is checked. */
+            needsTimeCheck: boolean;
+            /** @description Students who answered */
+            answerCount: number;
+            /** @description Students who answered correctly */
+            correctCount: number;
+        };
+        LessonVideoQuestionsDto: {
+            /** @example 42 */
+            lessonId: string;
+            questions: components["schemas"]["TutorVideoQuestionDto"][];
+        };
+        VideoQuestionOptionInputDto: {
+            /** @description Id of an existing answer: keep it, so answers students already gave stay */
+            id?: string;
+            /** @example 5 m/s² */
+            optionText: string;
+            isCorrect: boolean;
+        };
+        VideoQuestionInputDto: {
+            /**
+             * @description The video stops here (seconds from the start); less than its length
+             * @example 400
+             */
+            startSeconds: number;
+            questionText: string;
+            /** @description Why the right answer is right; shown after answering */
+            explanation?: string | null;
+            /** @description All answers, in order; exactly one is correct */
+            options: components["schemas"]["VideoQuestionOptionInputDto"][];
+        };
+        AnswerVideoQuestionDto: {
+            /** @description The chosen answer */
+            optionId: string;
         };
         LinkedChapterDto: {
             /** @example 42 */
@@ -5907,6 +6074,9 @@ export type LessonCourseRefDto = components['schemas']['LessonCourseRefDto'];
 export type LessonPlaceDto = components['schemas']['LessonPlaceDto'];
 export type LessonVideoDto = components['schemas']['LessonVideoDto'];
 export type ChapterDto = components['schemas']['ChapterDto'];
+export type StudentVideoQuestionOptionDto = components['schemas']['StudentVideoQuestionOptionDto'];
+export type VideoQuestionResultDto = components['schemas']['VideoQuestionResultDto'];
+export type StudentVideoQuestionDto = components['schemas']['StudentVideoQuestionDto'];
 export type PastPaperQuestionDto = components['schemas']['PastPaperQuestionDto'];
 export type QuestionDocumentDto = components['schemas']['QuestionDocumentDto'];
 export type AttachmentDto = components['schemas']['AttachmentDto'];
@@ -6009,6 +6179,12 @@ export type TutorChapterDto = components['schemas']['TutorChapterDto'];
 export type VideoChaptersDto = components['schemas']['VideoChaptersDto'];
 export type CreateChapterDto = components['schemas']['CreateChapterDto'];
 export type UpdateChapterDto = components['schemas']['UpdateChapterDto'];
+export type TutorVideoQuestionOptionDto = components['schemas']['TutorVideoQuestionOptionDto'];
+export type TutorVideoQuestionDto = components['schemas']['TutorVideoQuestionDto'];
+export type LessonVideoQuestionsDto = components['schemas']['LessonVideoQuestionsDto'];
+export type VideoQuestionOptionInputDto = components['schemas']['VideoQuestionOptionInputDto'];
+export type VideoQuestionInputDto = components['schemas']['VideoQuestionInputDto'];
+export type AnswerVideoQuestionDto = components['schemas']['AnswerVideoQuestionDto'];
 export type LinkedChapterDto = components['schemas']['LinkedChapterDto'];
 export type TutorPastPaperQuestionDto = components['schemas']['TutorPastPaperQuestionDto'];
 export type LessonPastPaperQuestionsDto = components['schemas']['LessonPastPaperQuestionsDto'];
@@ -14313,6 +14489,375 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TutorVideoQuestionsController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonVideoQuestionsDto"];
+                };
+            };
+            /** @description Missing or expired access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Role or permission not granted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TutorVideoQuestionsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoQuestionInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonVideoQuestionsDto"];
+                };
+            };
+            /** @description Missing or expired access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Role or permission not granted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VIDEO_QUESTION_TIME_TAKEN, VIDEO_NOT_READY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TutorVideoQuestionsController_confirmTimes_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonVideoQuestionsDto"];
+                };
+            };
+            /** @description Missing or expired access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Role or permission not granted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VIDEO_NOT_READY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TutorVideoQuestionsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: number;
+                questionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VideoQuestionInputDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonVideoQuestionsDto"];
+                };
+            };
+            /** @description Missing or expired access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Role or permission not granted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description VIDEO_QUESTION_TIME_TAKEN, VIDEO_NOT_READY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    TutorVideoQuestionsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: number;
+                questionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonVideoQuestionsDto"];
+                };
+            };
+            /** @description Missing or expired access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Role or permission not granted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    StudentVideoQuestionsController_answer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: number;
+                questionId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerVideoQuestionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VideoQuestionResultDto"];
+                };
+            };
+            /** @description Missing or expired access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Role or permission not granted */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Not found or not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+        };
+    };
+    BackofficeVideoQuestionsController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonVideoQuestionsDto"];
+                };
+            };
+            /** @description Missing or expired access token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponseDto"];
+                };
+            };
+            /** @description Role or permission not granted */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

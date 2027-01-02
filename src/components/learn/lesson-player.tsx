@@ -43,6 +43,8 @@ import { LessonVideo } from './lesson-video';
 import { PlayerOutline, useShortDuration } from './player-outline';
 import { ReportDialog } from './report-dialog';
 import { useProgressHeartbeat } from './use-progress-heartbeat';
+import { useVideoQuestions } from './use-video-questions';
+import { VideoQuestion, VideoQuestionOverlay } from './video-question';
 import { useEnrolmentsApi } from '@/api/enrolments';
 import { useLessonsApi } from '@/api/lessons';
 
@@ -209,6 +211,12 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
     void video.play().catch(() => undefined);
     video.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, []);
+
+  const { current: videoQuestion, show: showVideoQuestion } = useVideoQuestions({
+    lessonId: lesson.id,
+    questions: lesson.videoQuestions,
+    videoRef,
+  });
 
   const openNote = useCallback(() => {
     setTab('notes');
@@ -477,9 +485,24 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
                     posterUrl={lesson.video?.thumbnailUrl ?? null}
                     videoRef={videoRef}
                     chapters={lesson.chapters}
+                    markers={lesson.videoQuestions.map((question) => ({
+                      id: question.id,
+                      seconds: question.startSeconds,
+                      done: question.result !== null,
+                      active: videoQuestion?.question.id === question.id,
+                      label: t(
+                        question.result ? 'videoQuestion.markerAnswered' : 'videoQuestion.marker',
+                        { time: clockTime(question.startSeconds) },
+                      ),
+                      onSelect: () => {
+                        showVideoQuestion(question.id);
+                      },
+                    }))}
                     durationSeconds={lesson.video?.durationSeconds ?? null}
                     overlay={
-                      ended && !endDismissed ? (
+                      videoQuestion ? (
+                        <VideoQuestionOverlay state={videoQuestion} />
+                      ) : ended && !endDismissed ? (
                         <LessonEnd
                           courseId={outline.courseId}
                           completed={isCompleted}
@@ -508,6 +531,12 @@ function PlayerLayout({ outline, lesson }: { outline: CourseOutlineDto; lesson: 
                     {t('noVideo')}
                   </div>
                 )}
+                {/* Phones: under the picture, where there is room to read and tap. */}
+                {videoQuestion ? (
+                  <div className="border-b border-border bg-surface md:hidden">
+                    <VideoQuestion state={videoQuestion} tone="light" />
+                  </div>
+                ) : null}
               </div>
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-3.5 pb-4 md:pt-6 md:pb-7">
                 <div className="min-w-0 flex-1 basis-72">

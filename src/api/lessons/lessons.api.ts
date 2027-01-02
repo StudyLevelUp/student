@@ -9,6 +9,7 @@ import type {
   LessonProgressDto,
   PlaybackDto,
   ProgressHeartbeatDto,
+  VideoQuestionResultDto,
 } from './lessons.dto';
 
 /** The lesson player (S-PLY-*). */
@@ -32,6 +33,20 @@ export function createLessonsApi(api: ApiClient) {
         completed
           ? await api.PUT('/api/v1/student/lessons/{lessonId}/completion', lesson(lessonId))
           : await api.DELETE('/api/v1/student/lessons/{lessonId}/completion', lesson(lessonId)),
+      );
+    },
+
+    /** Answers a question inside the video; only then the right answer comes back. */
+    async answerVideoQuestion(
+      lessonId: string | number,
+      questionId: string | number,
+      optionId: string,
+    ): Promise<VideoQuestionResultDto> {
+      return unwrap(
+        await api.POST('/api/v1/student/lessons/{lessonId}/video-questions/{questionId}/answer', {
+          params: { path: { lessonId: toId(lessonId), questionId: toId(questionId) } },
+          body: { optionId },
+        }),
       );
     },
 

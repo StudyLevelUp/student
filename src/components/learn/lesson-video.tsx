@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
 import { queryKeys } from '@/api/query-keys';
 import { useLessonsApi } from '@/api/lessons';
-import { PlayerControls } from './player-controls';
+import { PlayerControls, type PlayerMarker } from './player-controls';
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 const SPEED_KEY = 'elearner.playbackRate';
@@ -37,6 +37,7 @@ export function LessonVideo({
   posterUrl,
   videoRef,
   chapters,
+  markers,
   durationSeconds,
   overlay,
 }: {
@@ -45,6 +46,7 @@ export function LessonVideo({
   posterUrl: string | null;
   videoRef: RefObject<HTMLVideoElement | null>;
   chapters?: readonly { startSeconds: number; title: string }[];
+  markers?: readonly PlayerMarker[];
   /** The lesson's length from the API, shown when the stream doesn't say. */
   durationSeconds?: number | null;
   /** Drawn over the video inside the player, e.g. the end-of-lesson screen. */
@@ -154,6 +156,7 @@ export function LessonVideo({
         controls?.setQuality(index);
       }}
       chapters={chapters}
+      markers={markers}
       fallbackDuration={durationSeconds}
       overlay={overlay}
     >

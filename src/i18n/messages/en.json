@@ -110,6 +110,7 @@
       "VIDEO_IN_USE": "This video is already used somewhere else.",
       "UPLOAD_INVALID": "The upload is incomplete. Try uploading the file again.",
       "CHAPTER_TIME_TAKEN": "Another chapter already starts at this time. Choose a different time.",
+      "VIDEO_QUESTION_TIME_TAKEN": "Another question already stops the video at this time. Choose a different time.",
       "PAST_PAPER_QUESTION_EXISTS": "This lesson already has that question from that year.",
       "CHAPTER_ALREADY_LINKED": "That chapter is already linked to another question.",
       "CONFLICT": "Something changed meanwhile. Please try again.",
@@ -830,7 +831,23 @@
     "unitDone": "{completed} of {total}",
     "videoSoon": "Video coming soon",
     "chaptersTitle": "Chapters",
-    "completeShort": "Complete"
+    "completeShort": "Complete",
+    "videoQuestion": {
+      "label": "Question in the video",
+      "numberOf": "Question {number} of {total}",
+      "skip": "Skip",
+      "check": "Check answer",
+      "correct": "Correct",
+      "wrong": "Not correct",
+      "rightAnswer": "Right answer",
+      "yourAnswer": "Your answer",
+      "why": "Why:",
+      "watchAgain": "Watch this part again",
+      "continuesIn": "Continues in {seconds} s",
+      "marker": "Question at {time}",
+      "markerAnswered": "Question at {time}, answered",
+      "continue": "Continue video"
+    }
   },
   "quiz": {
     "metaTitle": "Quiz",
