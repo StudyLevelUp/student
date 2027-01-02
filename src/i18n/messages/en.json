@@ -1041,7 +1041,10 @@
     "metaDescription": "Learn A/L from verified Sri Lankan teachers through clear video lessons. Practise with past-paper questions after every lesson and track your progress through the syllabus.",
     "hero": {
       "title": "Your path to university starts here.",
-      "lead": "A/L video lessons from checked Sri Lankan teachers, with real past-paper questions in every lesson.",
+      "subtitle": "Take control of your A/L journey.",
+      "lead": "Structured A/L courses designed for self-study. Learn step by step with video lessons from qualified Sri Lankan teachers, guided practice, and real past-paper questions.",
+      "pace": "Learn at your own pace",
+      "progress": "Track your progress",
       "join": "Join for free",
       "watchFree": "Watch a free lesson",
       "browse": "Browse courses"

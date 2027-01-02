@@ -45,7 +45,17 @@ export async function LandingHero({
           >
             {t('title')}
           </h1>
-          <p className="max-w-[42ch] text-base leading-relaxed md:text-[1.1875rem]">{t('lead')}</p>
+          <p className="text-xl leading-snug font-semibold tracking-[-0.02em] md:text-[1.625rem]">
+            {t('subtitle')}
+          </p>
+          <p className="text-base leading-relaxed text-balance md:text-lg">{t('lead')}</p>
+          <ul className="flex flex-wrap gap-2 text-sm font-medium">
+            {[t('pace'), t('progress')].map((point) => (
+              <li key={point} className="rounded-control bg-text/7 px-3 py-1.5">
+                {point}
+              </li>
+            ))}
+          </ul>
           <PathDrawing className="mx-auto w-52 md:hidden" />
           <div className="flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:items-center md:mt-3">
             <Button asChild size="lg" className="min-h-13 px-7 md:min-h-13">
