@@ -1,111 +1,117 @@
 /**
- * Google Identity Services: Google's own button, which gives the page an ID
- * token the API checks. https://developers.google.com/identity/gsi/web
+ * "Continue with Google": our own button opens Google's account page, and Google
+ * comes back to /login/google with an ID token after the `#`, which the API checks.
+ * https://developers.google.com/identity/openid-connect/openid-connect
  */
-interface GoogleId {
-  initialize(options: {
-    client_id: string;
-    callback: (response: { credential?: string }) => void;
-  }): void;
-  renderButton(parent: HTMLElement, options: Record<string, string | number>): void;
+const AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
+/** Must be listed, with the app's address, in the Google client's redirect URIs. */
+export const GOOGLE_RETURN_PATH = '/login/google';
+const KEY = 'elearner.google';
+
+/** What this tab remembers while the student is at Google. */
+export interface GoogleAttempt {
+  /** Proves that the answer belongs to this tab's own request. */
+  state: string;
+  /** Proves that the token was made for this request. */
+  nonce: string;
+  /** Where to go after logging in. */
+  returnTo: string;
+  /** The page with the button, for a student who changes their mind. */
+  from: string;
 }
 
-declare global {
-  interface Window {
-    google?: { accounts?: { id?: GoogleId } };
+export type GoogleAnswer =
+  | { kind: 'credential'; credential: string }
+  /** The student closed Google's page or said no. */
+  | { kind: 'cancelled' }
+  | { kind: 'failed' };
+
+function randomId(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export function googleAuthUrl(options: {
+  clientId: string;
+  origin: string;
+  locale: string;
+  attempt: Pick<GoogleAttempt, 'state' | 'nonce'>;
+}): string {
+  const query = new URLSearchParams({
+    client_id: options.clientId,
+    redirect_uri: options.origin + GOOGLE_RETURN_PATH,
+    response_type: 'id_token',
+    scope: 'openid email profile',
+    state: options.attempt.state,
+    nonce: options.attempt.nonce,
+    // Shared family computers: always ask which account.
+    prompt: 'select_account',
+    hl: options.locale,
+  });
+  return `${AUTHORIZE_URL}?${query.toString()}`;
+}
+
+/** Leaves for Google's account page. */
+export function openGoogle(options: {
+  clientId: string;
+  locale: string;
+  returnTo: string;
+  from: string;
+}): void {
+  const attempt: GoogleAttempt = {
+    state: randomId(),
+    nonce: randomId(),
+    returnTo: options.returnTo,
+    from: options.from,
+  };
+  sessionStorage.setItem(KEY, JSON.stringify(attempt));
+  const { clientId, locale } = options;
+  window.location.assign(
+    googleAuthUrl({ clientId, locale, origin: window.location.origin, attempt }),
+  );
+}
+
+export function parseGoogleAttempt(raw: string | null): GoogleAttempt | null {
+  try {
+    const value = JSON.parse(raw ?? 'null') as Partial<GoogleAttempt> | null;
+    return typeof value?.state === 'string' &&
+      typeof value.nonce === 'string' &&
+      typeof value.returnTo === 'string' &&
+      typeof value.from === 'string'
+      ? { state: value.state, nonce: value.nonce, returnTo: value.returnTo, from: value.from }
+      : null;
+  } catch {
+    return null;
   }
 }
 
-const SCRIPT = 'https://accounts.google.com/gsi/client';
-/** Google picks the button's language when its script loads, so one per language. */
-const loading = new Map<string, Promise<GoogleId>>();
-let onCredential: ((credential: string) => void) | null = null;
-
-/** Loads the script and introduces the app to it. */
-function load(clientId: string, locale: string): Promise<GoogleId> {
-  const started = loading.get(locale);
-  if (started) return started;
-  const next = new Promise<GoogleId>((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = `${SCRIPT}?hl=${encodeURIComponent(locale)}`;
-    script.async = true;
-    script.onload = () => {
-      const id = window.google?.accounts?.id;
-      if (!id) {
-        reject(new Error('Google Identity Services did not start'));
-        return;
-      }
-      id.initialize({
-        client_id: clientId,
-        callback: ({ credential }) => {
-          if (credential) onCredential?.(credential);
-        },
-      });
-      resolve(id);
-    };
-    script.onerror = () => {
-      script.remove();
-      reject(new Error('Google Identity Services did not load'));
-    };
-    document.head.append(script);
-  }).catch((error: unknown) => {
-    // The next page may try again.
-    loading.delete(locale);
-    throw error;
-  });
-  loading.set(locale, next);
-  return next;
+/** The attempt this tab started. It works once. */
+export function takeGoogleAttempt(): GoogleAttempt | null {
+  try {
+    const attempt = parseGoogleAttempt(sessionStorage.getItem(KEY));
+    sessionStorage.removeItem(KEY);
+    return attempt;
+  } catch {
+    return null;
+  }
 }
 
-/** Google's button is between 200 and 400 pixels wide. */
-export function buttonWidth(available: number): number {
-  return Math.round(Math.min(Math.max(available, 200), 400));
+/** Only compared with our own nonce here; the API checks the token itself. */
+function nonceOf(idToken: string): unknown {
+  try {
+    const payload = (idToken.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/');
+    return (JSON.parse(atob(payload)) as { nonce?: unknown }).nonce;
+  } catch {
+    return undefined;
+  }
 }
 
-/** Draws the button into `parent`; returns a clean-up. */
-export function showGoogleButton(
-  parent: HTMLElement,
-  options: {
-    clientId: string;
-    locale: string;
-    onCredential: (credential: string) => void;
-    onUnavailable: () => void;
-  },
-): () => void {
-  let active = true;
-  let resized: ResizeObserver | null = null;
-  onCredential = options.onCredential;
-  load(options.clientId, options.locale).then(
-    (id) => {
-      if (!active) return;
-      let drawn = 0;
-      const draw = () => {
-        const width = buttonWidth(parent.clientWidth);
-        if (width === drawn) return;
-        drawn = width;
-        parent.replaceChildren();
-        id.renderButton(parent, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          shape: 'rectangular',
-          text: 'continue_with',
-          logo_alignment: 'center',
-          width,
-          locale: options.locale,
-        });
-      };
-      draw();
-      resized = new ResizeObserver(draw);
-      resized.observe(parent);
-    },
-    () => {
-      if (active) options.onUnavailable();
-    },
-  );
-  return () => {
-    active = false;
-    resized?.disconnect();
-    if (onCredential === options.onCredential) onCredential = null;
-  };
+/** Reads what Google put after the `#`. */
+export function readGoogleAnswer(hash: string, attempt: GoogleAttempt | null): GoogleAnswer {
+  const answer = new URLSearchParams(hash.replace(/^#/, ''));
+  if (answer.get('state') !== attempt?.state) return { kind: 'failed' };
+  if (answer.get('error') === 'access_denied') return { kind: 'cancelled' };
+  const credential = answer.get('id_token');
+  if (!credential || nonceOf(credential) !== attempt.nonce) return { kind: 'failed' };
+  return { kind: 'credential', credential };
 }

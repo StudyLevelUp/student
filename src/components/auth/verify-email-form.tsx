@@ -141,7 +141,7 @@ export function VerifyEmailForm({
         <SubmitButton variant="highlight" size="lg" fullWidth loading={isSubmitting || leaving}>
           {t('verify.submit')}
         </SubmitButton>
-        <div className="flex flex-wrap justify-between gap-2">
+        <div className="-mx-4 flex flex-wrap justify-between">
           <Button
             type="button"
             variant="ghost"

@@ -426,11 +426,12 @@
       "letter": "A letter",
       "number": "A number"
     },
-    "panel": {
-      "label": "Why students choose eLearner"
-    },
     "google": {
-      "or": "or with your email"
+      "continue": "Continue with Google",
+      "or": "or with your email",
+      "finishing": "Logging you in…",
+      "failedTitle": "Google login didn't work",
+      "back": "Back to log in"
     },
     "verify": {
       "title": "Check your email",
@@ -603,7 +604,7 @@
         },
         "cookies": {
           "title": "Cookies",
-          "text": "We use a few small files in your browser to keep you signed in and to remember choices such as your language and video speed. We do not show ads or use advertising cookies. The login and sign-up pages show a button from Google, and Google may use its own cookies for it."
+          "text": "We use a few small files in your browser to keep you signed in and to remember choices such as your language and video speed. We do not show ads or use advertising cookies. If you choose to continue with Google, you go to Google's own page, where Google uses its own cookies."
         },
         "keep": {
           "title": "How long we keep it",

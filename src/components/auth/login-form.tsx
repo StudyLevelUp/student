@@ -80,7 +80,7 @@ export function LoginForm({ returnTo }: { returnTo: string }) {
           {t('login.enrolNotice')}
         </p>
       ) : null}
-      <GoogleSignIn />
+      <GoogleSignIn returnTo={returnTo} />
       <form
         method="post"
         noValidate

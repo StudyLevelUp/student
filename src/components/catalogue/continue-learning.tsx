@@ -2,7 +2,7 @@
 
 import type { MyCourseDto } from '@/api/enrolments';
 import { Link } from '@/i18n/navigation';
-import { LessonDrawing } from '@/shared/components/auth-shell';
+import { LessonDrawing } from '@/shared/components/lesson-drawing';
 import { SubjectThumbnail } from '@/shared/components/subject-thumbnail';
 import { Button } from '@/ui/components/button';
 import { Skeleton } from '@/ui/components/skeleton';

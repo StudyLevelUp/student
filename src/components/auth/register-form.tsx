@@ -139,7 +139,7 @@ function DetailsForm({
         </>
       }
     >
-      <GoogleSignIn />
+      <GoogleSignIn returnTo={returnTo} />
       <form
         method="post"
         noValidate
